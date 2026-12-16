@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KCIC | Asset Management - Biro Passenger Service Facility</title>
+  <title>KCIC | BIRO PASSENGER FACILITY MANAGEMENT SYSTEM</title>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,6 @@
               DEFAULT: '#162032',
               hover: '#1F2D45',
               active: '#253652',
-              border: '#26344B',
             },
           },
         },
@@ -34,33 +33,33 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #F4F6F9;
-      color: #0F172A;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
     .table-scroll::-webkit-scrollbar {
       height: 7px;
       width: 7px;
     }
     .table-scroll::-webkit-scrollbar-track {
-      background: #F1F5F9;
+      background: #f1f5f9;
       border-radius: 9999px;
     }
     .table-scroll::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #cbd5e1;
       border-radius: 9999px;
     }
     .table-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: #94a3b8;
     }
     .nav-item-active {
       background-color: #253652;
-      color: #FFFFFF;
+      color: #ffffff;
       font-weight: 600;
-      box-shadow: inset 3px 0 0 #38BDF8;
+      box-shadow: inset 3px 0 0 #38bdf8;
     }
   </style>
 </head>
-<body class="min-h-screen flex bg-[#F4F6F9] text-slate-900">
+<body class="min-h-screen flex bg-[#f8fafc] text-slate-900">
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
@@ -69,30 +68,29 @@
   <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden backdrop-blur-xs"></div>
 
   <!-- ======================================================================= -->
-  <!-- SIDEBAR KIRI GELAP (LEBAR 250PX)                                        -->
+  <!-- SIDEBAR KIRI GELAP (#162032, LEBAR 260PX)                               -->
   <!-- ======================================================================= -->
-  <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[250px] shrink-0 bg-[#162032] text-slate-300 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-slate-800 select-none">
+  <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[260px] shrink-0 bg-[#162032] text-slate-300 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-slate-800 select-none">
     <div class="flex flex-col overflow-y-auto">
       <!-- Brand Header Logo -->
-      <div class="px-5 pt-6 pb-5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+      <div class="px-5 pt-6 pb-5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-extrabold text-sm tracking-tight shadow-md shrink-0">
             KC
           </div>
-          <div class="leading-tight">
-            <div class="text-white font-extrabold text-[13px] tracking-wide">ASSET</div>
-            <div class="text-white font-extrabold text-[13px] tracking-wide">MANAGEMENT</div>
-            <div class="text-[9.5px] font-semibold tracking-wider text-slate-400 uppercase mt-0.5">
-              BIRO PASSENGER FACILITY
+          <div class="leading-tight min-w-0">
+            <div class="text-white font-extrabold text-[12px] tracking-wide leading-snug">BIRO PASSENGER FACILITY</div>
+            <div class="text-[10px] font-bold tracking-wider text-cyan-400 uppercase mt-0.5">
+              MANAGEMENT SYSTEM
             </div>
           </div>
         </div>
-        <button id="btn-close-sidebar" type="button" class="lg:hidden text-slate-400 hover:text-white p-1">
+        <button id="btn-close-sidebar" type="button" class="lg:hidden text-slate-400 hover:text-white p-1 shrink-0" aria-label="Tutup Menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- MENU UTAMA -->
+      <!-- MENU UTAMA (5 Tab Navigasi) -->
       <div class="px-3.5 mt-2">
         <p class="px-3 text-[10px] font-bold tracking-widest text-slate-400/80 uppercase mb-2">
           MENU UTAMA
@@ -109,7 +107,7 @@
           </button>
 
           <button type="button" data-page="maintenance" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#1F2D45] hover:text-white transition text-left">
-            <i data-lucide="settings" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <i data-lucide="wrench" class="w-4 h-4 text-slate-400 shrink-0"></i>
             <span>Maintenance Log</span>
           </button>
 
@@ -134,7 +132,7 @@
           <label for="input-import-excel" class="cursor-pointer w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#1F2D45] hover:text-white transition">
             <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span>Import Excel (.xlsx)</span>
-            <input id="input-import-excel" type="file" accept=".xlsx,.xls" class="hidden" />
+            <input id="input-import-excel" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
           </label>
 
           <button type="button" id="btn-export-csv" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#1F2D45] hover:text-white transition text-left">
@@ -152,43 +150,52 @@
             <span>Restore Backup</span>
             <input id="input-restore-json" type="file" accept=".json" class="hidden" />
           </label>
+
+          <button type="button" id="btn-reset-initial" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#1F2D45] hover:text-rose-300 transition text-left">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <span>Reset Data Awal</span>
+          </button>
         </div>
       </div>
     </div>
 
     <!-- FOOTER SIDEBAR PALING BAWAH -->
     <div class="px-5 py-4 border-t border-slate-800/90 text-[10px] leading-relaxed text-slate-400">
-      <p class="font-bold text-slate-300 tracking-wide">PT KERETA CEPAT INDONESIA CHINA</p>
-      <p class="font-medium text-slate-400">BIRO PASSENGER SERVICE FACILITY</p>
-      <p class="text-slate-500 mt-0.5">Asset Register • Version 2.0</p>
+      <p class="font-bold text-slate-200 tracking-wide">PT KERETA CEPAT INDONESIA CHINA</p>
+      <p class="font-semibold text-slate-300">BIRO PASSENGER FACILITY</p>
+      <p class="text-slate-500 mt-0.5">Management System • Version 2.1</p>
     </div>
   </aside>
 
   <!-- ======================================================================= -->
-  <!-- AREA KONTEN UTAMA (LATAR TERANG #F4F6F9)                                -->
+  <!-- AREA KONTEN UTAMA (#f8fafc)                                             -->
   <!-- ======================================================================= -->
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- TOP BAR BREADCRUMB & BADGE STATUS -->
-    <header class="bg-white/80 backdrop-blur border-b border-slate-200/80 px-4 sm:px-8 py-3.5 sticky top-0 z-20">
-      <div class="max-w-[1360px] mx-auto flex items-center justify-between gap-3">
+    <!-- TOP BAR BREADCRUMB, BADGE STATUS & QUICK IMPORT -->
+    <header class="bg-white/90 backdrop-blur border-b border-slate-200/90 px-4 sm:px-8 py-3.5 sticky top-0 z-20">
+      <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <button id="btn-open-sidebar" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+          <button id="btn-open-sidebar" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50" aria-label="Buka Menu">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <nav class="text-xs sm:text-[13px] text-slate-500 flex items-center gap-1.5" aria-label="Breadcrumb">
-            <span>Passenger Facility</span>
+            <span>Biro Passenger Facility</span>
             <span>/</span>
-            <span id="breadcrumb-active" class="font-bold text-slate-800">Dashboard</span>
+            <span id="breadcrumb-active" class="font-bold text-slate-900">Dashboard</span>
           </nav>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button type="button" onclick="document.getElementById('input-import-excel').click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>Import Excel (.xlsx)</span>
+          </button>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            GITHUB PAGES READY - V2.0
+            GITHUB PAGES READY - V2.1
           </span>
-          <div class="w-8 h-8 rounded-full bg-slate-200/90 border border-slate-300 flex items-center justify-center text-[11px] font-extrabold text-slate-700" title="Biro Passenger Service Facility">
+          <div class="w-8 h-8 rounded-full bg-slate-200/90 border border-slate-300 flex items-center justify-center text-[11px] font-extrabold text-slate-700" title="Biro Passenger Facility">
             PSF
           </div>
         </div>
@@ -196,7 +203,7 @@
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1360px] w-full mx-auto">
+    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1400px] w-full mx-auto">
 
       <!-- =================================================================== -->
       <!-- HALAMAN 1: DASHBOARD                                                -->
@@ -205,11 +212,11 @@
         <!-- Page Header + Primary Action Button -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">
-              Passenger Facility Asset Dashboard
+            <h1 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-slate-900 tracking-tight">
+              BIRO PASSENGER FACILITY MANAGEMENT SYSTEM
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
-              Monitoring aset pemeliharaan bangunan, lift &amp; eskalator, HVAC, elektrikal, plumbing, fire protection, penyalur petir, dan fasilitas layanan penumpang di seluruh stasiun KCIC.
+              Sistem monitoring terpadu aset, pemeliharaan, laporan gangguan &amp; sertifikasi K3 lintas stasiun PT KCIC.
             </p>
           </div>
           <div class="shrink-0">
@@ -220,15 +227,15 @@
           </div>
         </div>
 
-        <!-- Filter Bar Ringkas di atas KPI -->
-        <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <!-- Bar Filter Global -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
             <div class="flex items-center gap-2">
               <i data-lucide="filter" class="w-4 h-4 text-slate-400"></i>
-              <span class="text-xs font-semibold text-slate-600">Filter Tampilan:</span>
+              <span class="text-xs font-semibold text-slate-600">Filter Global:</span>
             </div>
 
-            <select id="dash-filter-stasiun" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <select id="dash-filter-stasiun" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
               <option value="Semua Stasiun">Semua Stasiun</option>
               <option value="Stasiun Halim">Stasiun Halim</option>
               <option value="Stasiun Karawang">Stasiun Karawang</option>
@@ -236,8 +243,8 @@
               <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
             </select>
 
-            <select id="dash-filter-bidang" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-              <option value="Semua Bidang">Semua Bidang (9)</option>
+            <select id="dash-filter-bidang" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+              <option value="Semua Bidang">Semua Bidang Pekerjaan (9)</option>
               <option value="Pemeliharaan Bangunan">1. Pemeliharaan Bangunan</option>
               <option value="Lift & Eskalator">2. Lift &amp; Eskalator</option>
               <option value="HVAC Stasiun">3. HVAC Stasiun</option>
@@ -250,24 +257,18 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-3 self-end sm:self-auto">
-            <button type="button" id="btn-dash-reset-filter" class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-              Reset Filter
-            </button>
-            <span class="text-slate-300">|</span>
-            <button type="button" id="btn-reset-sample-data" class="text-xs font-semibold text-slate-500 hover:text-rose-600">
-              Reset Data Contoh
-            </button>
-          </div>
+          <button type="button" id="btn-dash-reset-filter" class="text-xs font-semibold text-blue-600 hover:text-blue-800 self-end sm:self-auto px-2 py-1">
+            Reset Filter
+          </button>
         </div>
 
-        <!-- 4 KARTU KPI PUTIH BERBINGKAI TIPIS -->
+        <!-- 4 KARTU KPI PUTIH MODERN -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <!-- KPI 1: Total Aset -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-500">Total Aset</span>
-              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <span class="text-xs font-semibold text-slate-500">Total Aset</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <i data-lucide="layers" class="w-4 h-4"></i>
               </div>
             </div>
@@ -277,11 +278,11 @@
             </div>
           </div>
 
-          <!-- KPI 2: Beroperasi Normal -->
+          <!-- KPI 2: Normal / Operasi -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-500">Beroperasi Normal</span>
-              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <span class="text-xs font-semibold text-slate-500">Normal / Operasi</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               </div>
             </div>
@@ -291,36 +292,36 @@
             </div>
           </div>
 
-          <!-- KPI 3: Perlu Perhatian / Warning -->
+          <!-- KPI 3: Perlu Perhatian / Gangguan -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-500">Perlu Perhatian / Warning</span>
-              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              <span class="text-xs font-semibold text-slate-500">Perlu Perhatian / Gangguan</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
               </div>
             </div>
             <div class="mt-3">
-              <div id="kpi-warning" class="text-3xl font-extrabold text-slate-900">0</div>
-              <p class="text-xs text-amber-600 font-medium mt-1">Monitoring &amp; tindak lanjut PM</p>
+              <div id="kpi-issue" class="text-3xl font-extrabold text-slate-900">0</div>
+              <p id="kpi-issue-sub" class="text-xs text-amber-600 font-medium mt-1">0 perhatian • 0 gangguan aktif</p>
             </div>
           </div>
 
-          <!-- KPI 4: Gangguan / Breakdown -->
+          <!-- KPI 4: Sertifikat K3 Berlaku -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-500">Gangguan / Breakdown</span>
-              <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                <i data-lucide="octagon-alert" class="w-4 h-4"></i>
+              <span class="text-xs font-semibold text-slate-500">Sertifikat K3 Berlaku</span>
+              <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
               </div>
             </div>
             <div class="mt-3">
-              <div id="kpi-breakdown" class="text-3xl font-extrabold text-slate-900">0</div>
-              <p id="kpi-breakdown-sub" class="text-xs text-rose-600 font-medium mt-1">0 tiket gangguan CM aktif</p>
+              <div id="kpi-k3-valid" class="text-3xl font-extrabold text-slate-900">0</div>
+              <p id="kpi-k3-sub" class="text-xs text-slate-500 mt-1">0 segera habis (&le;60 hr) • 0 expired</p>
             </div>
           </div>
         </div>
 
-        <!-- BAGIAN TENGAH 2 KOLOM: DISTRIBUSI STASIUN & KOMPOSISI 9 BIDANG -->
+        <!-- GRID 2 KOLOM: DISTRIBUSI STASIUN & KOMPOSISI 9 BIDANG -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- KARTU KIRI: Distribusi Aset per Stasiun (7 Kolom) -->
           <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
@@ -335,57 +336,55 @@
               </div>
             </div>
 
-            <!-- Ringkasan K3 & Work Order mini di bawah bar stasiun -->
+            <!-- Ringkasan K3 & Log mini di bawah bar stasiun -->
             <div class="mt-8 pt-4 border-t border-slate-100 grid grid-cols-3 gap-3 text-center">
-              <div class="bg-slate-50 rounded-xl p-2.5">
-                <p class="text-[11px] text-slate-500">Sertifikat K3 Berlaku</p>
-                <p id="mini-k3-ok" class="text-sm font-extrabold text-slate-800 mt-0.5">0 unit</p>
+              <div class="bg-slate-50 rounded-xl p-3">
+                <p class="text-[11px] text-slate-500 font-medium">Log PM Tercatat</p>
+                <p id="mini-log-count" class="text-sm font-extrabold text-slate-800 mt-0.5">0 log</p>
               </div>
-              <div class="bg-amber-50/70 rounded-xl p-2.5">
-                <p class="text-[11px] text-amber-700">K3 Segera Habis (&le;60hr)</p>
-                <p id="mini-k3-warn" class="text-sm font-extrabold text-amber-800 mt-0.5">0 unit</p>
+              <div class="bg-amber-50/70 rounded-xl p-3">
+                <p class="text-[11px] text-amber-700 font-medium">Tiket Gangguan Aktif</p>
+                <p id="mini-wo-open" class="text-sm font-extrabold text-amber-800 mt-0.5">0 tiket</p>
               </div>
-              <div class="bg-blue-50/70 rounded-xl p-2.5">
-                <p class="text-[11px] text-blue-700">Log Inspeksi Tercatat</p>
-                <p id="mini-log-count" class="text-sm font-extrabold text-blue-800 mt-0.5">0 log</p>
+              <div class="bg-emerald-50/70 rounded-xl p-3">
+                <p class="text-[11px] text-emerald-700 font-medium">Kepatuhan K3 / SLF</p>
+                <p id="mini-k3-pct" class="text-sm font-extrabold text-emerald-800 mt-0.5">0%</p>
               </div>
             </div>
           </div>
 
-          <!-- KARTU KANAN: Komposisi Bidang Pekerjaan (5 Kolom) -->
+          <!-- KARTU KANAN: Komposisi Bidang Pekerjaan (9 Bidang) (5 Kolom) -->
           <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-slate-900">Komposisi Bidang Pekerjaan</h2>
-                <span class="text-xs text-slate-400">Berdasarkan file sumber</span>
+                <h2 class="text-base font-bold text-slate-900">Komposisi Bidang Pekerjaan (9 Bidang)</h2>
+                <span class="text-xs text-slate-400">Unit aktif</span>
               </div>
 
-              <!-- Daftar 9 Bidang Pekerjaan -->
+              <!-- Daftar 9 Bidang Pekerjaan dengan mini progress bar -->
               <div id="scope-composition-list" class="space-y-2.5 text-xs sm:text-[13px]">
                 <!-- Diisi otomatis via JS -->
               </div>
 
-              <!-- Ringkasan Status -->
-              <div class="mt-4 pt-3.5 border-t border-slate-100">
-                <p id="composition-status-summary" class="text-xs text-slate-600 font-medium">
-                  0 aset berstatus Normal • 0 perlu perhatian • 0 gangguan
+              <!-- Ringkasan Status Operasional & K3 -->
+              <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-1">
+                <p id="composition-status-summary" class="text-xs text-slate-700 font-semibold">
+                  0 Normal • 0 Perlu Perhatian • 0 Gangguan
                 </p>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-[11px] text-slate-500">
-                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span>MEP &amp; Vertikal</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-500"></span>HVAC &amp; Plumbing</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Sipil &amp; Layanan</span>
-                </div>
+                <p id="composition-k3-summary" class="text-[11px] text-slate-500">
+                  Sertifikat K3: 0 Berlaku • 0 Segera Habis • 0 Expired
+                </p>
               </div>
             </div>
 
-            <!-- Kotak Catatan Kuning Lembut -->
+            <!-- Kotak Info Kuning -->
             <div class="mt-4 rounded-xl bg-[#FEFCE8] border border-[#FDE047] p-3.5 text-xs text-amber-900 leading-relaxed">
-              Status operasional, jadwal pemeliharaan, dan sertifikasi dapat dilengkapi melalui menu detail aset atau impor file Excel (<code class="font-mono font-semibold">.xlsx</code>).
+              <strong>Panduan Data:</strong> Pembaruan status operasi, nomor seri, dan masa berlaku sertifikat K3 dapat dilakukan melalui tombol <strong>Detail / Edit</strong> pada Asset Register atau mengimpor template Excel (<code class="font-mono font-semibold">.xlsx</code>).
             </div>
           </div>
         </div>
 
-        <!-- BAGIAN BAWAH DASHBOARD: DAFTAR ASET TERBARU -->
+        <!-- BAGIAN BAWAH DASHBOARD: DAFTAR ASET TERBARU (8 ASET) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
           <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Daftar Aset Terbaru</h2>
@@ -397,13 +396,13 @@
           <div class="overflow-x-auto table-scroll">
             <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
               <thead>
-                <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200/80">
-                  <th class="py-3 px-6 font-semibold">Asset ID</th>
-                  <th class="py-3 px-4 font-semibold">Stasiun</th>
-                  <th class="py-3 px-4 font-semibold">Bidang Pekerjaan</th>
-                  <th class="py-3 px-4 font-semibold">Nama Aset / Fasilitas</th>
-                  <th class="py-3 px-4 font-semibold">Lokasi / Zona</th>
-                  <th class="py-3 px-6 font-semibold text-right">Status Operasi</th>
+                <tr class="bg-slate-50/90 text-slate-500 border-b border-slate-200/80">
+                  <th class="py-3 px-6 font-semibold whitespace-nowrap">Asset ID</th>
+                  <th class="py-3 px-4 font-semibold whitespace-nowrap">Stasiun</th>
+                  <th class="py-3 px-4 font-semibold whitespace-nowrap">Bidang Pekerjaan</th>
+                  <th class="py-3 px-4 font-semibold whitespace-nowrap">Nama Aset / Fasilitas</th>
+                  <th class="py-3 px-4 font-semibold whitespace-nowrap">Lokasi / Zona</th>
+                  <th class="py-3 px-6 font-semibold text-right whitespace-nowrap">Status Operasi</th>
                 </tr>
               </thead>
               <tbody id="tbody-dashboard-recent" class="divide-y divide-slate-100"></tbody>
@@ -413,27 +412,33 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- HALAMAN 2: ASSET REGISTER (9 BIDANG)                                -->
+      <!-- HALAMAN 2: ASSET REGISTER (9 BIDANG PEKERJAAN)                      -->
       <!-- =================================================================== -->
       <section id="page-register" class="page-section hidden space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Asset Register (9 Bidang Pekerjaan)</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Database induk seluruh peralatan &amp; fasilitas Biro Passenger Facility lintas stasiun KCIC.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Database induk peralatan &amp; fasilitas Biro Passenger Facility lintas stasiun KCIC (16 field standar).</p>
           </div>
-          <button type="button" id="btn-open-modal-add-asset" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>+ Tambah Aset</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="document.getElementById('input-import-excel').click()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Import Excel (.xlsx)</span>
+            </button>
+            <button type="button" id="btn-open-modal-add-asset" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>+ Tambah Aset</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Bar Pencarian & Filter -->
+        <!-- Bar Pencarian & Filter (Stasiun, Bidang 9, Sub-Sistem, Status Operasi) -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-5 relative">
+          <div class="lg:col-span-4 relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="reg-search" type="text" placeholder="Cari Asset ID, nama peralatan, merk, lokasi..." class="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="reg-search" type="text" placeholder="Cari Asset ID, nama aset, merk, seri, lokasi..." class="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
             <select id="reg-filter-stasiun" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="Semua Stasiun">Semua Stasiun</option>
               <option value="Stasiun Halim">Stasiun Halim</option>
@@ -442,9 +447,9 @@
               <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
             </select>
           </div>
-          <div class="lg:col-span-4">
+          <div class="lg:col-span-2">
             <select id="reg-filter-bidang" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="Semua Bidang">Semua Bidang Pekerjaan (9)</option>
+              <option value="Semua Bidang">Semua Bidang (9)</option>
               <option value="Pemeliharaan Bangunan">Pemeliharaan Bangunan</option>
               <option value="Lift & Eskalator">Lift &amp; Eskalator</option>
               <option value="HVAC Stasiun">HVAC Stasiun</option>
@@ -456,6 +461,25 @@
               <option value="Fasilitas Layanan Penumpang">Fasilitas Layanan Penumpang</option>
             </select>
           </div>
+          <div class="lg:col-span-2">
+            <select id="reg-filter-subsistem" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Semua Sub-Sistem">Semua Sub-Sistem</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <select id="reg-filter-status" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Semua Status">Semua Status</option>
+              <option value="Normal / Operasi">Normal / Operasi</option>
+              <option value="Warning / Perlu Perhatian">Warning / Perlu Perhatian</option>
+              <option value="Breakdown / Rusak">Breakdown / Rusak</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Info Jumlah Terfilter -->
+        <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+          <span id="reg-count-info">Menampilkan 0 aset</span>
+          <button type="button" id="btn-reg-reset-filter" class="text-blue-600 hover:text-blue-800 font-semibold">Reset Pencarian &amp; Filter</button>
         </div>
 
         <!-- Tabel Asset Register -->
@@ -466,10 +490,10 @@
                 <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Asset ID</th>
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Stasiun &amp; Lokasi</th>
-                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Bidang Pekerjaan</th>
-                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Nama Aset &amp; Merk</th>
+                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Bidang Pekerjaan &amp; Sub-Sistem</th>
+                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Nama Aset &amp; Merk / Kapasitas</th>
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Status Operasi</th>
-                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Sertifikat K3 / SLF</th>
+                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Sertifikat K3 / SLF &amp; Masa Berlaku</th>
                   <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">Aksi</th>
                 </tr>
               </thead>
@@ -485,12 +509,12 @@
       <section id="page-maintenance" class="page-section hidden space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Maintenance Log &amp; Parameter Teknis</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pencatatan hasil pemeliharaan berkala dan pengukuran teknis 9 bidang (HVAC, Grounding Ohm, SWP/GTP/SPS/STP, Hydrant, Lift, Sipil).</p>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Maintenance Log (Preventive Maintenance)</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pencatatan log pemeliharaan berkala lintas 9 bidang &amp; 4 stasiun (otomatis memuat tab log saat impor Excel).</p>
           </div>
           <button type="button" id="btn-open-modal-add-log" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>+ Tambah Maintenance Log</span>
+            <span>+ Catat Log Pemeliharaan</span>
           </button>
         </div>
 
@@ -545,7 +569,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Laporan Gangguan (Corrective Maintenance)</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Tracking tiket kerusakan/gangguan fasilitas lengkap dengan Prioritas, Target SLA, PIC Teknisi, Vendor, dan Kebutuhan Sparepart.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pelacakan tiket gangguan peralatan (Open, In Progress, Closed), tingkat prioritas, dan tindakan perbaikan cepat.</p>
           </div>
           <button type="button" id="btn-open-modal-add-wo" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -589,7 +613,7 @@
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Prioritas &amp; SLA</th>
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">PIC / Vendor &amp; Sparepart</th>
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Status</th>
-                  <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">Tindakan</th>
+                  <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">Ubah Status</th>
                 </tr>
               </thead>
               <tbody id="tbody-gangguan" class="divide-y divide-slate-100"></tbody>
@@ -604,13 +628,14 @@
       <section id="page-certification" class="page-section hidden space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Inspection &amp; Certification (Uji Riksa K3 / SLF)</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pemantauan masa berlaku Sertifikat Laik Operasi (SLO), Uji Riksa K3 Disnaker (Lift, Eskalator, Hydrant, Penyalur Petir), dan SLF.</p>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Inspection &amp; Certification (K3 Disnaker / SLF / SPM DJKA)</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Monitoring kepatuhan sertifikat kelayakan peralatan dan bangunan dengan hitung mundur masa berlaku otomatis.</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Berlaku (&gt;60 hr)</span>
             <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">Segera Habis (&le;60 hr)</span>
             <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold">Expired</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">Belum Input</span>
           </div>
         </div>
 
@@ -624,9 +649,10 @@
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Bidang Pekerjaan</th>
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">Nama Peralatan / Fasilitas</th>
                   <th class="py-3.5 px-4 font-bold whitespace-nowrap">No. Sertifikat K3 / SLF</th>
-                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Berlaku S/D</th>
+                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Tanggal Expired</th>
                   <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">Sisa Hari</th>
-                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Status Sertifikasi</th>
+                  <th class="py-3.5 px-4 font-bold whitespace-nowrap">Status K3</th>
+                  <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-certification" class="divide-y divide-slate-100"></tbody>
@@ -639,25 +665,25 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL: TAMBAH / EDIT ASET                                               -->
+  <!-- MODAL: DETAIL / EDIT / TAMBAH ASET (16 FIELD STANDAR)                   -->
   <!-- ======================================================================= -->
   <div id="modal-asset" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-[#162032] text-white flex items-center justify-between">
         <h3 id="modal-asset-title" class="text-base font-bold">Tambah Aset Baru</h3>
         <button type="button" data-close-modal="modal-asset" class="text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-asset" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="form-asset" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
         <input type="hidden" name="edit_mode" value="false" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Asset ID *</label>
-            <input name="asset_id" type="text" required placeholder="HLM-LFT-010" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. Asset ID *</label>
+            <input name="asset_id" type="text" required placeholder="HLM-ELV-01" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Stasiun *</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. Stasiun *</label>
             <select name="stasiun" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
               <option value="Stasiun Halim">Stasiun Halim</option>
               <option value="Stasiun Karawang">Stasiun Karawang</option>
@@ -665,9 +691,9 @@
               <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Pekerjaan (9 Lingkup) *</label>
-            <select name="bidang" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. Bidang Pekerjaan (9 Lingkup) *</label>
+            <select name="bidang_pekerjaan" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
               <option value="Pemeliharaan Bangunan">Pemeliharaan Bangunan</option>
               <option value="Lift & Eskalator">Lift &amp; Eskalator</option>
               <option value="HVAC Stasiun">HVAC Stasiun</option>
@@ -680,32 +706,57 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Aset / Fasilitas *</label>
-            <input name="nama_aset" type="text" required placeholder="Elevator Penumpang P2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">4. Sub-Sistem</label>
+            <input name="sub_sistem" type="text" placeholder="Lift Penumpang / Eskalator / VRF System" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">5. Nama Aset / Fasilitas *</label>
+            <input name="nama_aset" type="text" required placeholder="Elevator Penumpang P-01 (SN: ...)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi / Zona *</label>
-            <input name="lokasi" type="text" required placeholder="Concourse Timur Lt. 2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">6. Merk / Tipe</label>
+            <input name="merk_tipe" type="text" placeholder="SJEC / THJ1600" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Merk / Tipe &amp; Kapasitas</label>
-            <input name="merk" type="text" placeholder="Mitsubishi / 1600 kg" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">7. Kapasitas / Spesifikasi</label>
+            <input name="kapasitas" type="text" placeholder="1.600 kg / 21 Org / 1.75 m/s" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Status Operasional *</label>
-            <select name="status" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-              <option value="Normal">Normal</option>
-              <option value="Perlu Perhatian">Perlu Perhatian</option>
-              <option value="Gangguan">Gangguan</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">8. Lokasi / Zona *</label>
+            <input name="lokasi_zona" type="text" required placeholder="Concourse Timur Lt. 2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">9. Tahun Operasi</label>
+            <input name="tahun_operasi" type="number" min="2018" max="2035" placeholder="2023" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">10. Vendor / PIC</label>
+            <input name="vendor_pic" type="text" placeholder="PT SJEC / GDPS" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">11. Status Operasi *</label>
+            <select name="status_operasi" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+              <option value="Normal / Operasi">Normal / Operasi</option>
+              <option value="Warning / Perlu Perhatian">Warning / Perlu Perhatian</option>
+              <option value="Breakdown / Rusak">Breakdown / Rusak</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">No. Sertifikat K3 / SLF</label>
-            <input name="no_sertifikat" type="text" placeholder="K3-LFT-2026-088" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">12. Kondisi Fisik</label>
+            <select name="kondisi_fisik" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+              <option value="Baik (100%)">Baik (100%)</option>
+              <option value="Cukup / Minor Defect">Cukup / Minor Defect</option>
+              <option value="Rusak Ringan">Rusak Ringan</option>
+              <option value="Rusak Berat">Rusak Berat</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku Sertifikat</label>
-            <input name="berlaku_sd" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">13. No. Sertifikat K3 / SLF</label>
+            <input name="no_sertifikat_k3" type="text" placeholder="DISNAKER-VT-011" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">14. Masa Berlaku K3 (Tanggal Expired)</label>
+            <input name="tgl_expired_k3" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -717,12 +768,12 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL: TAMBAH MAINTENANCE LOG                                           -->
+  <!-- MODAL: CATAT LOG PEMELIHARAAN                                           -->
   <!-- ======================================================================= -->
   <div id="modal-log" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-[#162032] text-white flex items-center justify-between">
-        <h3 class="text-base font-bold">Input Maintenance Log &amp; Parameter Teknis</h3>
+        <h3 class="text-base font-bold">Catat Log Pemeliharaan Berkala (PM)</h3>
         <button type="button" data-close-modal="modal-log" class="text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -758,22 +809,22 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Asset ID *</label>
-            <input name="asset_id" type="text" required placeholder="HLM-HVS-001" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <input name="asset_id" type="text" required placeholder="HLM-ELV-01" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-700 mb-1">Parameter Teknis Terukur *</label>
-            <input name="parameter_teknis" type="text" required placeholder="Contoh: Suhu Supply 14.5°C, Arus 42A, kWh 18420 / Grounding 1.25 Ohm / Tekanan 8.5 Bar" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <input name="parameter_teknis" type="text" required placeholder="Runtime 12.450 jam • Safety Device Normal / Suhu 14.5°C / Grounding 1.2 Ohm" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-700 mb-1">Hasil Pemeriksaan / Temuan Lapangan *</label>
-            <input name="temuan" type="text" required placeholder="Filter bersih, tidak ada kebocoran / getaran normal" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <input name="temuan" type="text" required placeholder="Peralatan beroperasi normal, pelumasan & kebersihan baik" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Status Hasil *</label>
             <select name="status" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-              <option value="Normal">Normal</option>
-              <option value="Perlu Perhatian">Perlu Perhatian</option>
-              <option value="Gangguan">Gangguan</option>
+              <option value="Normal / Operasi">Normal / Operasi</option>
+              <option value="Warning / Perlu Perhatian">Warning / Perlu Perhatian</option>
+              <option value="Breakdown / Rusak">Breakdown / Rusak</option>
             </select>
           </div>
           <div>
@@ -795,7 +846,7 @@
   <div id="modal-wo" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-[#162032] text-white flex items-center justify-between">
-        <h3 class="text-base font-bold">Buat Tiket Laporan Gangguan (CM)</h3>
+        <h3 class="text-base font-bold">Buat Laporan Gangguan (Corrective Maintenance)</h3>
         <button type="button" data-close-modal="modal-wo" class="text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -827,7 +878,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Asset ID *</label>
-            <input name="asset_id" type="text" required placeholder="PDL-LFT-001" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <input name="asset_id" type="text" required placeholder="PDL-VT-004" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Prioritas &amp; Target SLA *</label>
@@ -867,7 +918,7 @@
   <!-- SCRIPT UTAMA APLIKASI                                                   -->
   <!-- ======================================================================= -->
   <script>
-    const STORAGE_KEY = 'kcic_psf_asset_management_v2';
+    const STORAGE_KEY = 'kcic_biro_psf_ms_v2_1';
 
     const STATIONS = [
       'Stasiun Halim',
@@ -900,126 +951,546 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function normalizeStatus(raw) {
+    function normalizeStatusOp(raw) {
       const s = String(raw || '').toLowerCase();
-      if (s.includes('gangguan') || s.includes('breakdown') || s.includes('rusak')) return 'Gangguan';
-      if (s.includes('perhatian') || s.includes('warning')) return 'Perlu Perhatian';
-      return 'Normal';
+      if (s.includes('breakdown') || s.includes('rusak') || s.includes('gangguan')) {
+        return 'Breakdown / Rusak';
+      }
+      if (s.includes('warning') || s.includes('perhatian')) {
+        return 'Warning / Perlu Perhatian';
+      }
+      return 'Normal / Operasi';
     }
 
-    // Dataset contoh realistis mencakup 4 Stasiun & 9 Bidang Pekerjaan
-    function createSampleDatabase() {
+    function getStatusCategory(raw) {
+      const norm = normalizeStatusOp(raw);
+      if (norm === 'Breakdown / Rusak') return 'breakdown';
+      if (norm === 'Warning / Perlu Perhatian') return 'warning';
+      return 'normal';
+    }
+
+    function normalizeAssetRecord(item, idx = 0) {
+      const assetId = String(item.asset_id || item.id || `AST-${idx + 1}`).trim();
+      const bidang = String(item.bidang_pekerjaan || item.bidang || 'Pemeliharaan Bangunan').trim();
+      const subSistem = String(item.sub_sistem || item.subSistem || '-').trim();
+      const namaAset = String(item.nama_aset || item.nama || 'Aset Terdaftar').trim();
+      const merkTipe = String(item.merk_tipe || item.merk || '-').trim();
+      const kapasitas = String(item.kapasitas || '-').trim();
+      const lokasiZona = String(item.lokasi_zona || item.lokasi || '-').trim();
+      const tahunOperasi = item.tahun_operasi || item.tahunOperasi || '';
+      const vendorPic = String(item.vendor_pic || item.vendor || '-').trim();
+      const statusOperasi = normalizeStatusOp(item.status_operasi || item.status);
+      const kondisiFisik = String(item.kondisi_fisik || item.kondisi || 'Baik (100%)').trim();
+      const noSertifikatK3 = String(item.no_sertifikat_k3 || item.no_sertifikat || item.noK3 || '-').trim();
+      const tglExpiredK3 = String(item.tgl_expired_k3 || item.berlaku_sd || item.expK3 || '').trim();
+
       return {
-        assets: [
-          // Stasiun Halim
-          { asset_id: 'HLM-BGN-001', stasiun: 'Stasiun Halim', bidang: 'Pemeliharaan Bangunan', nama_aset: 'Atap Skylight & Kanopi Drop-Off Utama', merk: 'Polycarbonate & Baja / 2.400 m2', lokasi: 'Concourse Utara Lt. 2', status: 'Normal', no_sertifikat: 'SLF-HLM-2024-01', berlaku_sd: addDaysISO(310) },
-          { asset_id: 'HLM-LFT-001', stasiun: 'Stasiun Halim', bidang: 'Lift & Eskalator', nama_aset: 'Elevator Penumpang Peron 1-2 (P1)', merk: 'Mitsubishi / 1600 kg', lokasi: 'Gate Selatan', status: 'Normal', no_sertifikat: 'K3-LFT-HLM-01', berlaku_sd: addDaysISO(45) },
-          { asset_id: 'HLM-ESK-002', stasiun: 'Stasiun Halim', bidang: 'Lift & Eskalator', nama_aset: 'Eskalator Akses Concourse ke Peron 3', merk: 'Schindler / Heavy Duty', lokasi: 'Zona Tengah', status: 'Perlu Perhatian', no_sertifikat: 'K3-ESK-HLM-02', berlaku_sd: addDaysISO(18) },
-          { asset_id: 'HLM-HVS-001', stasiun: 'Stasiun Halim', bidang: 'HVAC Stasiun', nama_aset: 'Chiller & AHU Hall Tunggu Utama', merk: 'Daikin VRV IV / 60 HP', lokasi: 'Ruang Mesin Lt. 3', status: 'Normal', no_sertifikat: 'SLF-HVS-HLM-01', berlaku_sd: addDaysISO(220) },
-          { asset_id: 'HLM-HVT-001', stasiun: 'Stasiun Halim', bidang: 'HVAC Tenant', nama_aset: 'FCU & BTU Meter Zona Komersial F&B A1', merk: 'Carrier / 12 PK', lokasi: 'Koridor Retail Timur', status: 'Normal', no_sertifikat: 'TNT-HLM-001', berlaku_sd: addDaysISO(180) },
-          { asset_id: 'HLM-ELK-001', stasiun: 'Stasiun Halim', bidang: 'Elektrikal', nama_aset: 'Panel LVMDP & Trafo Utama 2000 kVA', merk: 'Schneider Prisma', lokasi: 'Power House Lt. Dasar', status: 'Normal', no_sertifikat: 'SLO-ELK-HLM-01', berlaku_sd: addDaysISO(400) },
-          { asset_id: 'HLM-FLP-001', stasiun: 'Stasiun Halim', bidang: 'Fasilitas Layanan Penumpang', nama_aset: 'Toilet Disabilitas, Ruang Menyusui & Guiding Block', merk: 'Toto Eco + Emergency Call', lokasi: 'Concourse Barat', status: 'Normal', no_sertifikat: 'SPM-FLP-HLM-01', berlaku_sd: addDaysISO(280) },
+        asset_id: assetId,
+        stasiun: String(item.stasiun || 'Stasiun Halim').trim(),
+        bidang_pekerjaan: bidang,
+        sub_sistem: subSistem,
+        nama_aset: namaAset,
+        merk_tipe: merkTipe,
+        kapasitas: kapasitas,
+        lokasi_zona: lokasiZona,
+        tahun_operasi: tahunOperasi,
+        vendor_pic: vendorPic,
+        status_operasi: statusOperasi,
+        kondisi_fisik: kondisiFisik,
+        no_sertifikat_k3: noSertifikatK3,
+        tgl_expired_k3: tglExpiredK3,
+      };
+    }
 
-          // Stasiun Karawang
-          { asset_id: 'KRW-PLB-001', stasiun: 'Stasiun Karawang', bidang: 'Plumbing (SWP, GTP, SPS, STP)', nama_aset: 'STP Biofilter & SWP Sump Pit Utama', merk: 'Ebara Duplex / 150 m3/hr', lokasi: 'Basement Utility Barat', status: 'Normal', no_sertifikat: 'IPLC-KRW-2025-04', berlaku_sd: addDaysISO(150) },
-          { asset_id: 'KRW-PLB-002', stasiun: 'Stasiun Karawang', bidang: 'Plumbing (SWP, GTP, SPS, STP)', nama_aset: 'Grease Trap (GTP) & SPS Area Kantin', merk: 'FRP Grease Interceptor 5 m3', lokasi: 'Loading Dock Timur', status: 'Perlu Perhatian', no_sertifikat: 'SLF-PLB-KRW-02', berlaku_sd: addDaysISO(52) },
-          { asset_id: 'KRW-FPR-001', stasiun: 'Stasiun Karawang', bidang: 'Fire Protection', nama_aset: 'Pompa Hydrant Electric, Diesel & FACP', merk: 'Patterson / 1000 GPM @ 8.5 Bar', lokasi: 'Ruang Pompa Kebakaran', status: 'Normal', no_sertifikat: 'K3-PMK-KRW-01', berlaku_sd: addDaysISO(25) },
-          { asset_id: 'KRW-PTR-001', stasiun: 'Stasiun Karawang', bidang: 'Penyalur Petir', nama_aset: 'Air Terminal ESE & Bak Kontrol Grounding G1', merk: 'Kurn R150 / < 2 Ohm', lokasi: 'Atap Rooftop Utara', status: 'Normal', no_sertifikat: 'K3-PTR-KRW-01', berlaku_sd: addDaysISO(195) },
-          { asset_id: 'KRW-FLP-002', stasiun: 'Stasiun Karawang', bidang: 'Fasilitas Layanan Penumpang', nama_aset: 'Mushola Utama, Water Dispenser & Wayfinding', merk: 'Sign LED & Dispenser RO', lokasi: 'Hall Tunggu Barat', status: 'Normal', no_sertifikat: 'SPM-FLP-KRW-02', berlaku_sd: addDaysISO(275) },
+    // Dataset awal 23 aset representatif lintas 4 stasiun dan 9 bidang pekerjaan
+    function createSampleDatabase() {
+      const rawAssets = [
+        {
+          asset_id: 'HLM-BGN-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'Pemeliharaan Bangunan',
+          sub_sistem: 'Struktur & Atap',
+          nama_aset: 'Atap Kanopi & Skylight Concourse Utama',
+          merk_tipe: 'Space Frame / Polycarbonate',
+          kapasitas: 'Luas 4.200 m2',
+          lokasi_zona: 'Lantai 2 Concourse',
+          tahun_operasi: 2023,
+          vendor_pic: 'Internal Sipil / WIKA',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'SLF-HLM-2023-01',
+          tgl_expired_k3: addDaysISO(360),
+        },
+        {
+          asset_id: 'KRW-BGN-002',
+          stasiun: 'Stasiun Karawang',
+          bidang_pekerjaan: 'Pemeliharaan Bangunan',
+          sub_sistem: 'Lantai & Dinding',
+          nama_aset: 'Lantai Granit & Dinding Curtain Wall Peron',
+          merk_tipe: 'Homogeneous Tile 60x60',
+          kapasitas: 'Luas 2.850 m2',
+          lokasi_zona: 'Peron 1 & 2',
+          tahun_operasi: 2023,
+          vendor_pic: 'Internal Sipil',
+          status_operasi: 'Warning / Perlu Perhatian',
+          kondisi_fisik: 'Cukup / Minor Defect',
+          no_sertifikat_k3: 'SLF-KRW-2023-01',
+          tgl_expired_k3: addDaysISO(340),
+        },
+        {
+          asset_id: 'PDL-BGN-003',
+          stasiun: 'Stasiun Padalarang',
+          bidang_pekerjaan: 'Pemeliharaan Bangunan',
+          sub_sistem: 'Jembatan Penghubung',
+          nama_aset: 'Struktur Skybridge Integrasi Stasiun KAI',
+          merk_tipe: 'Steel Truss & ACP Cladding',
+          kapasitas: 'Panjang 145 m / Lebar 6 m',
+          lokasi_zona: 'Skybridge Penghubung',
+          tahun_operasi: 2023,
+          vendor_pic: 'Internal Sipil / CREC',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'SLF-PDL-2023-01',
+          tgl_expired_k3: addDaysISO(350),
+        },
+        {
+          asset_id: 'HLM-VT-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'Lift & Eskalator',
+          sub_sistem: 'Lift Penumpang',
+          nama_aset: 'Elevator P-01 (Akses Concourse - Peron 1)',
+          merk_tipe: 'SJEC / THJ1600',
+          kapasitas: '1.600 kg / 21 Org / 1.75 m/s',
+          lokasi_zona: 'Zona Utara Peron 1',
+          tahun_operasi: 2023,
+          vendor_pic: 'PT SJEC / GDPS',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-VT-011',
+          tgl_expired_k3: addDaysISO(180),
+        },
+        {
+          asset_id: 'KRW-VT-002',
+          stasiun: 'Stasiun Karawang',
+          bidang_pekerjaan: 'Lift & Eskalator',
+          sub_sistem: 'Lift Penumpang',
+          nama_aset: 'Elevator P-02 (Akses Hall - Peron 2)',
+          merk_tipe: 'SJEC / THJ1600',
+          kapasitas: '1.600 kg / 21 Org / 1.75 m/s',
+          lokasi_zona: 'Zona Tengah Peron 2',
+          tahun_operasi: 2023,
+          vendor_pic: 'PT SJEC / GDPS',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-VT-024',
+          tgl_expired_k3: addDaysISO(140),
+        },
+        {
+          asset_id: 'PDL-VT-004',
+          stasiun: 'Stasiun Padalarang',
+          bidang_pekerjaan: 'Lift & Eskalator',
+          sub_sistem: 'Eskalator',
+          nama_aset: 'Escalator E-04 (Akses Skybridge - Hall)',
+          merk_tipe: 'IFE / GRP35',
+          kapasitas: '9.000 org/jam, Rise 7.5 m',
+          lokasi_zona: 'Skybridge Barat',
+          tahun_operasi: 2023,
+          vendor_pic: 'PT IFE / GDPS',
+          status_operasi: 'Breakdown / Rusak',
+          kondisi_fisik: 'Rusak Ringan',
+          no_sertifikat_k3: 'DISNAKER-VT-042',
+          tgl_expired_k3: addDaysISO(32),
+        },
+        {
+          asset_id: 'TGL-VT-001',
+          stasiun: 'Stasiun Tegalluar',
+          bidang_pekerjaan: 'Lift & Eskalator',
+          sub_sistem: 'Travelator',
+          nama_aset: 'Travelator T-01 (Koridor Drop-Off Timur)',
+          merk_tipe: 'IFE / GRL12',
+          kapasitas: '6.750 org/jam, Panjang 28 m',
+          lokasi_zona: 'Koridor Timur Lt. 1',
+          tahun_operasi: 2023,
+          vendor_pic: 'PT IFE / GDPS',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-VT-058',
+          tgl_expired_k3: addDaysISO(210),
+        },
+        {
+          asset_id: 'HLM-HVS-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'HVAC Stasiun',
+          sub_sistem: 'VRF System',
+          nama_aset: 'Outdoor Unit VRF-01 & 02 Ruang Tunggu VIP',
+          merk_tipe: 'Daikin VRV X Series',
+          kapasitas: '48 HP / 134 kW',
+          lokasi_zona: 'Roof Deck Utara',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'N/A - Non Wajib K3',
+          tgl_expired_k3: addDaysISO(300),
+        },
+        {
+          asset_id: 'TGL-HVS-003',
+          stasiun: 'Stasiun Tegalluar',
+          bidang_pekerjaan: 'HVAC Stasiun',
+          sub_sistem: 'Exhaust & Fresh Air',
+          nama_aset: 'Jet Fan & Exhaust Fan Basement Utilitas',
+          merk_tipe: 'Kruger / Axial Fan',
+          kapasitas: '25.000 CMH / 15 kW',
+          lokasi_zona: 'Basement Utilitas',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'N/A - Non Wajib K3',
+          tgl_expired_k3: addDaysISO(300),
+        },
+        {
+          asset_id: 'HLM-HVT-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'HVAC Tenant',
+          sub_sistem: 'FCU / Cassette Tenant',
+          nama_aset: 'Unit HVAC Tenant Area Komersial A-01 (F&B)',
+          merk_tipe: 'Daikin / Cassette 5 PK',
+          kapasitas: '45.000 BTU/h + kWh Meter',
+          lokasi_zona: 'Concourse Komersial',
+          tahun_operasi: 2024,
+          vendor_pic: 'Tenant / Pengelola',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'N/A - Non Wajib K3',
+          tgl_expired_k3: addDaysISO(280),
+        },
+        {
+          asset_id: 'PDL-HVT-002',
+          stasiun: 'Stasiun Padalarang',
+          bidang_pekerjaan: 'HVAC Tenant',
+          sub_sistem: 'VRF Branch Tenant',
+          nama_aset: 'Unit Indoor VRF Tenant Retail B-04',
+          merk_tipe: 'Mitsubishi Electric',
+          kapasitas: '36.000 BTU/h',
+          lokasi_zona: 'Lantai 1 Retail',
+          tahun_operasi: 2024,
+          vendor_pic: 'Tenant / Pengelola',
+          status_operasi: 'Warning / Perlu Perhatian',
+          kondisi_fisik: 'Cukup / Minor Defect',
+          no_sertifikat_k3: 'N/A - Non Wajib K3',
+          tgl_expired_k3: addDaysISO(280),
+        },
+        {
+          asset_id: 'HLM-EL-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'Elektrikal',
+          sub_sistem: 'Panel Distribusi Utama',
+          nama_aset: 'Panel LVMDP-01 Gedung Stasiun Utama',
+          merk_tipe: 'Schneider Blokset',
+          kapasitas: '3.200 A / 380V / 50Hz',
+          lokasi_zona: 'Ruang LVMDP Lt. Dasar',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-EL-101',
+          tgl_expired_k3: addDaysISO(190),
+        },
+        {
+          asset_id: 'KRW-EL-003',
+          stasiun: 'Stasiun Karawang',
+          bidang_pekerjaan: 'Elektrikal',
+          sub_sistem: 'Penerangan Peron',
+          nama_aset: 'Panel Penerangan & Highbay LED Peron 1-2',
+          merk_tipe: 'Philips SmartBright',
+          kapasitas: '150W x 84 Titik',
+          lokasi_zona: 'Peron 1 & 2',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-EL-115',
+          tgl_expired_k3: addDaysISO(190),
+        },
+        {
+          asset_id: 'HLM-PLB-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'Plumbing (SWP, GTP, SPS, STP)',
+          sub_sistem: 'SWP (Storm Water Pump)',
+          nama_aset: 'Sump Pit & Pompa SWP-01A/B Underpass',
+          merk_tipe: 'Ebara Submersible',
+          kapasitas: '2 x 1.500 LPM / Head 18 m',
+          lokasi_zona: 'Pit Basement Selatan',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'N/A - Non Wajib K3',
+          tgl_expired_k3: addDaysISO(290),
+        },
+        {
+          asset_id: 'PDL-PLB-002',
+          stasiun: 'Stasiun Padalarang',
+          bidang_pekerjaan: 'Plumbing (SWP, GTP, SPS, STP)',
+          sub_sistem: 'GTP (Grease Trap)',
+          nama_aset: 'Grease Trap Utama Area Komersial & F&B',
+          merk_tipe: 'FRP Multi-Chamber',
+          kapasitas: 'Kapasitas 5 m3',
+          lokasi_zona: 'Area Utilitas Timur',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Warning / Perlu Perhatian',
+          kondisi_fisik: 'Cukup / Minor Defect',
+          no_sertifikat_k3: 'IZIN-IPAL-2023',
+          tgl_expired_k3: addDaysISO(45),
+        },
+        {
+          asset_id: 'KRW-PLB-004',
+          stasiun: 'Stasiun Karawang',
+          bidang_pekerjaan: 'Plumbing (SWP, GTP, SPS, STP)',
+          sub_sistem: 'SPS (Sewage Pumping Station)',
+          nama_aset: 'Lift Station SPS-01 menuju Instalasi STP',
+          merk_tipe: 'Ebara Cutter Pump',
+          kapasitas: '2 x 450 LPM / Head 15 m',
+          lokasi_zona: 'Pit Sanitasi Barat',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'N/A - Non Wajib K3',
+          tgl_expired_k3: addDaysISO(290),
+        },
+        {
+          asset_id: 'TGL-PLB-005',
+          stasiun: 'Stasiun Tegalluar',
+          bidang_pekerjaan: 'Plumbing (SWP, GTP, SPS, STP)',
+          sub_sistem: 'STP (Sewage Treatment Plant)',
+          nama_aset: 'Instalasi STP Bio-Filter & Dosing Klorin',
+          merk_tipe: 'BioTech / Aerasi Extended',
+          kapasitas: '80 m3/hari',
+          lokasi_zona: 'Zona IPAL Selatan',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'IZIN-IPAL-2023-TGL',
+          tgl_expired_k3: addDaysISO(220),
+        },
+        {
+          asset_id: 'HLM-FP-001',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'Fire Protection',
+          sub_sistem: 'Rumah Pompa Hydrant & Sprinkler',
+          nama_aset: 'Paket Pompa Hydrant (Jockey, Electric, Diesel)',
+          merk_tipe: 'Patterson / NFPA 20',
+          kapasitas: '1.000 GPM @ 8.5 Bar',
+          lokasi_zona: 'Ruang Pompa Fire',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP / Vendor FP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-FP-201',
+          tgl_expired_k3: addDaysISO(155),
+        },
+        {
+          asset_id: 'TGL-FP-002',
+          stasiun: 'Stasiun Tegalluar',
+          bidang_pekerjaan: 'Fire Protection',
+          sub_sistem: 'Fire Alarm (FACP)',
+          nama_aset: 'Main Control Panel FACP Addressable & Detector',
+          merk_tipe: 'Notifier NFS2-3030',
+          kapasitas: '4 Loop / 620 Titik Detector',
+          lokasi_zona: 'Ruang Kontrol Utama',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP / Vendor FP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-FP-214',
+          tgl_expired_k3: addDaysISO(155),
+        },
+        {
+          asset_id: 'KRW-LP-001',
+          stasiun: 'Stasiun Karawang',
+          bidang_pekerjaan: 'Penyalur Petir',
+          sub_sistem: 'Proteksi Eksternal & Grounding',
+          nama_aset: 'Air Terminal ESE & 6 Titik Bak Kontrol Grounding',
+          merk_tipe: 'Kurn R-150 / Copper Rod',
+          kapasitas: 'Radius 150 m / Target < 2 Ohm',
+          lokasi_zona: 'Atap Utama & Halaman',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-LP-305',
+          tgl_expired_k3: addDaysISO(-5),
+        },
+        {
+          asset_id: 'TGL-LP-002',
+          stasiun: 'Stasiun Tegalluar',
+          bidang_pekerjaan: 'Penyalur Petir',
+          sub_sistem: 'Proteksi Eksternal & Grounding',
+          nama_aset: 'Air Terminal & Sistem Pembumian Terpadu',
+          merk_tipe: 'Viking V6 / BC 70mm2',
+          kapasitas: 'Target < 2 Ohm (PUIL/Permenaker)',
+          lokasi_zona: 'Atap Concourse & Peron',
+          tahun_operasi: 2023,
+          vendor_pic: 'GDPS MEP',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'DISNAKER-LP-309',
+          tgl_expired_k3: addDaysISO(205),
+        },
+        {
+          asset_id: 'PDL-FLP-001',
+          stasiun: 'Stasiun Padalarang',
+          bidang_pekerjaan: 'Fasilitas Layanan Penumpang',
+          sub_sistem: 'Aksesibilitas & Priority',
+          nama_aset: 'Kursi Priority (Key Passenger), Guiding Block & Ramp',
+          merk_tipe: 'Stainless / Tactile PVC',
+          kapasitas: '24 Seat + 180 m Tactile',
+          lokasi_zona: 'Peron 2 & Concourse',
+          tahun_operasi: 2024,
+          vendor_pic: 'Internal Building',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'SPM-DJKA-2024',
+          tgl_expired_k3: addDaysISO(310),
+        },
+        {
+          asset_id: 'HLM-FLP-002',
+          stasiun: 'Stasiun Halim',
+          bidang_pekerjaan: 'Fasilitas Layanan Penumpang',
+          sub_sistem: 'Sanitasi & Ruang Khusus',
+          nama_aset: 'Toilet Disabilitas, Ruang Menyusui & Mushola',
+          merk_tipe: 'Toto / Partisi Phenolic',
+          kapasitas: '4 Zona Layanan Penumpang',
+          lokasi_zona: 'Concourse Timur & Barat',
+          tahun_operasi: 2023,
+          vendor_pic: 'Internal Building / CS',
+          status_operasi: 'Normal / Operasi',
+          kondisi_fisik: 'Baik (100%)',
+          no_sertifikat_k3: 'SPM-DJKA-2024',
+          tgl_expired_k3: addDaysISO(310),
+        },
+      ];
 
-          // Stasiun Padalarang
-          { asset_id: 'PDL-LFT-001', stasiun: 'Stasiun Padalarang', bidang: 'Lift & Eskalator', nama_aset: 'Elevator Penghubung Skybridge KA Feeder', merk: 'Kone MonoSpace / 1600 kg', lokasi: 'Skybridge Timur', status: 'Gangguan', no_sertifikat: 'K3-LFT-PDL-01', berlaku_sd: addDaysISO(-4) },
-          { asset_id: 'PDL-HVS-002', stasiun: 'Stasiun Padalarang', bidang: 'HVAC Stasiun', nama_aset: 'Fresh Air Fan & Jet Fan Peron Tertutup', merk: 'Kruger / 45.000 CMH', lokasi: 'Peron Jalur 1 & 2', status: 'Normal', no_sertifikat: 'SLF-HVS-PDL-02', berlaku_sd: addDaysISO(235) },
-          { asset_id: 'PDL-ELK-002', stasiun: 'Stasiun Padalarang', bidang: 'Elektrikal', nama_aset: 'Panel SDP Pencahayaan Peron & UPS Darurat', merk: 'ABB / 160 kVA', lokasi: 'Ruang Panel Lt. 2', status: 'Normal', no_sertifikat: 'SLO-ELK-PDL-02', berlaku_sd: addDaysISO(315) },
-          { asset_id: 'PDL-PTR-002', stasiun: 'Stasiun Padalarang', bidang: 'Penyalur Petir', nama_aset: 'Penyalur Petir Konvensional & Grounding G2', merk: 'Copper Bonded Rod / < 2 Ohm', lokasi: 'Canopy Peron Barat', status: 'Perlu Perhatian', no_sertifikat: 'K3-PTR-PDL-02', berlaku_sd: addDaysISO(14) },
-          { asset_id: 'PDL-BGN-002', stasiun: 'Stasiun Padalarang', bidang: 'Pemeliharaan Bangunan', nama_aset: 'Jembatan Penyeberangan & Railing Skybridge', merk: 'Struktur Baja & Kaca Tempered', lokasi: 'Akses KA Feeder', status: 'Normal', no_sertifikat: 'SLF-BGN-PDL-02', berlaku_sd: addDaysISO(295) },
-
-          // Stasiun Tegalluar
-          { asset_id: 'TGL-BGN-003', stasiun: 'Stasiun Tegalluar', bidang: 'Pemeliharaan Bangunan', nama_aset: 'Fasad Curtain Wall Kaca & Drainase Peron', merk: 'Double Tempered Glass / 1.850 m2', lokasi: 'Sisi Selatan Plaza', status: 'Normal', no_sertifikat: 'SLF-TGL-2024-02', berlaku_sd: addDaysISO(340) },
-          { asset_id: 'TGL-HVT-002', stasiun: 'Stasiun Tegalluar', bidang: 'HVAC Tenant', nama_aset: 'VRF Outdoor & Sub-Meter Tenant Retail B3', merk: 'LG Multi V 5 / 16 HP', lokasi: 'Area Komersial Utama', status: 'Normal', no_sertifikat: 'TNT-TGL-002', berlaku_sd: addDaysISO(170) },
-          { asset_id: 'TGL-PLB-003', stasiun: 'Stasiun Tegalluar', bidang: 'Plumbing (SWP, GTP, SPS, STP)', nama_aset: 'Pompa Storm Water (SWP) Kolam Retensi', merk: 'Grundfos Submersible / 3x22 kW', lokasi: 'Area Drainase Timur', status: 'Normal', no_sertifikat: 'SLF-PLB-TGL-03', berlaku_sd: addDaysISO(210) },
-          { asset_id: 'TGL-FPR-002', stasiun: 'Stasiun Tegalluar', bidang: 'Fire Protection', nama_aset: 'Jaringan Sprinkler & 48 Unit APAR CO2/Powder', merk: 'Viking Sprinkler & Yamato', lokasi: 'Seluruh Lantai Stasiun', status: 'Normal', no_sertifikat: 'K3-PMK-TGL-02', berlaku_sd: addDaysISO(48) },
-          { asset_id: 'TGL-FLP-003', stasiun: 'Stasiun Tegalluar', bidang: 'Fasilitas Layanan Penumpang', nama_aset: 'Priority Seating, Ramp Disabilitas & Signage', merk: 'Stainless & Polycarbonate', lokasi: 'Hall Keberangkatan', status: 'Normal', no_sertifikat: 'SPM-FLP-TGL-03', berlaku_sd: addDaysISO(300) },
-        ],
+      return {
+        assets: rawAssets.map((r, i) => normalizeAssetRecord(r, i)),
 
         logs: [
-          { log_id: 'LOG-2026-001', tanggal: addDaysISO(0), stasiun: 'Stasiun Halim', bidang: 'HVAC Stasiun', asset_id: 'HLM-HVS-001', parameter_teknis: 'Suhu Supply 14.5°C • Suhu Ruang 23.2°C • Arus 42.8 A', temuan: 'Filter AHU bersih, aliran udara & drain kondensat normal', status: 'Normal', pic: 'Rian Hidayat' },
-          { log_id: 'LOG-2026-002', tanggal: addDaysISO(0), stasiun: 'Stasiun Halim', bidang: 'HVAC Tenant', asset_id: 'HLM-HVT-001', parameter_teknis: 'Suhu Supply 15.2°C • Arus 11.4 A • Stand Meter 4.310 kWh', temuan: 'Pencatatan kWh bulanan tenant sesuai, FCU dingin', status: 'Normal', pic: 'Rian Hidayat' },
-          { log_id: 'LOG-2026-003', tanggal: addDaysISO(0), stasiun: 'Stasiun Padalarang', bidang: 'Penyalur Petir', asset_id: 'PDL-PTR-002', parameter_teknis: 'Tahanan Grounding 2.65 Ohm (Standar Maks <= 2.0 Ohm)', temuan: 'Nilai resistansi sedikit di atas ambang 2 Ohm, dijadwalkan penambahan bentonite', status: 'Perlu Perhatian', pic: 'Asep Saepudin' },
-          { log_id: 'LOG-2026-004', tanggal: addDaysISO(-1), stasiun: 'Stasiun Karawang', bidang: 'Plumbing (SWP, GTP, SPS, STP)', asset_id: 'KRW-PLB-001', parameter_teknis: 'STP Level 48% • Mode Auto Duty/Standby • pH Efluen 7.2', temuan: 'Baku mutu air olahan STP memenuhi standar, pompa bekerja bergantian', status: 'Normal', pic: 'Dina Marlina' },
-          { log_id: 'LOG-2026-005', tanggal: addDaysISO(-1), stasiun: 'Stasiun Karawang', bidang: 'Fire Protection', asset_id: 'KRW-FPR-001', parameter_teknis: 'Tekanan Header 8.6 Bar • BBM Diesel 92% • Baterai 26.8 V', temuan: 'Panel FACP Normal (0 Trouble), test run pompa jockey & diesel OK', status: 'Normal', pic: 'Fajar Nugroho' },
-          { log_id: 'LOG-2026-006', tanggal: addDaysISO(-1), stasiun: 'Stasiun Tegalluar', bidang: 'Pemeliharaan Bangunan', asset_id: 'TGL-BGN-003', parameter_teknis: 'Skor Kondisi Fisik 96% • Sealant Fasad & Talang Peron', temuan: 'Tidak ditemukan rembesan air hujan maupun keretakan granit', status: 'Normal', pic: 'Budi Santoso' },
+          {
+            log_id: 'LOG-PM-001',
+            tanggal: addDaysISO(0),
+            stasiun: 'Stasiun Halim',
+            bidang: 'Lift & Eskalator',
+            asset_id: 'HLM-VT-001',
+            parameter_teknis: 'Runtime 11.840 Jam • Safety Device & ARD Normal',
+            temuan: 'Leveling pintu presisi, emergency intercom berfungsi baik',
+            status: 'Normal / Operasi',
+            pic: 'Teknisi Shift Pagi',
+          },
+          {
+            log_id: 'LOG-PM-002',
+            tanggal: addDaysISO(0),
+            stasiun: 'Stasiun Halim',
+            bidang: 'HVAC Stasiun',
+            asset_id: 'HLM-HVS-001',
+            parameter_teknis: 'Suhu Supply 14.5°C • Suhu Ruang 23.0°C • Arus 41.2 A',
+            temuan: 'Filter udara bersih, tekanan refrigeran normal',
+            status: 'Normal / Operasi',
+            pic: 'Rian Hidayat',
+          },
+          {
+            log_id: 'LOG-PM-003',
+            tanggal: addDaysISO(-1),
+            stasiun: 'Stasiun Padalarang',
+            bidang: 'Plumbing (SWP, GTP, SPS, STP)',
+            asset_id: 'PDL-PLB-002',
+            parameter_teknis: 'Ketebalan Lapisan Lemak GTP 65% • Aliran Outlet Lancar',
+            temuan: 'Perlu jadwal penyedotan rutin lemak area F&B',
+            status: 'Warning / Perlu Perhatian',
+            pic: 'Dina Marlina',
+          },
+          {
+            log_id: 'LOG-PM-004',
+            tanggal: addDaysISO(-1),
+            stasiun: 'Stasiun Karawang',
+            bidang: 'Penyalur Petir',
+            asset_id: 'KRW-LP-001',
+            parameter_teknis: 'Tahanan Grounding G1-G6 rata-rata 1.42 Ohm (< 2 Ohm)',
+            temuan: 'Fisik terminal baik, jadwal re-sertifikasi K3 Disnaker diproses',
+            status: 'Normal / Operasi',
+            pic: 'Asep Saepudin',
+          },
+          {
+            log_id: 'LOG-PM-005',
+            tanggal: addDaysISO(-2),
+            stasiun: 'Stasiun Tegalluar',
+            bidang: 'Fire Protection',
+            asset_id: 'TGL-FP-002',
+            parameter_teknis: 'Panel FACP Normal (0 Fault) • Loop 1-4 Online',
+            temuan: 'Simulasi alarm & lampu indikator zona berfungsi normal',
+            status: 'Normal / Operasi',
+            pic: 'Fajar Nugroho',
+          },
         ],
 
         workOrders: [
           {
             wo_id: 'WO-CM-2026-001',
-            waktu_lapor: addDaysISO(0) + ' 07:30',
+            waktu_lapor: addDaysISO(0) + ' 08:15',
             stasiun: 'Stasiun Padalarang',
             bidang: 'Lift & Eskalator',
-            asset_id: 'PDL-LFT-001',
-            deskripsi: 'Sensor pintu lantai 2 mengalami fault (Error E42) sehingga unit elevator standby berhenti',
+            asset_id: 'PDL-VT-004',
+            deskripsi: 'Combplate & step switch eskalator E-04 terpicu benda asing sehingga unit berhenti otomatis',
             prioritas: 'Critical',
             target_sla_jam: 4,
             pic: 'Dimas Pratama',
-            vendor: 'PT Kone Indo Elevator',
-            sparepart: 'Door Light Curtain Sensor',
+            vendor: 'PT IFE / GDPS',
+            sparepart: 'Combplate Segment & Microswitch',
             status: 'In Progress',
           },
           {
             wo_id: 'WO-CM-2026-002',
-            waktu_lapor: addDaysISO(-1) + ' 14:15',
-            stasiun: 'Stasiun Halim',
-            bidang: 'Lift & Eskalator',
-            asset_id: 'HLM-ESK-002',
-            deskripsi: 'Penyetelan sinkronisasi handrail kiri dan pelumasan rantai step eskalator tengah',
-            prioritas: 'High',
-            target_sla_jam: 8,
-            pic: 'Hendra Wijaya',
-            vendor: 'PT Berca Schindler Lifts',
-            sparepart: 'Roller Guide Handrail',
+            waktu_lapor: addDaysISO(-1) + ' 13:40',
+            stasiun: 'Stasiun Karawang',
+            bidang: 'Pemeliharaan Bangunan',
+            asset_id: 'KRW-BGN-002',
+            deskripsi: 'Penggantian nat keramik & sealant ekspansi joint pada akses peron jalur 1',
+            prioritas: 'Medium',
+            target_sla_jam: 24,
+            pic: 'Budi Santoso',
+            vendor: 'Internal Sipil',
+            sparepart: 'Polyurethane Sealant',
             status: 'Open',
           },
           {
             wo_id: 'WO-CM-2026-003',
-            waktu_lapor: addDaysISO(-1) + ' 09:20',
+            waktu_lapor: addDaysISO(-1) + ' 10:20',
             stasiun: 'Stasiun Padalarang',
-            bidang: 'Penyalur Petir',
-            asset_id: 'PDL-PTR-002',
-            deskripsi: 'Perbaikan nilai tahanan grounding G2 (terukur 2.65 Ohm) agar turun di bawah 2.0 Ohm',
+            bidang: 'HVAC Tenant',
+            asset_id: 'PDL-HVT-002',
+            deskripsi: 'Pembersihan drain pan indoor FCU tenant retail B-04 untuk mencegah tetesan kondensat',
             prioritas: 'High',
-            target_sla_jam: 24,
-            pic: 'Asep Saepudin',
-            vendor: 'Tim MEP Padalarang',
-            sparepart: 'Bentonite Powder & Copper Rod',
+            target_sla_jam: 8,
+            pic: 'Hendra Wijaya',
+            vendor: 'GDPS MEP',
+            sparepart: 'Coil Cleaner & Pipa Drain',
             status: 'In Progress',
           },
           {
             wo_id: 'WO-CM-2026-004',
-            waktu_lapor: addDaysISO(-2) + ' 10:00',
-            stasiun: 'Stasiun Karawang',
-            bidang: 'Plumbing (SWP, GTP, SPS, STP)',
-            asset_id: 'KRW-PLB-002',
-            deskripsi: 'Pengurasan akumulasi lemak Grease Trap (GTP) area tenant kantin & flushing jalur SPS',
-            prioritas: 'Medium',
-            target_sla_jam: 24,
-            pic: 'Dina Marlina',
-            vendor: 'CV Mitra Sanitasi',
-            sparepart: 'Bakteri Pengurai Bio-Enzyme',
-            status: 'Open',
-          },
-          {
-            wo_id: 'WO-CM-2026-005',
-            waktu_lapor: addDaysISO(-4) + ' 11:00',
-            stasiun: 'Stasiun Tegalluar',
+            waktu_lapor: addDaysISO(-3) + ' 09:00',
+            stasiun: 'Stasiun Halim',
             bidang: 'Fasilitas Layanan Penumpang',
-            asset_id: 'TGL-FLP-003',
-            deskripsi: 'Penggantian modul LED backlit pada papan wayfinding arah peron selatan',
+            asset_id: 'HLM-FLP-002',
+            deskripsi: 'Penggantian sensor keran otomatis wastafel toilet disabilitas concourse barat',
             prioritas: 'Low',
             target_sla_jam: 48,
-            pic: 'Budi Santoso',
-            vendor: 'Internal PSF',
-            sparepart: 'LED Strip 24V Waterproof',
+            pic: 'Rian Hidayat',
+            vendor: 'Internal Building',
+            sparepart: 'Solenoid Valve Sensor Toto',
             status: 'Closed',
           },
         ],
@@ -1034,7 +1505,10 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.assets)) return parsed;
+          if (parsed && Array.isArray(parsed.assets)) {
+            parsed.assets = parsed.assets.map((item, i) => normalizeAssetRecord(item, i));
+            return parsed;
+          }
         }
       } catch (e) {
         console.warn('Gagal membaca localStorage:', e);
@@ -1050,36 +1524,27 @@
       }
     }
 
-    // Optional auto-fetch dari ./data/master_aset.json saat pertama kali dibuka di GitHub Pages (jika localStorage kosong)
+    // Auto-fetch dari ./data/master_aset.json saat pertama dibuka di GitHub Pages (jika localStorage kosong)
     async function tryFetchGitHubJson() {
       if (localStorage.getItem(STORAGE_KEY)) return;
       try {
         const res = await fetch('./data/master_aset.json', { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
-        if (Array.isArray(json) && json.length > 0) {
-          db.assets = json.map((item, idx) => ({
-            asset_id: item.asset_id || `AST-${idx + 1}`,
-            stasiun: item.stasiun || 'Stasiun Halim',
-            bidang: item.bidang || 'Pemeliharaan Bangunan',
-            nama_aset: item.nama_aset || 'Aset Terdaftar',
-            merk: item.merk || item.merk_tipe || '-',
-            lokasi: item.lokasi || '-',
-            status: normalizeStatus(item.status),
-            no_sertifikat: item.no_sertifikat || '-',
-            berlaku_sd: item.berlaku_sd || '',
-          }));
+        const rows = Array.isArray(json) ? json : Array.isArray(json.assets) ? json.assets : [];
+        if (rows.length > 0) {
+          db.assets = rows.map((item, idx) => normalizeAssetRecord(item, idx));
           saveDatabase();
           renderAll();
-          showToast('Dataset berhasil dimuat dari repository GitHub (./data/master_aset.json).', 'info');
+          showToast(`Dataset awal berhasil dimuat dari ./data/master_aset.json (${db.assets.length} aset).`, 'info');
         }
       } catch (_) {
-        // Abaikan jika file eksternal tidak tersedia (berjalan dengan data default)
+        // Tetap gunakan dataset default 23 aset representatif jika offline atau file belum ada
       }
     }
 
     // =========================================================================
-    // TOAST NOTIFICATION (PENGGANTI ALERT/CONFIRM)
+    // TOAST NOTIFICATION
     // =========================================================================
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -1106,21 +1571,21 @@
         el.style.opacity = '0';
         el.style.transform = 'translateX(12px)';
         setTimeout(() => el.remove(), 300);
-      }, 3500);
+      }, 3800);
     }
 
     // =========================================================================
     // HELPERS: STATUS BADGE & HITUNG MUNDUR K3
     // =========================================================================
     function getStatusBadgeHTML(status) {
-      const s = normalizeStatus(status);
-      if (s === 'Normal') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Normal</span>`;
+      const cat = getStatusCategory(status);
+      if (cat === 'normal') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Normal / Operasi</span>`;
       }
-      if (s === 'Perlu Perhatian') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Perlu Perhatian</span>`;
+      if (cat === 'warning') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Warning / Perlu Perhatian</span>`;
       }
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Gangguan</span>`;
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Breakdown / Rusak</span>`;
     }
 
     function getDaysRemaining(dateStr) {
@@ -1131,6 +1596,14 @@
       today.setHours(0, 0, 0, 0);
       d.setHours(0, 0, 0, 0);
       return Math.round((d - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getK3Classification(asset) {
+      const days = getDaysRemaining(asset.tgl_expired_k3);
+      if (days === null) return { status: 'belum', days: null };
+      if (days < 0) return { status: 'expired', days };
+      if (days <= 60) return { status: 'warning', days };
+      return { status: 'valid', days };
     }
 
     // =========================================================================
@@ -1162,7 +1635,6 @@
         }
       });
 
-      // Tutup sidebar di mobile setelah klik menu
       document.getElementById('app-sidebar').classList.add('-translate-x-full');
       document.getElementById('sidebar-backdrop').classList.add('hidden');
     }
@@ -1176,34 +1648,42 @@
 
       const filteredAssets = db.assets.filter((a) => {
         const okSt = fStasiun === 'Semua Stasiun' || a.stasiun === fStasiun;
-        const okBd = fBidang === 'Semua Bidang' || a.bidang === fBidang;
+        const okBd = fBidang === 'Semua Bidang' || a.bidang_pekerjaan === fBidang;
         return okSt && okBd;
       });
 
       const total = filteredAssets.length;
-      const normal = filteredAssets.filter((a) => normalizeStatus(a.status) === 'Normal').length;
-      const warning = filteredAssets.filter((a) => normalizeStatus(a.status) === 'Perlu Perhatian').length;
-      const breakdown = filteredAssets.filter((a) => normalizeStatus(a.status) === 'Gangguan').length;
+      const normal = filteredAssets.filter((a) => getStatusCategory(a.status_operasi) === 'normal').length;
+      const warning = filteredAssets.filter((a) => getStatusCategory(a.status_operasi) === 'warning').length;
+      const breakdown = filteredAssets.filter((a) => getStatusCategory(a.status_operasi) === 'breakdown').length;
+      const issueTotal = warning + breakdown;
       const readinessPct = total > 0 ? ((normal / total) * 100).toFixed(1) : '0.0';
 
-      const activeWO = db.workOrders.filter((w) => {
-        const okSt = fStasiun === 'Semua Stasiun' || w.stasiun === fStasiun;
-        const okBd = fBidang === 'Semua Bidang' || w.bidang === fBidang;
-        return okSt && okBd && w.status !== 'Closed';
-      }).length;
+      let k3Valid = 0;
+      let k3Warn = 0;
+      let k3Expired = 0;
+      let k3Belum = 0;
+      filteredAssets.forEach((a) => {
+        const cls = getK3Classification(a).status;
+        if (cls === 'valid') k3Valid++;
+        else if (cls === 'warning') k3Warn++;
+        else if (cls === 'expired') k3Expired++;
+        else k3Belum++;
+      });
 
       // Update 4 Kartu KPI
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-total-sub').textContent = `${fStasiun} • ${fBidang === 'Semua Bidang' ? '9 bidang' : fBidang}`;
       document.getElementById('kpi-normal').textContent = normal;
       document.getElementById('kpi-normal-sub').textContent = `${readinessPct}% kesiapan operasional`;
-      document.getElementById('kpi-warning').textContent = warning;
-      document.getElementById('kpi-breakdown').textContent = breakdown;
-      document.getElementById('kpi-breakdown-sub').textContent = `${activeWO} tiket gangguan CM aktif`;
+      document.getElementById('kpi-issue').textContent = issueTotal;
+      document.getElementById('kpi-issue-sub').textContent = `${warning} perlu perhatian • ${breakdown} gangguan`;
+      document.getElementById('kpi-k3-valid').textContent = k3Valid;
+      document.getElementById('kpi-k3-sub').textContent = `${k3Warn} segera habis • ${k3Expired} expired • ${k3Belum} belum input`;
 
-      // Distribusi Aset per Stasiun (Progress Bar Horizontal Gradasi Biru-Cyan)
+      // Distribusi Aset per Stasiun
       const assetsForStationBar = db.assets.filter(
-        (a) => fBidang === 'Semua Bidang' || a.bidang === fBidang
+        (a) => fBidang === 'Semua Bidang' || a.bidang_pekerjaan === fBidang
       );
       const stationCounts = STATIONS.map((st) => ({
         name: st,
@@ -1215,18 +1695,18 @@
       stationListEl.innerHTML = stationCounts
         .map((st) => {
           const pct = Math.round((st.count / maxStationCount) * 100);
-          const isSelected = fStasiun === st.name ? 'text-blue-700 font-extrabold' : 'text-slate-700 font-medium';
+          const isSelected = fStasiun === st.name ? 'text-blue-700 font-extrabold' : 'text-slate-700 font-semibold';
           return `
             <div class="grid grid-cols-12 items-center gap-3">
               <div class="col-span-4 sm:col-span-3 text-xs sm:text-[13px] ${isSelected} truncate" title="${st.name}">
                 ${st.name}
               </div>
               <div class="col-span-6 sm:col-span-8">
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                   <div class="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#06B6D4] transition-all duration-500" style="width: ${pct}%"></div>
                 </div>
               </div>
-              <div class="col-span-2 sm:col-span-1 text-right text-xs sm:text-[13px] font-bold text-slate-900">
+              <div class="col-span-2 sm:col-span-1 text-right text-xs sm:text-[13px] font-extrabold text-slate-900">
                 ${st.count}
               </div>
             </div>
@@ -1234,67 +1714,75 @@
         })
         .join('');
 
-      // Mini Ringkasan K3 & Log
-      let k3Ok = 0;
-      let k3Warn = 0;
-      filteredAssets.forEach((a) => {
-        const days = getDaysRemaining(a.berlaku_sd);
-        if (days !== null && days <= 60) k3Warn++;
-        else k3Ok++;
-      });
-      document.getElementById('mini-k3-ok').textContent = `${k3Ok} unit`;
-      document.getElementById('mini-k3-warn').textContent = `${k3Warn} unit`;
+      // Ringkasan Mini Bawah Kiri
+      const activeWO = db.workOrders.filter((w) => w.status !== 'Closed').length;
+      const k3CompliancePct = total > 0 ? Math.round((k3Valid / total) * 100) : 0;
       document.getElementById('mini-log-count').textContent = `${db.logs.length} log`;
+      document.getElementById('mini-wo-open').textContent = `${activeWO} tiket`;
+      document.getElementById('mini-k3-pct').textContent = `${k3CompliancePct}%`;
 
       // Komposisi Bidang Pekerjaan (9 Bidang)
       const assetsForScopeList = db.assets.filter(
         (a) => fStasiun === 'Semua Stasiun' || a.stasiun === fStasiun
       );
+      const maxScopeCount = Math.max(
+        ...SCOPES_9.map((b) => assetsForScopeList.filter((a) => a.bidang_pekerjaan === b).length),
+        1
+      );
+
       const scopeListEl = document.getElementById('scope-composition-list');
       scopeListEl.innerHTML = SCOPES_9.map((bidang, idx) => {
-        const cnt = assetsForScopeList.filter((a) => a.bidang === bidang).length;
+        const cnt = assetsForScopeList.filter((a) => a.bidang_pekerjaan === bidang).length;
+        const barPct = Math.round((cnt / maxScopeCount) * 100);
         const dotColors = [
           'bg-emerald-500',
           'bg-blue-600',
           'bg-cyan-500',
           'bg-sky-500',
-          'bg-blue-700',
+          'bg-indigo-600',
           'bg-teal-500',
-          'bg-indigo-500',
-          'bg-blue-500',
+          'bg-rose-500',
+          'bg-amber-500',
           'bg-emerald-600',
         ];
-        const activeRow = fBidang === bidang ? 'bg-blue-50/80 px-2 py-1 rounded-lg font-bold text-blue-800' : 'text-slate-600';
+        const activeRow = fBidang === bidang ? 'bg-blue-50/90 px-2 py-1 rounded-lg font-bold text-blue-800' : 'text-slate-700';
         return `
-          <div class="flex items-center justify-between gap-2 ${activeRow}">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full ${dotColors[idx % dotColors.length]} shrink-0"></span>
-              <span class="truncate">${bidang}</span>
+          <div class="space-y-1 ${activeRow}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full ${dotColors[idx % dotColors.length]} shrink-0"></span>
+                <span class="truncate">${bidang}</span>
+              </div>
+              <span class="font-bold text-slate-900 shrink-0">${cnt} unit</span>
             </div>
-            <span class="font-bold text-slate-900 shrink-0">${cnt} unit</span>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${dotColors[idx % dotColors.length]} opacity-80" style="width: ${barPct}%"></div>
+            </div>
           </div>
         `;
       }).join('');
 
       document.getElementById('composition-status-summary').textContent =
-        `${normal} aset berstatus Normal • ${warning} perlu perhatian • ${breakdown} gangguan`;
+        `${normal} Normal / Operasi • ${warning} Warning • ${breakdown} Breakdown`;
+      document.getElementById('composition-k3-summary').textContent =
+        `Sertifikat K3: ${k3Valid} Berlaku • ${k3Warn} Segera Habis • ${k3Expired} Expired • ${k3Belum} Belum Input`;
 
-      // Daftar Aset Terbaru (6 item teratas sesuai filter)
+      // Daftar Aset Terbaru (8 aset teratas sesuai filter)
       const recentBody = document.getElementById('tbody-dashboard-recent');
       if (filteredAssets.length === 0) {
         recentBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data aset untuk filter yang dipilih.</td></tr>`;
       } else {
         recentBody.innerHTML = filteredAssets
-          .slice(0, 6)
+          .slice(0, 8)
           .map(
             (a) => `
-            <tr class="hover:bg-slate-50/80 transition">
+            <tr class="hover:bg-slate-50/90 transition">
               <td class="py-3 px-6 font-mono font-bold text-blue-700 whitespace-nowrap">${a.asset_id}</td>
               <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">${a.stasiun}</td>
-              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${a.bidang}</td>
+              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${a.bidang_pekerjaan}</td>
               <td class="py-3 px-4 font-medium text-slate-900">${a.nama_aset}</td>
-              <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${a.lokasi}</td>
-              <td class="py-3 px-6 text-right whitespace-nowrap">${getStatusBadgeHTML(a.status)}</td>
+              <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${a.lokasi_zona}</td>
+              <td class="py-3 px-6 text-right whitespace-nowrap">${getStatusBadgeHTML(a.status_operasi)}</td>
             </tr>
           `
           )
@@ -1303,66 +1791,108 @@
     }
 
     // =========================================================================
-    // RENDER HALAMAN 2: ASSET REGISTER
+    // RENDER HALAMAN 2: ASSET REGISTER (9 BIDANG PEKERJAAN)
     // =========================================================================
+    function syncSubSystemFilterOptions() {
+      const select = document.getElementById('reg-filter-subsistem');
+      const currentVal = select.value;
+      const fBd = document.getElementById('reg-filter-bidang').value;
+
+      const subSystems = Array.from(
+        new Set(
+          db.assets
+            .filter((a) => fBd === 'Semua Bidang' || a.bidang_pekerjaan === fBd)
+            .map((a) => a.sub_sistem)
+            .filter((s) => s && s !== '-')
+        )
+      ).sort();
+
+      select.innerHTML =
+        `<option value="Semua Sub-Sistem">Semua Sub-Sistem</option>` +
+        subSystems.map((s) => `<option value="${s}">${s}</option>`).join('');
+
+      if (subSystems.includes(currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = 'Semua Sub-Sistem';
+      }
+    }
+
     function renderAssetRegister() {
+      syncSubSystemFilterOptions();
+
       const q = (document.getElementById('reg-search').value || '').toLowerCase().trim();
       const fSt = document.getElementById('reg-filter-stasiun').value;
       const fBd = document.getElementById('reg-filter-bidang').value;
+      const fSub = document.getElementById('reg-filter-subsistem').value;
+      const fStat = document.getElementById('reg-filter-status').value;
 
       const list = db.assets.filter((a) => {
         if (fSt !== 'Semua Stasiun' && a.stasiun !== fSt) return false;
-        if (fBd !== 'Semua Bidang' && a.bidang !== fBd) return false;
+        if (fBd !== 'Semua Bidang' && a.bidang_pekerjaan !== fBd) return false;
+        if (fSub !== 'Semua Sub-Sistem' && a.sub_sistem !== fSub) return false;
+        if (fStat !== 'Semua Status' && normalizeStatusOp(a.status_operasi) !== fStat) return false;
         if (!q) return true;
         return (
           a.asset_id.toLowerCase().includes(q) ||
           a.nama_aset.toLowerCase().includes(q) ||
-          (a.merk || '').toLowerCase().includes(q) ||
-          (a.lokasi || '').toLowerCase().includes(q) ||
-          a.bidang.toLowerCase().includes(q)
+          (a.merk_tipe || '').toLowerCase().includes(q) ||
+          (a.kapasitas || '').toLowerCase().includes(q) ||
+          (a.lokasi_zona || '').toLowerCase().includes(q) ||
+          (a.sub_sistem || '').toLowerCase().includes(q) ||
+          a.bidang_pekerjaan.toLowerCase().includes(q)
         );
       });
 
+      document.getElementById('reg-count-info').textContent = `Menampilkan ${list.length} dari ${db.assets.length} unit aset terdaftar`;
+
       const tbody = document.getElementById('tbody-asset-register');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada aset yang sesuai dengan kriteria pencarian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada aset yang sesuai dengan kriteria pencarian/filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list
         .map((a) => {
-          const days = getDaysRemaining(a.berlaku_sd);
+          const days = getDaysRemaining(a.tgl_expired_k3);
           let certInfo = `<span class="text-slate-400 text-xs">Belum diinput</span>`;
-          if (a.no_sertifikat && a.no_sertifikat !== '-') {
+          if ((a.no_sertifikat_k3 && a.no_sertifikat_k3 !== '-') || a.tgl_expired_k3) {
             const colorCls =
               days === null
-                ? 'text-slate-600'
+                ? 'text-slate-500'
                 : days < 0
                 ? 'text-rose-600 font-bold'
                 : days <= 60
                 ? 'text-amber-600 font-bold'
                 : 'text-emerald-700 font-medium';
             certInfo = `
-              <div class="font-semibold text-slate-800 text-xs">${a.no_sertifikat}</div>
-              <div class="text-[11px] ${colorCls}">${a.berlaku_sd || '-'} ${days !== null ? `(${days < 0 ? 'Expired' : days + ' hr'})` : ''}</div>
+              <div class="font-semibold text-slate-800 text-xs">${a.no_sertifikat_k3 || '-'}</div>
+              <div class="text-[11px] ${colorCls}">${a.tgl_expired_k3 || 'Tanpa tgl expired'} ${
+              days !== null ? `(${days < 0 ? 'Expired' : days + ' hr'})` : ''
+            }</div>
             `;
           }
+
+          const specLine = [a.merk_tipe !== '-' ? a.merk_tipe : '', a.kapasitas !== '-' ? a.kapasitas : '']
+            .filter(Boolean)
+            .join(' • ') || '-';
 
           return `
             <tr class="hover:bg-slate-50/90 transition">
               <td class="py-3.5 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">${a.asset_id}</td>
               <td class="py-3.5 px-4 whitespace-nowrap">
                 <div class="font-bold text-slate-800">${a.stasiun}</div>
-                <div class="text-xs text-slate-500">${a.lokasi}</div>
+                <div class="text-xs text-slate-500">${a.lokasi_zona}</div>
               </td>
               <td class="py-3.5 px-4 whitespace-nowrap">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${a.bidang}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${a.bidang_pekerjaan}</span>
+                <div class="text-[11px] text-slate-500 mt-1">${a.sub_sistem || '-'}</div>
               </td>
               <td class="py-3.5 px-4">
                 <div class="font-bold text-slate-900">${a.nama_aset}</div>
-                <div class="text-xs text-slate-500">${a.merk || '-'}</div>
+                <div class="text-xs text-slate-500">${specLine}</div>
               </td>
-              <td class="py-3.5 px-4 whitespace-nowrap">${getStatusBadgeHTML(a.status)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${getStatusBadgeHTML(a.status_operasi)}</td>
               <td class="py-3.5 px-4 whitespace-nowrap">${certInfo}</td>
               <td class="py-3.5 px-4 text-center whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
@@ -1385,19 +1915,24 @@
       const item = db.assets.find((a) => a.asset_id === assetId);
       if (!item) return;
       const form = document.getElementById('form-asset');
-      document.getElementById('modal-asset-title').textContent = `Detail & Edit Aset: ${item.asset_id}`;
+      document.getElementById('modal-asset-title').textContent = `Detail / Edit Aset: ${item.asset_id}`;
       form.edit_mode.value = 'true';
       form.asset_id.value = item.asset_id;
       form.asset_id.readOnly = true;
       form.asset_id.classList.add('bg-slate-100');
       form.stasiun.value = item.stasiun;
-      form.bidang.value = item.bidang;
+      form.bidang_pekerjaan.value = item.bidang_pekerjaan;
+      form.sub_sistem.value = item.sub_sistem === '-' ? '' : item.sub_sistem || '';
       form.nama_aset.value = item.nama_aset;
-      form.lokasi.value = item.lokasi;
-      form.merk.value = item.merk || '';
-      form.status.value = normalizeStatus(item.status);
-      form.no_sertifikat.value = item.no_sertifikat === '-' ? '' : item.no_sertifikat || '';
-      form.berlaku_sd.value = item.berlaku_sd || '';
+      form.merk_tipe.value = item.merk_tipe === '-' ? '' : item.merk_tipe || '';
+      form.kapasitas.value = item.kapasitas === '-' ? '' : item.kapasitas || '';
+      form.lokasi_zona.value = item.lokasi_zona === '-' ? '' : item.lokasi_zona || '';
+      form.tahun_operasi.value = item.tahun_operasi || '';
+      form.vendor_pic.value = item.vendor_pic === '-' ? '' : item.vendor_pic || '';
+      form.status_operasi.value = normalizeStatusOp(item.status_operasi);
+      form.kondisi_fisik.value = item.kondisi_fisik || 'Baik (100%)';
+      form.no_sertifikat_k3.value = item.no_sertifikat_k3 === '-' ? '' : item.no_sertifikat_k3 || '';
+      form.tgl_expired_k3.value = item.tgl_expired_k3 || '';
       document.getElementById('modal-asset').classList.remove('hidden');
     };
 
@@ -1487,13 +2022,6 @@
               ? 'bg-amber-50 text-amber-700 border-amber-200'
               : 'bg-rose-50 text-rose-700 border-rose-200';
 
-          const actionBtn =
-            w.status !== 'Closed'
-              ? `<button type="button" onclick="markWOClosed('${w.wo_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                  Close Tiket
-                </button>`
-              : `<span class="text-xs text-slate-400 font-medium">Selesai</span>`;
-
           return `
             <tr class="hover:bg-slate-50/90 transition">
               <td class="py-3.5 px-4 whitespace-nowrap">
@@ -1520,20 +2048,26 @@
               <td class="py-3.5 px-4 whitespace-nowrap">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${stStyle}">${w.status}</span>
               </td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap">${actionBtn}</td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <select onchange="updateWOStatus('${w.wo_id}', this.value)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                  <option value="Open" ${w.status === 'Open' ? 'selected' : ''}>Open</option>
+                  <option value="In Progress" ${w.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="Closed" ${w.status === 'Closed' ? 'selected' : ''}>Closed</option>
+                </select>
+              </td>
             </tr>
           `;
         })
         .join('');
     }
 
-    window.markWOClosed = function (woId) {
+    window.updateWOStatus = function (woId, newStatus) {
       const idx = db.workOrders.findIndex((w) => w.wo_id === woId);
       if (idx !== -1) {
-        db.workOrders[idx].status = 'Closed';
+        db.workOrders[idx].status = newStatus;
         saveDatabase();
         renderAll();
-        showToast(`Tiket gangguan ${woId} berhasil ditutup (Closed).`, 'success');
+        showToast(`Status tiket ${woId} diperbarui menjadi "${newStatus}".`, 'success');
       }
     };
 
@@ -1542,8 +2076,8 @@
     // =========================================================================
     function renderCertification() {
       const sorted = [...db.assets].sort((a, b) => {
-        const da = getDaysRemaining(a.berlaku_sd);
-        const dbVal = getDaysRemaining(b.berlaku_sd);
+        const da = getDaysRemaining(a.tgl_expired_k3);
+        const dbVal = getDaysRemaining(b.tgl_expired_k3);
         if (da === null) return 1;
         if (dbVal === null) return -1;
         return da - dbVal;
@@ -1552,33 +2086,36 @@
       const tbody = document.getElementById('tbody-certification');
       tbody.innerHTML = sorted
         .map((a) => {
-          const days = getDaysRemaining(a.berlaku_sd);
+          const cls = getK3Classification(a);
           let sisaTxt = '-';
-          let badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Belum Diinput</span>`;
+          let badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Belum Input</span>`;
 
-          if (days !== null) {
-            if (days < 0) {
-              sisaTxt = `${Math.abs(days)} hari lalu`;
-              badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">Expired</span>`;
-            } else if (days <= 60) {
-              sisaTxt = `${days} hari lagi`;
-              badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Segera Habis</span>`;
-            } else {
-              sisaTxt = `${days} hari`;
-              badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Berlaku</span>`;
-            }
+          if (cls.status === 'expired') {
+            sisaTxt = `${Math.abs(cls.days)} hari lalu`;
+            badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">Expired</span>`;
+          } else if (cls.status === 'warning') {
+            sisaTxt = `${cls.days} hari lagi`;
+            badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Segera Habis</span>`;
+          } else if (cls.status === 'valid') {
+            sisaTxt = `${cls.days} hari`;
+            badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Berlaku</span>`;
           }
 
           return `
             <tr class="hover:bg-slate-50/90 transition">
               <td class="py-3.5 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">${a.asset_id}</td>
               <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">${a.stasiun}</td>
-              <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${a.bidang}</td>
+              <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${a.bidang_pekerjaan}</td>
               <td class="py-3.5 px-4 font-medium text-slate-900">${a.nama_aset}</td>
-              <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${a.no_sertifikat || '-'}</td>
-              <td class="py-3.5 px-4 whitespace-nowrap">${a.berlaku_sd || '-'}</td>
+              <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${a.no_sertifikat_k3 || '-'}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${a.tgl_expired_k3 || '-'}</td>
               <td class="py-3.5 px-4 text-center font-bold text-slate-800 whitespace-nowrap">${sisaTxt}</td>
               <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <button type="button" onclick="openEditAssetModal('${a.asset_id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+                  Perbarui K3
+                </button>
+              </td>
             </tr>
           `;
         })
@@ -1586,7 +2123,7 @@
     }
 
     // =========================================================================
-    // DATA & LAPORAN: IMPORT EXCEL (.XLSX), EXPORT CSV, BACKUP & RESTORE JSON
+    // SMART EXCEL IMPORTER (SHEETJS) + EXPORT CSV + BACKUP/RESTORE JSON
     // =========================================================================
     function normalizeExcelHeader(str) {
       return String(str || '')
@@ -1602,12 +2139,17 @@
       }
       const str = String(val).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmyMatch) {
+        const [, dd, mm, yyyy] = dmyMatch;
+        return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+      }
       const parsed = new Date(str);
       if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
       return '';
     }
 
-    // Membaca sheet dengan deteksi otomatis baris header (Baris 1, Baris 4, dst.)
+    // Memindai baris 1–15 untuk menemukan baris header secara akurat
     function extractSheetObjectsSmart(sheet, requiredKeywords) {
       const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
       let headerRowIndex = -1;
@@ -1668,7 +2210,7 @@
           let importedWOCount = 0;
           let usedMasterSheet = '';
 
-          // 1. Cari tab '01_Master_Aset_Semua_Bidang' atau tab pertama yang memiliki header 'Asset ID' / 'Nama Aset'
+          // 1. Cari tab '01_Master_Aset_Semua_Bidang' atau tab pertama dengan header Asset ID / Nama Aset
           let masterSheetName = wb.SheetNames.find((n) =>
             normalizeExcelHeader(n).includes('masteraset')
           );
@@ -1709,56 +2251,53 @@
             if (validAssets.length > 0) {
               usedMasterSheet = masterSheetName;
               db.assets = validAssets.map((r, i) => {
-                const id = pickField(r, ['Asset ID', 'asset_id', 'id']) || `AST-${i + 1}`;
+                const asset_id = pickField(r, ['Asset ID', 'asset_id', 'id']) || `AST-${i + 1}`;
                 const stasiun = pickField(r, ['Stasiun', 'stasiun']) || 'Stasiun Halim';
-                const bidang = pickField(r, ['Bidang Pekerjaan', 'bidang']) || 'Lift & Eskalator';
-                const subSistem = pickField(r, ['Sub-Sistem', 'Sub Sistem', 'subSistem']);
-                const nama =
-                  pickField(r, ['Nama Aset / Fasilitas', 'Nama Aset', 'Nama Peralatan', 'nama']) ||
+                const bidang_pekerjaan = pickField(r, ['Bidang Pekerjaan', 'bidang_pekerjaan', 'bidang']) || 'Lift & Eskalator';
+                const sub_sistem = pickField(r, ['Sub-Sistem', 'Sub Sistem', 'sub_sistem']) || '-';
+                const nama_aset =
+                  pickField(r, ['Nama Aset / Fasilitas', 'Nama Aset', 'Nama Peralatan', 'nama_aset']) ||
                   'Aset Terdaftar';
-                const merk = pickField(r, ['Merk / Tipe', 'Merk', 'merk']) || '-';
-                const kapasitas = pickField(r, ['Kapasitas / Spesifikasi', 'Kapasitas', 'Spesifikasi', 'kapasitas']);
-                const lokasi = pickField(r, ['Lokasi / Zona', 'Lokasi', 'Zona', 'lokasi']) || '-';
-                const tahunOperasi = pickField(r, ['Tahun Operasi', 'Tahun', 'tahunOperasi']);
-                const vendor = pickField(r, ['Vendor / PIC', 'Vendor', 'PIC', 'vendor']);
-                const rawStatus = pickField(r, ['Status Operasi', 'Status', 'status']) || 'Normal';
-                const kondisi = pickField(r, ['Kondisi Fisik', 'Kondisi', 'kondisi']);
-                const noK3 =
-                  pickField(r, ['No. Sertifikat K3 / SLF', 'No Sertifikat', 'Sertifikat K3', 'noK3']) || '-';
-                const expK3 = parseExcelDateCell(
-                  pickField(r, ['Masa Berlaku K3', 'Berlaku S/D', 'Tanggal Expired', 'expK3'])
+                const merk_tipe = pickField(r, ['Merk / Tipe', 'Merk', 'merk_tipe']) || '-';
+                const kapasitas = pickField(r, ['Kapasitas / Spesifikasi', 'Kapasitas', 'Spesifikasi', 'kapasitas']) || '-';
+                const lokasi_zona = pickField(r, ['Lokasi / Zona', 'Lokasi', 'Zona', 'lokasi_zona']) || '-';
+                const tahun_operasi = pickField(r, ['Tahun Operasi', 'Tahun', 'tahun_operasi']) || '';
+                const vendor_pic = pickField(r, ['Vendor / PIC', 'Vendor', 'PIC', 'vendor_pic']) || '-';
+                const status_operasi = normalizeStatusOp(
+                  pickField(r, ['Status Operasi', 'Status', 'status_operasi']) || 'Normal / Operasi'
+                );
+                const kondisi_fisik = pickField(r, ['Kondisi Fisik', 'Kondisi', 'kondisi_fisik']) || 'Baik (100%)';
+                const no_sertifikat_k3 =
+                  pickField(r, ['No. Sertifikat K3 / SLF', 'No Sertifikat', 'Sertifikat K3', 'no_sertifikat_k3']) || '-';
+                const tgl_expired_k3 = parseExcelDateCell(
+                  pickField(r, ['Masa Berlaku K3', 'Berlaku S/D', 'Tanggal Expired', 'tgl_expired_k3'])
                 );
 
-                const merkLengkap = [merk !== '-' ? merk : '', kapasitas]
-                  .filter(Boolean)
-                  .join(' • ') || '-';
-
-                return {
-                  id,
-                  asset_id: id,
-                  stasiun,
-                  bidang,
-                  subSistem,
-                  nama,
-                  nama_aset: nama,
-                  merk: merkLengkap,
-                  kapasitas,
-                  lokasi,
-                  tahunOperasi,
-                  vendor,
-                  status: normalizeStatus(rawStatus),
-                  kondisi,
-                  noK3,
-                  no_sertifikat: noK3,
-                  expK3,
-                  berlaku_sd: expK3,
-                };
+                return normalizeAssetRecord(
+                  {
+                    asset_id,
+                    stasiun,
+                    bidang_pekerjaan,
+                    sub_sistem,
+                    nama_aset,
+                    merk_tipe,
+                    kapasitas,
+                    lokasi_zona,
+                    tahun_operasi,
+                    vendor_pic,
+                    status_operasi,
+                    kondisi_fisik,
+                    no_sertifikat_k3,
+                    tgl_expired_k3,
+                  },
+                  i
+                );
               });
               importedAssetsCount = db.assets.length;
             }
           }
 
-          // 2. Baca tab Log Inspeksi ('02_...', '03_Lift_Eskalator', '04_...', '05_...', '06_...', '07_...') jika berisi data
+          // 2. Baca tab log inspeksi (seperti '03_Lift_Eskalator' atau sheet log lainnya) jika berisi baris data
           const parsedLogs = [];
           wb.SheetNames.forEach((sName) => {
             const sNorm = normalizeExcelHeader(sName);
@@ -1790,7 +2329,7 @@
                     'Suhu Supply',
                     'Tahanan Grounding',
                     'Tekanan Header',
-                  ]) || 'Pemeriksaan berkala sesuai checklist';
+                  ]) || 'Inspeksi berkala sesuai checklist';
                 const temuan =
                   pickField(r, [
                     'Catatan Teknis / Temuan',
@@ -1799,7 +2338,7 @@
                     'Catatan Teknis',
                     'Catatan Pemeriksaan',
                   ]) || 'Parameter dalam batas normal';
-                const stOp = normalizeStatus(pickField(r, ['Status Operasi']) || 'Normal');
+                const stOp = normalizeStatusOp(pickField(r, ['Status Operasi']) || 'Normal / Operasi');
 
                 parsedLogs.push({
                   log_id: logId,
@@ -1821,7 +2360,7 @@
             importedLogsCount = parsedLogs.length;
           }
 
-          // 3. Baca tab Work Order ('08_Jadwal_PM_dan_Tiket_CM') jika ada
+          // 3. Baca tab Work Order ('08_Jadwal_PM_dan_Tiket_CM') jika tersedia
           const woSheetName = wb.SheetNames.find((n) => {
             const sn = normalizeExcelHeader(n);
             return sn.includes('tiketcm') || sn.includes('jadwalpm');
@@ -1853,7 +2392,7 @@
 
           if (importedAssetsCount === 0 && importedLogsCount === 0 && importedWOCount === 0) {
             showToast(
-              'Tidak ditemukan baris data valid pada file Excel. Pastikan terdapat kolom "Asset ID" atau "Nama Aset".',
+              'Tidak ditemukan baris data valid. Pastikan file memiliki header "Asset ID" atau "Nama Aset".',
               'warning'
             );
             return;
@@ -1873,24 +2412,44 @@
           );
         } catch (err) {
           console.error(err);
-          showToast('Gagal memproses file Excel (.xlsx). Periksa kembali format file.', 'error');
+          showToast('Gagal memproses file Excel. Periksa kembali struktur kolom file.', 'error');
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
     function exportDataCSV() {
-      const headers = ['Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Nama Aset', 'Merk/Kapasitas', 'Lokasi', 'Status Operasi', 'No Sertifikat K3', 'Berlaku S/D'];
+      const headers = [
+        'Asset ID',
+        'Stasiun',
+        'Bidang Pekerjaan',
+        'Sub-Sistem',
+        'Nama Aset / Fasilitas',
+        'Merk / Tipe',
+        'Kapasitas / Spesifikasi',
+        'Lokasi / Zona',
+        'Tahun Operasi',
+        'Vendor / PIC',
+        'Status Operasi',
+        'Kondisi Fisik',
+        'No. Sertifikat K3 / SLF',
+        'Masa Berlaku K3',
+      ];
       const rows = db.assets.map((a) => [
         a.asset_id,
         a.stasiun,
-        a.bidang,
+        a.bidang_pekerjaan,
+        a.sub_sistem || '-',
         a.nama_aset,
-        a.merk || '-',
-        a.lokasi || '-',
-        normalizeStatus(a.status),
-        a.no_sertifikat || '-',
-        a.berlaku_sd || '',
+        a.merk_tipe || '-',
+        a.kapasitas || '-',
+        a.lokasi_zona || '-',
+        a.tahun_operasi || '',
+        a.vendor_pic || '-',
+        a.status_operasi,
+        a.kondisi_fisik || '-',
+        a.no_sertifikat_k3 || '-',
+        a.tgl_expired_k3 || '',
       ]);
 
       const csvContent =
@@ -1903,7 +2462,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `KCIC_PSF_Asset_Register_${addDaysISO(0)}.csv`;
+      a.download = `Biro_PSF_Asset_Register_${addDaysISO(0)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('File CSV Asset Register berhasil diunduh.', 'success');
@@ -1911,8 +2470,8 @@
 
     function backupDataJSON() {
       const payload = {
-        app: 'KCIC Asset Management - Biro Passenger Service Facility',
-        version: '2.0',
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        version: '2.1',
         exported_at: new Date().toISOString(),
         data: db,
       };
@@ -1920,10 +2479,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Backup_PSF_Asset_Management_${addDaysISO(0)}.json`;
+      a.download = `Backup_Biro_PSF_MS_${addDaysISO(0)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Backup JSON berhasil diunduh.', 'success');
+      showToast('Backup data JSON berhasil diunduh.', 'success');
     }
 
     function restoreBackupJSON(file) {
@@ -1932,13 +2491,14 @@
         try {
           const parsed = JSON.parse(e.target.result);
           const restored = parsed.data ? parsed.data : parsed;
-          if (!Array.isArray(restored.assets)) {
-            throw new Error('Struktur JSON backup tidak valid.');
+          const rawAssets = Array.isArray(restored) ? restored : restored.assets;
+          if (!Array.isArray(rawAssets)) {
+            throw new Error('Format JSON tidak valid.');
           }
           db = {
-            assets: restored.assets,
-            logs: Array.isArray(restored.logs) ? restored.logs : [],
-            workOrders: Array.isArray(restored.workOrders) ? restored.workOrders : [],
+            assets: rawAssets.map((item, idx) => normalizeAssetRecord(item, idx)),
+            logs: Array.isArray(restored.logs) ? restored.logs : db.logs,
+            workOrders: Array.isArray(restored.workOrders) ? restored.workOrders : db.workOrders,
           };
           saveDatabase();
           renderAll();
@@ -1974,7 +2534,7 @@
         btn.addEventListener('click', () => switchPage(btn.dataset.goto));
       });
 
-      // Responsive Sidebar Toggle Mobile
+      // Responsive Sidebar Drawer Mobile
       const sidebar = document.getElementById('app-sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
       document.getElementById('btn-open-sidebar').addEventListener('click', () => {
@@ -1988,7 +2548,7 @@
       document.getElementById('btn-close-sidebar').addEventListener('click', closeSidebar);
       backdrop.addEventListener('click', closeSidebar);
 
-      // Filter Dashboard
+      // Filter Global Dashboard
       document.getElementById('dash-filter-stasiun').addEventListener('change', renderDashboard);
       document.getElementById('dash-filter-bidang').addEventListener('change', renderDashboard);
       document.getElementById('btn-dash-reset-filter').addEventListener('click', () => {
@@ -1996,18 +2556,23 @@
         document.getElementById('dash-filter-bidang').value = 'Semua Bidang';
         renderDashboard();
       });
-      document.getElementById('btn-reset-sample-data').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY);
-        db = createSampleDatabase();
-        saveDatabase();
-        renderAll();
-        showToast('Data dikembalikan ke dataset contoh awal (4 stasiun & 9 bidang).', 'info');
-      });
 
-      // Filter & Search Halaman Lain
+      // Filter & Search Asset Register
       document.getElementById('reg-search').addEventListener('input', renderAssetRegister);
       document.getElementById('reg-filter-stasiun').addEventListener('change', renderAssetRegister);
       document.getElementById('reg-filter-bidang').addEventListener('change', renderAssetRegister);
+      document.getElementById('reg-filter-subsistem').addEventListener('change', renderAssetRegister);
+      document.getElementById('reg-filter-status').addEventListener('change', renderAssetRegister);
+      document.getElementById('btn-reg-reset-filter').addEventListener('click', () => {
+        document.getElementById('reg-search').value = '';
+        document.getElementById('reg-filter-stasiun').value = 'Semua Stasiun';
+        document.getElementById('reg-filter-bidang').value = 'Semua Bidang';
+        document.getElementById('reg-filter-subsistem').value = 'Semua Sub-Sistem';
+        document.getElementById('reg-filter-status').value = 'Semua Status';
+        renderAssetRegister();
+      });
+
+      // Filter Maintenance Log & Laporan Gangguan
       document.getElementById('log-filter-stasiun').addEventListener('change', renderMaintenanceLog);
       document.getElementById('log-filter-bidang').addEventListener('change', renderMaintenanceLog);
       document.getElementById('wo-filter-stasiun').addEventListener('change', renderLaporanGangguan);
@@ -2025,6 +2590,13 @@
         if (e.target.files[0]) restoreBackupJSON(e.target.files[0]);
         e.target.value = '';
       });
+      document.getElementById('btn-reset-initial').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        db = createSampleDatabase();
+        saveDatabase();
+        renderAll();
+        showToast('Data berhasil dikembalikan ke dataset awal (23 aset lintas 4 stasiun & 9 bidang).', 'info');
+      });
 
       // Modal Triggers
       document.getElementById('btn-open-modal-add-asset').addEventListener('click', () => {
@@ -2033,7 +2605,7 @@
         form.edit_mode.value = 'false';
         form.asset_id.readOnly = false;
         form.asset_id.classList.remove('bg-slate-100');
-        document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru';
+        document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (16 Field Standar)';
         document.getElementById('modal-asset').classList.remove('hidden');
       });
 
@@ -2055,29 +2627,34 @@
         });
       });
 
-      // Submit Form Aset (Tambah / Edit)
+      // Submit Form Aset (16 Field Standar)
       document.getElementById('form-asset').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const isEdit = fd.get('edit_mode') === 'true';
         const assetId = String(fd.get('asset_id')).trim().toUpperCase();
 
-        const record = {
+        const record = normalizeAssetRecord({
           asset_id: assetId,
           stasiun: fd.get('stasiun'),
-          bidang: fd.get('bidang'),
-          nama_aset: String(fd.get('nama_aset')).trim(),
-          merk: String(fd.get('merk')).trim() || '-',
-          lokasi: String(fd.get('lokasi')).trim(),
-          status: normalizeStatus(fd.get('status')),
-          no_sertifikat: String(fd.get('no_sertifikat')).trim() || '-',
-          berlaku_sd: fd.get('berlaku_sd') || '',
-        };
+          bidang_pekerjaan: fd.get('bidang_pekerjaan'),
+          sub_sistem: String(fd.get('sub_sistem') || '').trim() || '-',
+          nama_aset: String(fd.get('nama_aset') || '').trim(),
+          merk_tipe: String(fd.get('merk_tipe') || '').trim() || '-',
+          kapasitas: String(fd.get('kapasitas') || '').trim() || '-',
+          lokasi_zona: String(fd.get('lokasi_zona') || '').trim() || '-',
+          tahun_operasi: fd.get('tahun_operasi') || '',
+          vendor_pic: String(fd.get('vendor_pic') || '').trim() || '-',
+          status_operasi: fd.get('status_operasi'),
+          kondisi_fisik: fd.get('kondisi_fisik') || 'Baik (100%)',
+          no_sertifikat_k3: String(fd.get('no_sertifikat_k3') || '').trim() || '-',
+          tgl_expired_k3: fd.get('tgl_expired_k3') || '',
+        });
 
         if (isEdit) {
           const idx = db.assets.findIndex((a) => a.asset_id === assetId);
           if (idx !== -1) db.assets[idx] = record;
-          showToast(`Data aset ${assetId} berhasil diperbarui.`, 'success');
+          showToast(`Detail aset ${assetId} berhasil diperbarui.`, 'success');
         } else {
           db.assets.unshift(record);
           showToast(`Aset baru ${assetId} berhasil ditambahkan.`, 'success');
@@ -2088,20 +2665,20 @@
         document.getElementById('modal-asset').classList.add('hidden');
       });
 
-      // Submit Form Maintenance Log
+      // Submit Form Log Pemeliharaan
       document.getElementById('form-log').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const nextNum = String(db.logs.length + 1).padStart(3, '0');
         const newLog = {
-          log_id: `LOG-2026-${nextNum}`,
+          log_id: `LOG-PM-${nextNum}`,
           tanggal: fd.get('tanggal'),
           stasiun: fd.get('stasiun'),
           bidang: fd.get('bidang'),
           asset_id: String(fd.get('asset_id')).trim().toUpperCase(),
           parameter_teknis: String(fd.get('parameter_teknis')).trim(),
           temuan: String(fd.get('temuan')).trim(),
-          status: normalizeStatus(fd.get('status')),
+          status: normalizeStatusOp(fd.get('status')),
           pic: String(fd.get('pic')).trim(),
         };
 
@@ -2109,7 +2686,7 @@
         saveDatabase();
         renderAll();
         document.getElementById('modal-log').classList.add('hidden');
-        showToast(`Maintenance Log ${newLog.log_id} berhasil dicatat.`, 'success');
+        showToast(`Log pemeliharaan ${newLog.log_id} berhasil dicatat.`, 'success');
       });
 
       // Submit Form Laporan Gangguan
@@ -2139,7 +2716,7 @@
         saveDatabase();
         renderAll();
         document.getElementById('modal-wo').classList.add('hidden');
-        showToast(`Laporan Gangguan ${newWO.wo_id} berhasil dibuat.`, 'success');
+        showToast(`Laporan Gangguan ${newWO.wo_id} berhasil diterbitkan.`, 'success');
       });
     });
   </script>
