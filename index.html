@@ -1588,76 +1588,289 @@
     // =========================================================================
     // DATA & LAPORAN: IMPORT EXCEL (.XLSX), EXPORT CSV, BACKUP & RESTORE JSON
     // =========================================================================
+    function normalizeExcelHeader(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function parseExcelDateCell(val) {
+      if (!val) return '';
+      if (typeof val === 'number' && val > 20000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+      return '';
+    }
+
+    // Membaca sheet dengan deteksi otomatis baris header (Baris 1, Baris 4, dst.)
+    function extractSheetObjectsSmart(sheet, requiredKeywords) {
+      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      let headerRowIndex = -1;
+
+      for (let r = 0; r < Math.min(matrix.length, 15); r++) {
+        const rowCells = (matrix[r] || []).map((c) => normalizeExcelHeader(c));
+        const matched = requiredKeywords.some((kw) =>
+          rowCells.some((cell) => cell === kw || cell.includes(kw))
+        );
+        if (matched) {
+          headerRowIndex = r;
+          break;
+        }
+      }
+
+      if (headerRowIndex === -1) return [];
+
+      const rawHeaders = matrix[headerRowIndex].map((h) => String(h || '').trim());
+      const records = [];
+
+      for (let r = headerRowIndex + 1; r < matrix.length; r++) {
+        const row = matrix[r] || [];
+        const hasAnyValue = row.some((cell) => String(cell || '').trim() !== '');
+        if (!hasAnyValue) continue;
+
+        const obj = {};
+        rawHeaders.forEach((h, colIdx) => {
+          if (h) obj[h] = row[colIdx] !== undefined ? row[colIdx] : '';
+        });
+        records.push(obj);
+      }
+      return records;
+    }
+
+    function pickField(rowObj, candidateKeys) {
+      const entries = Object.entries(rowObj);
+      for (const key of candidateKeys) {
+        const normTarget = normalizeExcelHeader(key);
+        const found = entries.find(([k]) => {
+          const nk = normalizeExcelHeader(k);
+          return nk === normTarget || nk.includes(normTarget);
+        });
+        if (found && String(found[1] || '').trim() !== '') {
+          return String(found[1]).trim();
+        }
+      }
+      return '';
+    }
+
     function handleImportExcel(file) {
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
           const data = new Uint8Array(e.target.result);
           const wb = XLSX.read(data, { type: 'array' });
-          let importedCount = 0;
+          let importedAssetsCount = 0;
+          let importedLogsCount = 0;
+          let importedWOCount = 0;
+          let usedMasterSheet = '';
 
-          // Membaca sheet 01_Master_Aset_Semua_Bidang (mendukung header baris 1 atau baris 4 template PSF)
-          const masterSheetName =
-            wb.SheetNames.find((n) => n.toLowerCase().includes('master_aset')) || wb.SheetNames[0];
+          // 1. Cari tab '01_Master_Aset_Semua_Bidang' atau tab pertama yang memiliki header 'Asset ID' / 'Nama Aset'
+          let masterSheetName = wb.SheetNames.find((n) =>
+            normalizeExcelHeader(n).includes('masteraset')
+          );
+          let masterRows = [];
 
-          if (masterSheetName && wb.Sheets[masterSheetName]) {
-            const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[masterSheetName], { defval: '' });
-            const validRows = rawRows.filter((r) => {
-              const idVal = r['Asset ID'] || r.asset_id || Object.values(r)[0];
-              return idVal && String(idVal).includes('-') && !String(idVal).toUpperCase().includes('CONTOH');
-            });
+          if (masterSheetName) {
+            masterRows = extractSheetObjectsSmart(wb.Sheets[masterSheetName], ['assetid', 'namaaset']);
+          }
 
-            if (validRows.length > 0) {
-              db.assets = validRows.map((r, i) => ({
-                asset_id: String(r['Asset ID'] || r.asset_id || `AST-${i + 1}`).trim(),
-                stasiun: String(r['Stasiun'] || r.stasiun || 'Stasiun Halim').trim(),
-                bidang: String(r['Bidang Pekerjaan'] || r.bidang || 'Pemeliharaan Bangunan').trim(),
-                nama_aset: String(r['Nama Aset / Fasilitas'] || r['Nama Peralatan'] || r.nama_aset || 'Aset Impor').trim(),
-                merk: String(r['Merk / Tipe'] || r.merk || r['Kapasitas / Spesifikasi'] || '-').trim(),
-                lokasi: String(r['Lokasi / Zona'] || r.lokasi || '-').trim(),
-                status: normalizeStatus(r['Status Operasi'] || r.status || 'Normal'),
-                no_sertifikat: String(r['No. Sertifikat K3 / SLF'] || r.no_sertifikat || '-').trim(),
-                berlaku_sd: String(r['Masa Berlaku K3'] || r.berlaku_sd || '').trim().slice(0, 10),
-              }));
-              importedCount++;
+          if (masterRows.length === 0) {
+            for (const sName of wb.SheetNames) {
+              const sNorm = normalizeExcelHeader(sName);
+              if (sNorm.includes('dashboard') || sNorm.includes('referensi') || sNorm.includes('skema')) continue;
+              const candidate = extractSheetObjectsSmart(wb.Sheets[sName], ['assetid', 'namaaset']);
+              if (candidate.length > 0) {
+                masterSheetName = sName;
+                masterRows = candidate;
+                break;
+              }
             }
           }
 
-          // Membaca sheet 08_Jadwal_PM_dan_Tiket_CM jika tersedia
-          const woSheetName = wb.SheetNames.find((n) => n.toLowerCase().includes('tiket_cm') || n.toLowerCase().includes('jadwal_pm'));
-          if (woSheetName && wb.Sheets[woSheetName]) {
-            const rawWO = XLSX.utils.sheet_to_json(wb.Sheets[woSheetName], { defval: '' });
-            const validWO = rawWO.filter((r) => {
-              const woVal = r['WO ID'] || r.wo_id;
-              return woVal && String(woVal).startsWith('WO-');
+          if (masterRows.length > 0) {
+            const validAssets = masterRows.filter((r) => {
+              const rawId = pickField(r, ['Asset ID', 'asset_id', 'id']);
+              const rawNama = pickField(r, ['Nama Aset / Fasilitas', 'Nama Aset', 'Nama Peralatan', 'nama']);
+              const firstCol = String(Object.values(r)[0] || '').trim();
+              if (
+                firstCol.toUpperCase().startsWith('TOTAL') ||
+                rawId.toUpperCase().startsWith('TOTAL') ||
+                rawId.toUpperCase().includes('CONTOH')
+              ) {
+                return false;
+              }
+              return rawId !== '' || rawNama !== '';
+            });
+
+            if (validAssets.length > 0) {
+              usedMasterSheet = masterSheetName;
+              db.assets = validAssets.map((r, i) => {
+                const id = pickField(r, ['Asset ID', 'asset_id', 'id']) || `AST-${i + 1}`;
+                const stasiun = pickField(r, ['Stasiun', 'stasiun']) || 'Stasiun Halim';
+                const bidang = pickField(r, ['Bidang Pekerjaan', 'bidang']) || 'Lift & Eskalator';
+                const subSistem = pickField(r, ['Sub-Sistem', 'Sub Sistem', 'subSistem']);
+                const nama =
+                  pickField(r, ['Nama Aset / Fasilitas', 'Nama Aset', 'Nama Peralatan', 'nama']) ||
+                  'Aset Terdaftar';
+                const merk = pickField(r, ['Merk / Tipe', 'Merk', 'merk']) || '-';
+                const kapasitas = pickField(r, ['Kapasitas / Spesifikasi', 'Kapasitas', 'Spesifikasi', 'kapasitas']);
+                const lokasi = pickField(r, ['Lokasi / Zona', 'Lokasi', 'Zona', 'lokasi']) || '-';
+                const tahunOperasi = pickField(r, ['Tahun Operasi', 'Tahun', 'tahunOperasi']);
+                const vendor = pickField(r, ['Vendor / PIC', 'Vendor', 'PIC', 'vendor']);
+                const rawStatus = pickField(r, ['Status Operasi', 'Status', 'status']) || 'Normal';
+                const kondisi = pickField(r, ['Kondisi Fisik', 'Kondisi', 'kondisi']);
+                const noK3 =
+                  pickField(r, ['No. Sertifikat K3 / SLF', 'No Sertifikat', 'Sertifikat K3', 'noK3']) || '-';
+                const expK3 = parseExcelDateCell(
+                  pickField(r, ['Masa Berlaku K3', 'Berlaku S/D', 'Tanggal Expired', 'expK3'])
+                );
+
+                const merkLengkap = [merk !== '-' ? merk : '', kapasitas]
+                  .filter(Boolean)
+                  .join(' • ') || '-';
+
+                return {
+                  id,
+                  asset_id: id,
+                  stasiun,
+                  bidang,
+                  subSistem,
+                  nama,
+                  nama_aset: nama,
+                  merk: merkLengkap,
+                  kapasitas,
+                  lokasi,
+                  tahunOperasi,
+                  vendor,
+                  status: normalizeStatus(rawStatus),
+                  kondisi,
+                  noK3,
+                  no_sertifikat: noK3,
+                  expK3,
+                  berlaku_sd: expK3,
+                };
+              });
+              importedAssetsCount = db.assets.length;
+            }
+          }
+
+          // 2. Baca tab Log Inspeksi ('02_...', '03_Lift_Eskalator', '04_...', '05_...', '06_...', '07_...') jika berisi data
+          const parsedLogs = [];
+          wb.SheetNames.forEach((sName) => {
+            const sNorm = normalizeExcelHeader(sName);
+            if (
+              sNorm.includes('lifteskalator') ||
+              sNorm.includes('bangunanfasilitas') ||
+              sNorm.includes('hvacstasiun') ||
+              sNorm.includes('elektrikalpenyalur') ||
+              sNorm.includes('plumbingswp') ||
+              sNorm.includes('fireprotection')
+            ) {
+              const logRows = extractSheetObjectsSmart(wb.Sheets[sName], ['logid', 'tanggalinspeksi', 'tanggal']);
+              logRows.forEach((r) => {
+                const logId = pickField(r, ['Log ID', 'log_id']);
+                const assetId = pickField(r, ['Asset ID', 'asset_id']);
+                if (!logId || logId.toUpperCase().startsWith('TOTAL') || logId.toUpperCase().includes('CONTOH')) return;
+                if (!assetId) return;
+
+                const tgl = parseExcelDateCell(pickField(r, ['Tanggal Inspeksi', 'Tanggal'])) || addDaysISO(0);
+                const st = pickField(r, ['Stasiun']) || 'Stasiun Halim';
+                const bd =
+                  pickField(r, ['Bidang Pekerjaan']) ||
+                  (sNorm.includes('lift') ? 'Lift & Eskalator' : 'Pemeliharaan Bangunan');
+                const param =
+                  pickField(r, [
+                    'Safety Device',
+                    'Runtime (Jam)',
+                    'Hasil Pengukuran / Temuan',
+                    'Suhu Supply',
+                    'Tahanan Grounding',
+                    'Tekanan Header',
+                  ]) || 'Pemeriksaan berkala sesuai checklist';
+                const temuan =
+                  pickField(r, [
+                    'Catatan Teknis / Temuan',
+                    'Tindak Lanjut / Catatan',
+                    'Catatan Pemeliharaan',
+                    'Catatan Teknis',
+                    'Catatan Pemeriksaan',
+                  ]) || 'Parameter dalam batas normal';
+                const stOp = normalizeStatus(pickField(r, ['Status Operasi']) || 'Normal');
+
+                parsedLogs.push({
+                  log_id: logId,
+                  tanggal: tgl,
+                  stasiun: st,
+                  bidang: bd,
+                  asset_id: assetId,
+                  parameter_teknis: param,
+                  temuan,
+                  status: stOp,
+                  pic: 'Tim Inspeksi PSF',
+                });
+              });
+            }
+          });
+
+          if (parsedLogs.length > 0) {
+            db.logs = parsedLogs;
+            importedLogsCount = parsedLogs.length;
+          }
+
+          // 3. Baca tab Work Order ('08_Jadwal_PM_dan_Tiket_CM') jika ada
+          const woSheetName = wb.SheetNames.find((n) => {
+            const sn = normalizeExcelHeader(n);
+            return sn.includes('tiketcm') || sn.includes('jadwalpm');
+          });
+          if (woSheetName) {
+            const woRows = extractSheetObjectsSmart(wb.Sheets[woSheetName], ['woid', 'jeniswo']);
+            const validWO = woRows.filter((r) => {
+              const woId = pickField(r, ['WO ID', 'wo_id']);
+              return woId && !woId.toUpperCase().startsWith('TOTAL') && !woId.toUpperCase().includes('CONTOH');
             });
             if (validWO.length > 0) {
               db.workOrders = validWO.map((r, i) => ({
-                wo_id: String(r['WO ID'] || r.wo_id || `WO-IMP-${i + 1}`).trim(),
-                waktu_lapor: String(r['Tgl & Jam Lapor/Jadwal'] || r.waktu_lapor || nowFormatted()).trim(),
-                stasiun: String(r['Stasiun'] || r.stasiun || 'Stasiun Halim').trim(),
-                bidang: String(r['Bidang Pekerjaan'] || r.bidang || 'Pemeliharaan Bangunan').trim(),
-                asset_id: String(r['Asset ID'] || r.asset_id || '-').trim(),
-                deskripsi: String(r['Deskripsi Pekerjaan / Gangguan'] || r.deskripsi || '-').trim(),
-                prioritas: String(r['Prioritas'] || r.prioritas || 'Medium').trim(),
-                target_sla_jam: Number(r['Target SLA (Jam)'] || r.target_sla_jam || 24),
-                pic: String(r['PIC Teknisi'] || r.pic || 'Tim Teknisi PSF').trim(),
-                vendor: String(r['Vendor Pelaksana'] || r.vendor || '-').trim(),
-                sparepart: String(r['Kebutuhan Sparepart / Material'] || r.sparepart || '-').trim(),
-                status: String(r['Status WO'] || r.status || 'Open').trim(),
+                wo_id: pickField(r, ['WO ID', 'wo_id']) || `WO-IMP-${i + 1}`,
+                waktu_lapor: pickField(r, ['Tgl & Jam Lapor/Jadwal', 'waktu_lapor']) || nowFormatted(),
+                stasiun: pickField(r, ['Stasiun']) || 'Stasiun Halim',
+                bidang: pickField(r, ['Bidang Pekerjaan']) || 'Pemeliharaan Bangunan',
+                asset_id: pickField(r, ['Asset ID']) || '-',
+                deskripsi: pickField(r, ['Deskripsi Pekerjaan / Gangguan', 'Deskripsi']) || '-',
+                prioritas: pickField(r, ['Prioritas']) || 'Medium',
+                target_sla_jam: Number(pickField(r, ['Target SLA (Jam)']) || 24),
+                pic: pickField(r, ['PIC Teknisi', 'PIC']) || 'Tim Teknisi PSF',
+                vendor: pickField(r, ['Vendor Pelaksana', 'Vendor']) || '-',
+                sparepart: pickField(r, ['Kebutuhan Sparepart / Material', 'Sparepart']) || '-',
+                status: pickField(r, ['Status WO', 'Status']) || 'Open',
               }));
-              importedCount++;
+              importedWOCount = db.workOrders.length;
             }
           }
 
-          if (importedCount === 0) {
-            showToast('Tidak ditemukan baris data valid pada file Excel. Pastikan menggunakan template PSF.', 'warning');
+          if (importedAssetsCount === 0 && importedLogsCount === 0 && importedWOCount === 0) {
+            showToast(
+              'Tidak ditemukan baris data valid pada file Excel. Pastikan terdapat kolom "Asset ID" atau "Nama Aset".',
+              'warning'
+            );
             return;
           }
 
           saveDatabase();
           renderAll();
-          showToast(`Berhasil mengimpor ${db.assets.length} aset dari "${file.name}".`, 'success');
+
+          const extraInfo = [];
+          if (importedLogsCount > 0) extraInfo.push(`${importedLogsCount} log`);
+          if (importedWOCount > 0) extraInfo.push(`${importedWOCount} WO`);
+          const suffix = extraInfo.length > 0 ? ` serta ${extraInfo.join(' & ')}` : '';
+
+          showToast(
+            `Berhasil mengimpor ${importedAssetsCount} aset dari tab "${usedMasterSheet}"${suffix}.`,
+            'success'
+          );
         } catch (err) {
           console.error(err);
           showToast('Gagal memproses file Excel (.xlsx). Periksa kembali format file.', 'error');
