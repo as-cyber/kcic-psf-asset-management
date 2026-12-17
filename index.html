@@ -99,6 +99,9 @@
         <button id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Memuat...
         </button>
+        <button type="button" id="btn-lock-app" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100 transition" title="Kunci Aplikasi">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci
+        </button>
       </div>
     </header>
 
@@ -277,9 +280,18 @@
             <h1 class="text-xl font-extrabold text-slate-900">Maintenance Log</h1>
             <p class="text-xs text-slate-500">Pencatatan realisasi pemeliharaan berkala (PM) dan parameter inspeksi aset.</p>
           </div>
-          <button type="button" id="btn-add-log" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Log PM
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="input-import-log-xlsx" accept=".xlsx,.xls" class="hidden" />
+            <button type="button" id="btn-import-log-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import Log (.xlsx)
+            </button>
+            <button type="button" id="btn-export-log-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Export Log (.xlsx)
+            </button>
+            <button type="button" id="btn-add-log" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Log PM
+            </button>
+          </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -305,9 +317,18 @@
             <h1 class="text-xl font-extrabold text-slate-900">Laporan Gangguan (CM)</h1>
             <p class="text-xs text-slate-500">Pelacakan tiket gangguan, prioritas penanganan, dan status perbaikan.</p>
           </div>
-          <button type="button" id="btn-add-wo" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Buat Laporan Gangguan
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="input-import-wo-xlsx" accept=".xlsx,.xls" class="hidden" />
+            <button type="button" id="btn-import-wo-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import WO (.xlsx)
+            </button>
+            <button type="button" id="btn-export-wo-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Export WO (.xlsx)
+            </button>
+            <button type="button" id="btn-add-wo" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Buat Laporan Gangguan
+            </button>
+          </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -579,6 +600,31 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
+  <!-- Overlay Kunci Akses PIN -->
+  <div id="pin-lock-overlay" class="hidden fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-6 bg-slate-900 text-white text-center space-y-1.5">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h2 class="text-sm font-extrabold tracking-wide">BIRO PASSENGER FACILITY</h2>
+        <p class="text-[11px] text-slate-400">Masukkan PIN Akses untuk membuka sistem</p>
+      </div>
+      <form id="form-pin-unlock" class="p-6 space-y-4 text-xs">
+        <div>
+          <label for="pin-unlock-input" class="block font-semibold text-slate-700 mb-1.5">PIN Akses</label>
+          <input type="password" id="pin-unlock-input" required autocomplete="off" placeholder="Masukkan PIN (default: 2026)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="pin-unlock-error" class="hidden text-[11px] font-semibold text-rose-600 text-center"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+          Buka Sistem
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const BIDANG_LIST = [
       'Pemeliharaan Bangunan',
@@ -600,6 +646,8 @@
     const STORAGE_KEY = 'kcic_psf_db_v2';
     const GDRIVE_URL_KEY = 'kcic_psf_gdrive_url';
     const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
+    const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
+    const DEFAULT_APP_PIN = '2026';
 
     let db = { assets: [], logs: [], workOrders: [] };
     let stationChart = null;
@@ -1016,6 +1064,65 @@
       showToast('File Excel (.xlsx) berhasil diunduh.');
     }
 
+    function exportLogsExcelXlsx() {
+      const titleRows = [
+        ['PT KERETA CEPAT INDONESIA CHINA — BIRO PASSENGER SERVICE FACILITY'],
+        ['REKAPITULASI MAINTENANCE LOG (PEMELIHARAAN BERKALA / PM)'],
+        [`Tanggal Export: ${new Date().toISOString().slice(0, 10)} | Total Log: ${db.logs.length}`],
+        ['Log ID', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Parameter Terukur', 'Catatan', 'Status', 'PIC']
+      ];
+      const dataRows = db.logs.map(l => [
+        l.log_id || '',
+        l.tanggal || '',
+        l.asset_id || '',
+        l.stasiun || '',
+        l.bidang || '',
+        l.param || '',
+        l.catatan || '',
+        l.status || 'Normal / Operasi',
+        l.pic || ''
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...dataRows]);
+      ws['!cols'] = [
+        { wch: 20 }, { wch: 14 }, { wch: 18 }, { wch: 20 },
+        { wch: 26 }, { wch: 36 }, { wch: 30 }, { wch: 22 }, { wch: 20 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Maintenance_Log');
+      XLSX.writeFile(wb, `Maintenance_Log_Biro_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast(`Export Maintenance Log berhasil (${db.logs.length} baris).`);
+    }
+
+    function exportWoExcelXlsx() {
+      const titleRows = [
+        ['PT KERETA CEPAT INDONESIA CHINA — BIRO PASSENGER SERVICE FACILITY'],
+        ['REKAPITULASI LAPORAN GANGGUAN / WORK ORDER (CM)'],
+        [`Tanggal Export: ${new Date().toISOString().slice(0, 10)} | Total Tiket: ${db.workOrders.length}`],
+        ['No. WO', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Deskripsi Gangguan', 'Prioritas', 'SLA (Jam)', 'Status', 'PIC / Vendor']
+      ];
+      const dataRows = db.workOrders.map(w => [
+        w.wo_id || '',
+        w.tanggal || '',
+        w.asset_id || '',
+        w.stasiun || '',
+        w.bidang || '',
+        w.deskripsi || '',
+        w.prioritas || 'Medium',
+        w.sla ?? 24,
+        w.status || 'Open',
+        w.pic || ''
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...dataRows]);
+      ws['!cols'] = [
+        { wch: 20 }, { wch: 14 }, { wch: 18 }, { wch: 20 },
+        { wch: 26 }, { wch: 42 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 22 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Gangguan');
+      XLSX.writeFile(wb, `Laporan_Gangguan_Biro_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast(`Export Laporan Gangguan berhasil (${db.workOrders.length} tiket).`);
+    }
+
     function exportJsonFile() {
       const blob = new Blob([JSON.stringify({ ...db, total_assets: db.assets.length, updated_at: new Date().toISOString() }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1106,58 +1213,130 @@
         msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
         return;
       }
+
       localStorage.setItem(GDRIVE_URL_KEY, url);
       localStorage.setItem(GDRIVE_KEY_KEY, key);
+
       msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
-      msgEl.textContent = 'Menyimpan ke Google Drive...';
+      msgEl.textContent = 'Menyimpan data ke Google Drive...';
+
       try {
+        const payload = {
+          apiKey: key,
+          app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+          updated_at: new Date().toISOString(),
+          total_assets: db.assets.length,
+          total_units: sumUnits(db.assets),
+          assets: db.assets,
+          logs: db.logs,
+          workOrders: db.workOrders
+        };
         const res = await fetch(url, {
           method: 'POST',
-          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...db, apiKey: key, updated_at: new Date().toISOString() })
+          body: JSON.stringify(payload),
+          redirect: 'follow'
         });
         const data = await res.json();
         if (data.status === 'error') throw new Error(data.message);
         updateSyncBadge('Google Drive');
         msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
         msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive.`;
+        showToast('Data berhasil disimpan ke Google Drive.');
       } catch (err) {
         msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
         msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + err.message;
       }
     }
 
-    async function syncFromRepoJson(forceToast = true) {
+    async function syncFromRepoJson(showMsg = true) {
       try {
-        let res = await fetch(`master_aset.json?t=${Date.now()}`);
-        if (!res.ok) res = await fetch(`data/master_aset.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error('File master_aset.json belum tersedia.');
+        const res = await fetch(`./data/master_aset.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('File data/master_aset.json tidak ditemukan.');
         const data = await res.json();
-        if (Array.isArray(data.assets)) {
+        if (Array.isArray(data.assets) && data.assets.length > 0) {
           db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
           db.logs = Array.isArray(data.logs) ? data.logs : [];
           db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
           saveDbLocal();
-          updateSyncBadge('Synced: GitHub Repo');
+          updateSyncBadge('GitHub Repo');
           renderAll();
-          if (forceToast) showToast(`Sinkronisasi GitHub berhasil (${sumUnits(db.assets)} unit).`);
+          if (showMsg) showToast(`Sinkronisasi GitHub berhasil (${sumUnits(db.assets)} unit).`);
+          return true;
         }
       } catch (err) {
-        if (forceToast) showToast('Gagal sync GitHub: ' + err.message);
+        if (showMsg) showToast('Gagal sinkronisasi GitHub: ' + err.message);
       }
+      return false;
     }
 
     async function handleSyncServer() {
-      const hasDrive = localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY);
-      if (hasDrive) {
+      const hasGdrive = !!(localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY));
+      if (hasGdrive) {
+        showToast('Menyinkronkan dari Google Drive...');
         const ok = await pullFromGoogleDrive(false);
-        if (ok) { showToast(`Sinkronisasi Google Drive berhasil (${sumUnits(db.assets)} unit).`); return; }
+        if (ok) {
+          showToast(`Google Drive Sync berhasil (${sumUnits(db.assets)} unit).`);
+          return;
+        }
       }
       await syncFromRepoJson(true);
     }
 
+    function initPinLock() {
+      const overlay = document.getElementById('pin-lock-overlay');
+      const form = document.getElementById('form-pin-unlock');
+      const input = document.getElementById('pin-unlock-input');
+      const errEl = document.getElementById('pin-unlock-error');
+      const lockBtn = document.getElementById('btn-lock-app');
+
+      function showLock() {
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        if (errEl) errEl.classList.add('hidden');
+        if (input) {
+          input.value = '';
+          setTimeout(() => input.focus(), 100);
+        }
+      }
+
+      if (sessionStorage.getItem(PIN_UNLOCKED_KEY) !== '1') {
+        showLock();
+      }
+
+      if (lockBtn) {
+        lockBtn.addEventListener('click', () => {
+          sessionStorage.removeItem(PIN_UNLOCKED_KEY);
+          showLock();
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const entered = String(input.value || '').trim();
+          const validPins = [DEFAULT_APP_PIN];
+          const gdrivePin = (localStorage.getItem(GDRIVE_KEY_KEY) || '').trim();
+          if (gdrivePin) validPins.push(gdrivePin);
+
+          if (validPins.includes(entered)) {
+            sessionStorage.setItem(PIN_UNLOCKED_KEY, '1');
+            overlay.classList.add('hidden');
+            if (errEl) errEl.classList.add('hidden');
+            showToast('Akses dibuka. Selamat bekerja!');
+          } else {
+            if (errEl) {
+              errEl.textContent = 'PIN salah. Silakan coba lagi.';
+              errEl.classList.remove('hidden');
+            }
+            if (input) input.select();
+          }
+        });
+      }
+    }
+
     function init() {
+      initPinLock();
       // Populate bidang dropdowns
       ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang'].forEach(id => {
         const el = document.getElementById(id);
@@ -1195,7 +1374,11 @@
       // Buttons
       document.getElementById('btn-add-asset').addEventListener('click', openAddAssetModal);
       document.getElementById('btn-add-log').addEventListener('click', openAddLogModal);
+      document.getElementById('btn-export-log-xlsx').addEventListener('click', exportLogsExcelXlsx);
+      document.getElementById('btn-import-log-xlsx').addEventListener('click', () => document.getElementById('input-import-log-xlsx').click());
       document.getElementById('btn-add-wo').addEventListener('click', openAddWoModal);
+      document.getElementById('btn-export-wo-xlsx').addEventListener('click', exportWoExcelXlsx);
+      document.getElementById('btn-import-wo-xlsx').addEventListener('click', () => document.getElementById('input-import-wo-xlsx').click());
       document.getElementById('btn-sync-server').addEventListener('click', handleSyncServer);
       document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
@@ -1281,6 +1464,133 @@
             showToast(`Berhasil import ${imported.length} baris aset (${sumUnits(db.assets)} total unit).`);
           } catch (err) {
             showToast('Gagal import Excel: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      // Import Excel Maintenance Log
+      document.getElementById('input-import-log-xlsx').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheetName = wb.SheetNames.includes('Maintenance_Log') ? 'Maintenance_Log' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headerRowIdx = rawMatrix.findIndex(row =>
+              Array.isArray(row) && row.some(cell => {
+                const c = String(cell).trim().toLowerCase();
+                return c === 'tanggal' || c === 'asset id' || c === 'asset_id' || c === 'log id';
+              })
+            );
+            const rows = headerRowIdx >= 0
+              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
+              : XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            const importedLogs = rows
+              .filter(r => r['Asset ID'] || r.asset_id || r['Tanggal'] || r.tanggal)
+              .map((r, i) => {
+                const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
+                const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
+                const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
+                const asset = db.assets.find(x => x.asset_id === assetId);
+                return {
+                  log_id: String(r['Log ID'] || r.log_id || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + i + 1).padStart(2, '0')}`).trim(),
+                  tanggal: tgl,
+                  stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
+                  bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
+                  asset_id: assetId,
+                  param: String(r['Parameter Terukur'] || r['Parameter'] || r.param || '-').trim(),
+                  status: normalizeStatusOperasi(r['Status'] || r.status),
+                  pic: String(r['PIC'] || r.pic || '-').trim(),
+                  catatan: String(r['Catatan'] || r.catatan || '').trim()
+                };
+              });
+
+            if (importedLogs.length === 0) {
+              throw new Error('Tidak ada baris data Maintenance Log yang valid ditemukan.');
+            }
+
+            importedLogs.forEach(item => {
+              const idx = db.logs.findIndex(x => x.log_id === item.log_id);
+              if (idx >= 0) db.logs[idx] = item;
+              else db.logs.unshift(item);
+            });
+
+            saveDbLocal();
+            updateSyncBadge('Imported Log Excel');
+            renderAll();
+            showToast(`Berhasil import ${importedLogs.length} baris Maintenance Log.`);
+          } catch (err) {
+            showToast('Gagal import Log Excel: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      // Import Excel Laporan Gangguan (WO)
+      document.getElementById('input-import-wo-xlsx').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheetName = wb.SheetNames.includes('Laporan_Gangguan') ? 'Laporan_Gangguan' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headerRowIdx = rawMatrix.findIndex(row =>
+              Array.isArray(row) && row.some(cell => {
+                const c = String(cell).trim().toLowerCase();
+                return c === 'no. wo' || c === 'wo_id' || c === 'deskripsi gangguan' || c === 'asset id' || c === 'asset_id';
+              })
+            );
+            const rows = headerRowIdx >= 0
+              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
+              : XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            const importedWos = rows
+              .filter(r => r['No. WO'] || r.wo_id || r['Asset ID'] || r.asset_id || r['Deskripsi Gangguan'] || r.deskripsi)
+              .map((r, i) => {
+                const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
+                const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
+                const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
+                const asset = db.assets.find(x => x.asset_id === assetId);
+                return {
+                  wo_id: String(r['No. WO'] || r.wo_id || `WO-${tgl.replace(/-/g, '')}-${String(db.workOrders.length + i + 1).padStart(2, '0')}`).trim(),
+                  tanggal: tgl,
+                  stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
+                  bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
+                  asset_id: assetId,
+                  deskripsi: String(r['Deskripsi Gangguan'] || r['Deskripsi'] || r.deskripsi || '-').trim(),
+                  prioritas: String(r['Prioritas'] || r.prioritas || 'Medium').trim(),
+                  sla: Number(r['SLA (Jam)'] || r.sla) || 24,
+                  status: String(r['Status'] || r.status || 'Open').trim(),
+                  pic: String(r['PIC / Vendor'] || r['PIC'] || r.pic || (asset ? asset.vendor_pic : '-')).trim()
+                };
+              });
+
+            if (importedWos.length === 0) {
+              throw new Error('Tidak ada baris data Laporan Gangguan yang valid ditemukan.');
+            }
+
+            importedWos.forEach(item => {
+              const idx = db.workOrders.findIndex(x => x.wo_id === item.wo_id);
+              if (idx >= 0) db.workOrders[idx] = item;
+              else db.workOrders.unshift(item);
+            });
+
+            saveDbLocal();
+            updateSyncBadge('Imported WO Excel');
+            renderAll();
+            showToast(`Berhasil import ${importedWos.length} tiket Laporan Gangguan.`);
+          } catch (err) {
+            showToast('Gagal import WO Excel: ' + err.message);
           }
           e.target.value = '';
         };
