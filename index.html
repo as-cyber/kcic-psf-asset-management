@@ -1369,75 +1369,107 @@
     }
 
     function renderRegister() {
-      const q = document.getElementById('reg-search').value.toLowerCase().trim();
-      const fSt = document.getElementById('reg-filter-stasiun').value;
-      const fBd = document.getElementById('reg-filter-bidang').value;
-      const fOp = document.getElementById('reg-filter-status').value;
-      const subSelect = document.getElementById('reg-filter-subsistem');
-      const prevSub = subSelect.value;
+      try {
+        const q = (document.getElementById('reg-search').value || '').toLowerCase().trim();
+        const fSt = document.getElementById('reg-filter-stasiun').value || 'ALL';
+        const fBd = document.getElementById('reg-filter-bidang').value || 'ALL';
+        const fOp = document.getElementById('reg-filter-status').value || 'ALL';
+        const subSelect = document.getElementById('reg-filter-subsistem');
+        const prevSub = subSelect ? subSelect.value : 'ALL';
 
-      // Update sub-sistem options dynamically
-      const subSystems = [...new Set(db.assets.filter(a => fBd === 'ALL' || a.bidang_pekerjaan === fBd).map(a => a.sub_sistem).filter(Boolean))].sort();
-      subSelect.innerHTML = '<option value="ALL">Semua Sub-Sistem</option>' + subSystems.map(s => `<option value="${s}">${s}</option>`).join('');
-      if ([...subSelect.options].some(o => o.value === prevSub)) subSelect.value = prevSub;
-      const fSub = subSelect.value;
+        // Update sub-sistem options dynamically
+        const subSystems = [...new Set(
+          db.assets
+            .filter(a => fBd === 'ALL' || a.bidang_pekerjaan === fBd)
+            .map(a => a.sub_sistem)
+            .filter(Boolean)
+        )].sort();
 
-      const filtered = db.assets.filter(a => {
-        if (fSt !== 'ALL' && a.stasiun !== fSt) return false;
-        if (fBd !== 'ALL' && a.bidang_pekerjaan !== fBd) return false;
-        if (fOp !== 'ALL' && a.status_operasi !== fOp) return false;
-        if (fSub !== 'ALL' && a.sub_sistem !== fSub) return false;
-        if (q) {
-          const hay = `${a.asset_id} ${a.stasiun} ${a.bidang_pekerjaan} ${a.sub_sistem} ${a.nama_aset} ${a.merk_tipe} ${a.kapasitas} ${a.lokasi_zona}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (subSelect) {
+          subSelect.innerHTML = '<option value="ALL">Semua Sub-Sistem</option>' +
+            subSystems.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+          if ([...subSelect.options].some(o => o.value === prevSub)) {
+            subSelect.value = prevSub;
+          } else {
+            subSelect.value = 'ALL';
+          }
         }
-        return true;
-      });
+        const fSub = subSelect ? subSelect.value : 'ALL';
 
-      document.getElementById('reg-count-label').textContent = `Menampilkan ${filtered.length} dari ${db.assets.length} aset`;
+        const filtered = db.assets.filter(a => {
+          if (fSt !== 'ALL' && a.stasiun !== fSt) return false;
+          if (fBd !== 'ALL' && a.bidang_pekerjaan !== fBd) return false;
+          if (fOp !== 'ALL' && a.status_operasi !== fOp) return false;
+          if (fSub !== 'ALL' && a.sub_sistem !== fSub) return false;
+          if (q) {
+            const hay = `${a.asset_id} ${a.stasiun} ${a.bidang_pekerjaan} ${a.sub_sistem} ${a.nama_aset} ${a.merk_tipe} ${a.kapasitas} ${a.lokasi_zona}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
 
-      const tbody = document.getElementById('reg-tbody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada data aset yang sesuai dengan filter pencarian.</td></tr>';
-        return;
+        document.getElementById('reg-count-label').textContent = `Menampilkan ${filtered.length} dari ${db.assets.length} aset`;
+
+        const tbody = document.getElementById('reg-tbody');
+        if (!tbody) return;
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada data aset yang sesuai dengan filter pencarian.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(a => {
+          const k3 = computeK3Info(a.tgl_expired_k3);
+          const safeId = escapeHtml(a.asset_id);
+          const safeIdJs = String(a.asset_id || '').replace(/'/g, "\\'");
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3.5 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${safeId}</td>
+              <td class="py-3.5 px-4">
+                <p class="font-bold text-slate-900">${escapeHtml(a.stasiun)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(a.lokasi_zona)}</p>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">${escapeHtml(a.bidang_pekerjaan)}</span>
+                <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(a.sub_sistem)}</p>
+              </td>
+              <td class="py-3.5 px-4 max-w-xs">
+                <p class="font-bold text-slate-900">${escapeHtml(a.nama_aset)}</p>
+                <p class="text-[11px] text-slate-600">${escapeHtml(a.merk_tipe)} • Th. ${escapeHtml(a.tahun_operasi)}</p>
+                <p class="text-[11px] text-slate-500 truncate" title="${escapeHtml(a.kapasitas)}">${escapeHtml(a.kapasitas)}</p>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${statusBadgeHtml(a.status_operasi)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <p class="font-medium text-slate-700">${escapeHtml(a.no_sertifikat_k3)}</p>
+                <div class="mt-1 flex items-center gap-1.5">
+                  ${k3BadgeHtml(k3.status)}
+                  ${a.tgl_expired_k3 ? `<span class="text-[10px] text-slate-400">${escapeHtml(a.tgl_expired_k3)}</span>` : ''}
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" onclick="openEditAssetModal('${safeIdJs}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-[11px]">Detail / Edit</button>
+                <button type="button" onclick="deleteAsset('${safeIdJs}')" class="ml-1 p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50" title="Hapus Aset">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.error('Error renderRegister:', err);
+        const tbody = document.getElementById('reg-tbody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-rose-600">Terjadi kesalahan saat menampilkan tabel: ${err.message}</td></tr>`;
+        }
       }
+    }
 
-      tbody.innerHTML = filtered.map(a => {
-        const k3 = computeK3Info(a.tgl_expired_k3);
-        return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="py-3.5 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${a.asset_id}</td>
-            <td class="py-3.5 px-4">
-              <p class="font-bold text-slate-900">${a.stasiun}</p>
-              <p class="text-[11px] text-slate-500">${a.lokasi_zona}</p>
-            </td>
-            <td class="py-3.5 px-4">
-              <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">${a.bidang_pekerjaan}</span>
-              <p class="text-[11px] text-slate-500 mt-1">${a.sub_sistem}</p>
-            </td>
-            <td class="py-3.5 px-4 max-w-xs">
-              <p class="font-bold text-slate-900">${a.nama_aset}</p>
-              <p class="text-[11px] text-slate-600">${a.merk_tipe} • Th. ${a.tahun_operasi}</p>
-              <p class="text-[11px] text-slate-500 truncate" title="${a.kapasitas}">${a.kapasitas}</p>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">${statusBadgeHtml(a.status_operasi)}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <p class="font-medium text-slate-700">${a.no_sertifikat_k3}</p>
-              <div class="mt-1 flex items-center gap-1.5">
-                ${k3BadgeHtml(k3.status)}
-                ${a.tgl_expired_k3 ? `<span class="text-[10px] text-slate-400">${a.tgl_expired_k3}</span>` : ''}
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <button type="button" onclick="openEditAssetModal('${a.asset_id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-[11px]">Detail / Edit</button>
-              <button type="button" onclick="deleteAsset('${a.asset_id}')" class="ml-1 p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50" title="Hapus Aset">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      if (window.lucide) window.lucide.createIcons();
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function renderLogs() {
@@ -2089,7 +2121,12 @@
       populateBidangDropdowns();
       loadInitialDatabase();
       renderAll();
-      syncFromRepoJson(false);
+      // Hanya auto-sync dari GitHub Repo jika browser belum memiliki data lokal tersimpan
+      // agar hasil Import Excel / Google Drive Sync tidak tertimpa saat halaman di-refresh.
+      const hasLocalData = Boolean(localStorage.getItem(STORAGE_KEY));
+      if (!hasLocalData) {
+        syncFromRepoJson(false);
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchView(btn.dataset.view));
