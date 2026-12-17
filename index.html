@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="assets.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -967,7 +968,18 @@
         } catch (e) {}
       }
 
-      // If empty localStorage, sync from GitHub repo
+      // Fallback lengkap: gunakan PSF_ASSETS_DATA dari assets.js jika tersedia (102 aset)
+      if (window.PSF_ASSETS_DATA && Array.isArray(window.PSF_ASSETS_DATA.assets) && window.PSF_ASSETS_DATA.assets.length > 0) {
+        db.assets = window.PSF_ASSETS_DATA.assets.map((item, i) => sanitizeAsset(item, i + 1));
+        db.logs = Array.isArray(window.PSF_ASSETS_DATA.logs) ? window.PSF_ASSETS_DATA.logs : [];
+        db.workOrders = Array.isArray(window.PSF_ASSETS_DATA.workOrders) ? window.PSF_ASSETS_DATA.workOrders : [];
+        saveDbLocal();
+        updateSyncBadge('Built-in Data (102 Aset)');
+        renderAll();
+        return;
+      }
+
+      // If empty localStorage and no assets.js, sync from GitHub repo
       syncFromRepoJson(false);
     }
 
