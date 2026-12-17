@@ -58,6 +58,12 @@
         <button id="side-export-json" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-amber-400 hover:bg-slate-800 transition">
           <i data-lucide="download" class="w-4 h-4"></i> Export master_aset.json
         </button>
+        <button id="side-backup-json" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-violet-400 hover:bg-slate-800 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Backup Data (.json)
+        </button>
+        <button id="side-restore-json" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-teal-400 hover:bg-slate-800 transition">
+          <i data-lucide="upload" class="w-4 h-4"></i> Restore Data (.json)
+        </button>
         <button id="side-gdrive-modal" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-blue-400 hover:bg-slate-800 transition">
           <i data-lucide="cloud" class="w-4 h-4"></i> Google Drive Sync
         </button>
@@ -97,7 +103,7 @@
     </header>
 
     <input type="file" id="input-import-xlsx" accept=".xlsx,.xls" class="hidden" />
-
+    <input type="file" id="input-restore-json" accept=".json,application/json" class="hidden" />
     <!-- Views Container -->
     <main class="p-4 sm:p-6 flex-1 space-y-6">
 
@@ -153,7 +159,7 @@
 
           <button type="button" id="kpi-card-k3" class="text-left bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-cyan-400 hover:shadow-md transition">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sertifikat K3 / SLF</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">SERTIFIKASI</span>
               <span class="p-2 rounded-xl bg-cyan-50 text-cyan-600"><i data-lucide="award" class="w-4 h-4"></i></span>
             </div>
             <p id="kpi-k3-valid" class="text-3xl font-extrabold text-slate-900">0</p>
@@ -176,6 +182,35 @@
             <p class="text-xs text-slate-500 mb-3">Klik salah satu bidang untuk memfilter daftar aset</p>
             <div id="dash-bidang-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
           </div>
+        </div>
+
+        <!-- Realisasi Pemeliharaan Bulanan (Kecuali Penyalur Petir & Fasilitas Layanan) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="calendar-check" class="w-4 h-4 text-blue-600"></i>
+                Realisasi Pemeliharaan Bulanan (PM)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Mencakup 7 bidang sistem (tidak termasuk <strong>Penyalur Petir</strong> — pemeliharaan tahunan &amp; <strong>Fasilitas Layanan Penumpang</strong>).
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="dash-pm-month" class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Bulan:</label>
+              <input type="month" id="dash-pm-month" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs">
+            <div>
+              <span class="text-slate-500 font-medium">Total Realisasi PM Bulan Terpilih:</span>
+              <span id="dash-pm-summary-count" class="ml-1.5 font-extrabold text-slate-900">0 / 0 unit</span>
+            </div>
+            <span id="dash-pm-summary-pct" class="inline-flex items-center px-2.5 py-0.5 rounded-full font-bold bg-blue-50 text-blue-700 border border-blue-200">0.0%</span>
+          </div>
+
+          <div id="dash-pm-monthly-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
         </div>
       </section>
 
@@ -225,7 +260,7 @@
                   <th class="py-3 px-4">Bidang &amp; Sub-Sistem</th>
                   <th class="py-3 px-4">Nama Aset, Merk &amp; Spesifikasi</th>
                   <th class="py-3 px-4">Status Operasi</th>
-                  <th class="py-3 px-4">Sertifikat K3 / SLF</th>
+                  <th id="reg-th-k3" class="py-3 px-4">SERTIFIKASI</th>
                   <th class="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
@@ -277,16 +312,16 @@
 
       <!-- VIEW: CERTIFICATION -->
       <section id="view-certification" class="hidden space-y-4">
-        <h1 class="text-xl font-extrabold text-slate-900">Inspection &amp; Certification (K3 / SLF)</h1>
+        <h1 class="text-xl font-extrabold text-slate-900">Inspection &amp; Certification (SERTIFIKASI)</h1>
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
                 <th class="py-3 px-4">Asset ID</th>
                 <th class="py-3 px-4">Nama Aset &amp; Stasiun</th>
-                <th class="py-3 px-4">No. Sertifikat K3 / SLF</th>
+                <th class="py-3 px-4">No. SERTIFIKASI</th>
                 <th class="py-3 px-4">Masa Berlaku</th>
-                <th class="py-3 px-4">Status K3</th>
+                <th class="py-3 px-4">Status SERTIFIKASI</th>
               </tr>
             </thead>
             <tbody id="cert-tbody" class="divide-y divide-slate-100"></tbody>
@@ -368,12 +403,12 @@
           <label class="block font-semibold text-slate-700 mb-1">Kondisi Fisik</label>
           <input type="text" id="f-kondisi" value="Baik (100%)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">No. Sertifikat K3 / SLF</label>
+        <div id="f-k3-no-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">No. SERTIFIKASI</label>
           <input type="text" id="f-k3-no" value="Belum Input" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Masa Berlaku K3 (YYYY-MM-DD)</label>
+        <div id="f-k3-exp-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">Masa Berlaku SERTIFIKASI (YYYY-MM-DD)</label>
           <input type="date" id="f-k3-exp" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-slate-200">
@@ -424,6 +459,11 @@
       'Elektrikal',
       'Plumbing (SWP, GTP, SPS, STP)',
       'Fire Protection',
+      'Penyalur Petir',
+      'Fasilitas Layanan Penumpang'
+    ];
+
+    const EXCLUDED_MONTHLY_PM_BIDANG = [
       'Penyalur Petir',
       'Fasilitas Layanan Penumpang'
     ];
@@ -488,6 +528,16 @@
       return arr.reduce((acc, item) => acc + (Number(item.jumlah_unit) > 0 ? Number(item.jumlah_unit) : 1), 0);
     }
 
+    function isNoK3Bidang(bidang) {
+      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang';
+    }
+
+    function toggleK3FormFields() {
+      const hideK3 = isNoK3Bidang(document.getElementById('f-bidang').value);
+      document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
+      document.getElementById('f-k3-exp-wrap').classList.toggle('hidden', hideK3);
+    }
+
     function computeK3Info(expStr) {
       if (!expStr) return { status: 'Belum Input', days: null, cls: 'bg-slate-100 text-slate-600' };
       const diff = Math.ceil((new Date(expStr) - new Date()) / (1000 * 60 * 60 * 24));
@@ -535,6 +585,7 @@
 
       let k3Valid = 0, k3Warn = 0, k3Missing = 0;
       filtered.forEach(a => {
+        if (isNoK3Bidang(a.bidang_pekerjaan)) return;
         const qty = Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1;
         const info = computeK3Info(a.tgl_expired_k3);
         if (info.status === 'Berlaku') k3Valid += qty;
@@ -552,7 +603,7 @@
       document.getElementById('kpi-open-wo').textContent = `${openWOs} Tiket CM Open • Klik detail →`;
       document.getElementById('kpi-k3-valid').textContent = k3Valid.toLocaleString('id-ID');
       document.getElementById('kpi-k3-warning').textContent = k3Missing > 0 && k3Warn === 0
-        ? `${k3Missing} Belum input tgl K3 →`
+        ? `${k3Missing} Belum input tgl sertifikasi →`
         : `${k3Warn} Segera habis / Expired (${k3Missing} belum input)`;
 
       // Bidang breakdown
@@ -579,6 +630,67 @@
         };
         container.appendChild(btn);
       });
+
+      // Realisasi Pemeliharaan Bulanan (kecuali Penyalur Petir & Fasilitas Layanan Penumpang)
+      const pmMonthInput = document.getElementById('dash-pm-month');
+      const selectedMonth = pmMonthInput ? pmMonthInput.value : new Date().toISOString().slice(0, 7);
+      const pmMonthlyList = document.getElementById('dash-pm-monthly-list');
+      if (pmMonthlyList) {
+        const maintainedAssetIds = new Set(
+          db.logs
+            .filter(l => String(l.tanggal || '').startsWith(selectedMonth))
+            .map(l => String(l.asset_id || '').trim())
+        );
+
+        const monthlyBidangs = BIDANG_LIST.filter(b =>
+          !EXCLUDED_MONTHLY_PM_BIDANG.includes(b) && (fBidang === 'ALL' || fBidang === b)
+        );
+
+        let grandTarget = 0;
+        let grandDone = 0;
+        pmMonthlyList.innerHTML = '';
+
+        monthlyBidangs.forEach(b => {
+          const assetsInBidang = db.assets.filter(a =>
+            a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun)
+          );
+          const targetUnits = sumUnits(assetsInBidang);
+          const doneUnits = sumUnits(assetsInBidang.filter(a => maintainedAssetIds.has(a.asset_id)));
+          const pct = targetUnits > 0 ? ((doneUnits / targetUnits) * 100) : 0;
+          const pctStr = pct.toFixed(1);
+
+          grandTarget += targetUnits;
+          grandDone += doneUnits;
+
+          const barColor = pct >= 100 ? 'bg-emerald-500' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
+          const badgeCls = pct >= 100
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : (pct > 0 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 p-3.5 bg-slate-50/50 space-y-2';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800 leading-snug">${escapeHtml(b)}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${pctStr}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(pct, 100)}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Terealisasi: <strong class="text-slate-800">${doneUnits.toLocaleString('id-ID')}</strong> unit</span>
+              <span>Target: <strong class="text-slate-800">${targetUnits.toLocaleString('id-ID')}</strong> unit</span>
+            </div>
+          `;
+          pmMonthlyList.appendChild(card);
+        });
+
+        const grandPct = grandTarget > 0 ? ((grandDone / grandTarget) * 100).toFixed(1) : '0.0';
+        const sumCountEl = document.getElementById('dash-pm-summary-count');
+        const sumPctEl = document.getElementById('dash-pm-summary-pct');
+        if (sumCountEl) sumCountEl.textContent = `${grandDone.toLocaleString('id-ID')} / ${grandTarget.toLocaleString('id-ID')} unit`;
+        if (sumPctEl) sumPctEl.textContent = `${grandPct}%`;
+      }
 
       // Chart
       const stations = ['Stasiun Halim', 'Stasiun Karawang', 'Stasiun Padalarang', 'Stasiun Tegalluar'];
@@ -609,6 +721,9 @@
       const fSt = document.getElementById('reg-filter-stasiun').value;
       const fBd = document.getElementById('reg-filter-bidang').value;
       const fSp = document.getElementById('reg-filter-status').value;
+      const hideK3Col = isNoK3Bidang(fBd);
+
+      document.getElementById('reg-th-k3').classList.toggle('hidden', hideK3Col);
 
       const filtered = db.assets.filter(a => {
         const matchQ = !q || [a.asset_id, a.nama_aset, a.lokasi_zona, a.merk_tipe, a.sub_sistem].some(v => String(v).toLowerCase().includes(q));
@@ -618,15 +733,24 @@
       document.getElementById('reg-count-label').textContent = `Menampilkan ${sumUnits(filtered)} unit dari ${sumUnits(db.assets)} total unit (${filtered.length} baris lokasi)`;
       const tbody = document.getElementById('reg-tbody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada data aset yang sesuai dengan filter pencarian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${hideK3Col ? 6 : 7}" class="py-10 text-center text-slate-400">Tidak ada data aset yang sesuai dengan filter pencarian.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(a => {
+        const hideK3Row = isNoK3Bidang(a.bidang_pekerjaan);
         const k3 = computeK3Info(a.tgl_expired_k3);
         const stCls = a.status_operasi === 'Normal / Operasi'
           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
           : (a.status_operasi === 'Breakdown / Rusak' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+        const k3Cell = hideK3Col ? '' : (
+          hideK3Row
+            ? `<td class="py-3.5 px-4 whitespace-nowrap text-slate-400">—</td>`
+            : `<td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span>
+                <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(a.tgl_expired_k3 || 'Belum input')}</p>
+              </td>`
+        );
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-3.5 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(a.asset_id)}</td>
@@ -646,10 +770,7 @@
             <td class="py-3.5 px-4 whitespace-nowrap">
               <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${escapeHtml(a.status_operasi)}</span>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span>
-              <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(a.tgl_expired_k3 || 'Belum input')}</p>
-            </td>
+            ${k3Cell}
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
               <button onclick="openEditAssetModal('${escapeHtml(a.asset_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Detail / Edit</button>
             </td>
@@ -666,7 +787,7 @@
         ? db.workOrders.map(w => `<tr><td class="py-3 px-4 font-mono font-bold">${escapeHtml(w.wo_id)}</td><td class="py-3 px-4">${escapeHtml(w.tanggal)}</td><td class="py-3 px-4">${escapeHtml(w.asset_id)} (${escapeHtml(w.stasiun)})</td><td class="py-3 px-4">${escapeHtml(w.deskripsi)}</td><td class="py-3 px-4">${escapeHtml(w.prioritas)}</td><td class="py-3 px-4 font-bold">${escapeHtml(w.status)}</td></tr>`).join('')
         : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>`;
 
-      document.getElementById('cert-tbody').innerHTML = db.assets.map(a => {
+      document.getElementById('cert-tbody').innerHTML = db.assets.filter(a => !isNoK3Bidang(a.bidang_pekerjaan)).map(a => {
         const k3 = computeK3Info(a.tgl_expired_k3);
         return `<tr><td class="py-2.5 px-4 font-mono font-bold text-blue-600">${escapeHtml(a.asset_id)}</td><td class="py-2.5 px-4"><strong>${escapeHtml(a.nama_aset)}</strong><div class="text-[10px] text-slate-500">${escapeHtml(a.stasiun)}</div></td><td class="py-2.5 px-4">${escapeHtml(a.no_sertifikat_k3)}</td><td class="py-2.5 px-4">${escapeHtml(a.tgl_expired_k3 || '-')}</td><td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span></td></tr>`;
       }).join('');
@@ -685,6 +806,7 @@
       document.getElementById('form-asset').reset();
       document.getElementById('f-jumlah-unit').value = 1;
       document.getElementById('f-asset-id').readOnly = false;
+      toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     }
 
@@ -709,6 +831,7 @@
       document.getElementById('f-kondisi').value = a.kondisi_fisik;
       document.getElementById('f-k3-no').value = a.no_sertifikat_k3;
       document.getElementById('f-k3-exp').value = a.tgl_expired_k3;
+      toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     };
 
@@ -751,26 +874,24 @@
       showToast('File master_aset.json berhasil diunduh.');
     }
 
-    async function pullFromGoogleDrive(showMsg = true) {
-      const url = localStorage.getItem(GDRIVE_URL_KEY) || '';
-      const key = localStorage.getItem(GDRIVE_KEY_KEY) || '';
-      const msgEl = document.getElementById('gdrive-msg');
-      if (!url || !key) return false;
-      try {
-        const res = await fetch(`${url}?key=${encodeURIComponent(key)}&t=${Date.now()}`, { redirect: 'follow' });
-        const data = await res.json();
-        if (data.status === 'error') throw new Error(data.message || 'Gagal tarik data');
-        if (Array.isArray(data.assets)) {
-          db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
-          db.logs = Array.isArray(data.logs) ? data.logs : [];
-          db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
-          saveDbLocal();
-          updateSyncBadge('Google Drive');
-          renderAll();
-          if (showMsg && msgEl) {
-            msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-            msgEl.textContent = `Berhasil menarik ${sumUnits(db.assets)} unit (${db.assets.length} baris) dari Google Drive.`;
-          }
+    function backupDatabaseJson() {
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const payload = {
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        backup_at: new Date().toISOString(),
+        total_assets: db.assets.length,
+        total_units: sumUnits(db.assets),
+        assets: db.assets,
+        logs: db.logs,
+        workOrders: db.workOrders
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_kcic_psf_${ts}.json`;
+      a.click();
+      showToast(`Backup berhasil! (${sumUnits(db.assets)} unit, ${db.logs.length} log, ${db.workOrders.length} WO)`);
+    }
           return true;
         }
       } catch (err) {
@@ -865,10 +986,16 @@
       // Filters
       document.getElementById('dash-filter-stasiun').addEventListener('change', renderDashboard);
       document.getElementById('dash-filter-bidang').addEventListener('change', renderDashboard);
+      const pmMonthEl = document.getElementById('dash-pm-month');
+      if (pmMonthEl) {
+        pmMonthEl.value = new Date().toISOString().slice(0, 7);
+        pmMonthEl.addEventListener('change', renderDashboard);
+      }
       document.getElementById('reg-search').addEventListener('input', renderRegister);
       document.getElementById('reg-filter-stasiun').addEventListener('change', renderRegister);
       document.getElementById('reg-filter-bidang').addEventListener('change', renderRegister);
       document.getElementById('reg-filter-status').addEventListener('change', renderRegister);
+      document.getElementById('f-bidang').addEventListener('change', toggleK3FormFields);
 
       // Buttons
       document.getElementById('btn-add-asset').addEventListener('click', openAddAssetModal);
@@ -876,15 +1003,35 @@
       document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-json').addEventListener('click', exportJsonFile);
+      document.getElementById('side-backup-json').addEventListener('click', backupDatabaseJson);
+      document.getElementById('side-restore-json').addEventListener('click', () => document.getElementById('input-restore-json').click());
       document.getElementById('btn-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
       document.getElementById('side-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
 
-      // Google Drive Modal
-      document.getElementById('side-gdrive-modal').addEventListener('click', () => {
-        document.getElementById('gdrive-url-input').value = localStorage.getItem(GDRIVE_URL_KEY) || '';
-        document.getElementById('gdrive-key-input').value = localStorage.getItem(GDRIVE_KEY_KEY) || '';
-        document.getElementById('gdrive-msg').classList.add('hidden');
-        document.getElementById('modal-gdrive').classList.remove('hidden');
+      // Restore Database JSON
+      document.getElementById('input-restore-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '{}'));
+            if (!Array.isArray(parsed.assets)) {
+              throw new Error('Format file backup tidak valid (tidak ada array assets).');
+            }
+            db.assets = parsed.assets.map((item, i) => sanitizeAsset(item, i + 1));
+            db.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+            db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
+            saveDbLocal();
+            updateSyncBadge('Restored Backup');
+            renderAll();
+            showToast(`Restore berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) dipulihkan.`);
+          } catch (err) {
+            showToast('Gagal restore backup: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
       });
       document.getElementById('btn-gdrive-push').addEventListener('click', pushToGoogleDrive);
       document.getElementById('btn-gdrive-pull').addEventListener('click', () => pullFromGoogleDrive(true));
