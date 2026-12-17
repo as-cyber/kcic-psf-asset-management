@@ -199,7 +199,7 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-          <button type="button" id="btn-top-sync-repo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 text-xs font-semibold border border-cyan-200 transition" title="Tarik ulang data terbaru dari data/master_aset.json di server">
+          <button type="button" id="btn-top-sync-repo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 text-xs font-semibold border border-cyan-200 transition" title="Tarik ulang data terbaru dari Google Drive (jika terhubung) atau server repo">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-600"></i>
             <span>Sync Server</span>
           </button>
@@ -1106,6 +1106,33 @@
     }
 
     async function syncFromRepoJson(manualTrigger = false) {
+      // Jika Google Drive Web App & API Key sudah tersimpan, prioritaskan tarik dari Google Drive
+      try {
+        const gdUrl = (localStorage.getItem(GD_CONFIG_KEY) || '').trim();
+        const gdKey = (localStorage.getItem(GD_KEY_STORAGE) || '').trim();
+        if (gdUrl && gdKey) {
+          const res = await fetch(`${gdUrl}${gdUrl.includes('?') ? '&' : '?'}key=${encodeURIComponent(gdKey)}&t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.status !== 'error') {
+              const arr = Array.isArray(json) ? json : (Array.isArray(json.assets) ? json.assets : null);
+              if (arr && arr.length > 0) {
+                db.assets = arr.map((a, i) => sanitizeAsset(a, i + 1));
+                if (Array.isArray(json.logs)) db.logs = json.logs;
+                if (Array.isArray(json.workOrders)) db.workOrders = json.workOrders;
+                saveDatabase();
+                renderAll();
+                updateDataSourceBadge(`Google Drive • ${db.assets.length} Aset`, true);
+                if (manualTrigger) {
+                  showToast(`Sinkronisasi dari Google Drive berhasil (${db.assets.length} aset aktif).`, 'success');
+                }
+                return;
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
       const candidateUrls = ['./assets.json', './data/master_aset.json', './master_aset.json'];
       let loadedData = null;
       let loadedFromUrl = '';
