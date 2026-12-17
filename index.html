@@ -24,6 +24,42 @@
 </head>
 <body class="bg-[#f8fafc] text-slate-900 min-h-screen flex antialiased">
 
+  <!-- ======================================================================= -->
+  <!-- LAYAR KUNCI INTERNAL BIRO PSF (LOGIN GATE)                              -->
+  <!-- ======================================================================= -->
+  <div id="auth-gate" class="fixed inset-0 z-[100] bg-[#0B1220] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#111B2E] border border-slate-700/80 rounded-2xl shadow-2xl p-6 sm:p-8 text-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-rose-800 flex items-center justify-center font-extrabold text-white text-sm tracking-wider shadow-md shrink-0">
+          KCIC
+        </div>
+        <div>
+          <h2 class="text-sm font-extrabold text-white uppercase tracking-wide">Biro Passenger Facility</h2>
+          <p class="text-[11px] font-semibold text-cyan-400 uppercase tracking-wider">Akses Internal Terbatas</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed mb-5">
+        Masukkan <strong class="text-slate-200">PIN / Kode Akses Internal</strong> Biro PSF untuk membuka sistem manajemen aset.
+      </p>
+
+      <form id="form-auth-gate" class="space-y-4">
+        <div>
+          <label for="auth-pin-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">PIN / Kode Akses</label>
+          <input type="password" id="auth-pin-input" required placeholder="Masukkan PIN akses..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div id="auth-error-msg" class="hidden p-2.5 rounded-lg bg-rose-950/80 border border-rose-800 text-rose-200 text-xs font-medium"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-md transition">
+          Masuk ke Sistem
+        </button>
+      </form>
+
+      <p class="text-[10px] text-slate-500 text-center mt-6">
+        PT Kereta Cepat Indonesia China • Biro Passenger Service Facility
+      </p>
+    </div>
+  </div>
+
   <!-- MOBILE SIDEBAR BACKDROP -->
   <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-slate-900/60 backdrop-blur-xs lg:hidden"></div>
 
@@ -183,6 +219,10 @@
           <div class="hidden sm:flex w-8 h-8 rounded-full bg-slate-200/90 border border-slate-300 items-center justify-center text-[11px] font-extrabold text-slate-700" title="Biro Passenger Service Facility">
             PSF
           </div>
+          <button type="button" id="btn-logout-psf" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition" title="Kunci Aplikasi">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Kunci</span>
+          </button>
         </div>
       </div>
     </header>
@@ -831,6 +871,12 @@
           <p class="text-[11px] text-slate-500 mt-1">URL disimpan secara lokal di browser ini agar Anda tidak perlu mengetik ulang.</p>
         </div>
 
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">PIN / API Key Keamanan</label>
+          <input type="password" id="gd-api-key" placeholder="Masukkan SECRET_API_KEY (contoh: KCIC-PSF-2026)" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono text-xs" />
+          <p class="text-[11px] text-slate-500 mt-1">Harus sama dengan <code>SECRET_API_KEY</code> di Google Apps Script.</p>
+        </div>
+
         <div id="gd-sync-status" class="hidden p-3 rounded-xl border text-xs font-medium"></div>
 
         <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -857,6 +903,10 @@
     const STORAGE_KEY = 'kcic_biro_psf_ms_v2_3';
     const GH_CONFIG_KEY = 'kcic_biro_psf_gh_cfg_v1';
     const GD_CONFIG_KEY = 'kcic_biro_psf_gd_cfg_v1';
+    const GD_KEY_STORAGE = 'kcic_biro_psf_gd_key_v1';
+    const AUTH_SESSION_KEY = 'kcic_biro_psf_auth_ok_v1';
+    // PIN Internal Aplikasi (samakan dengan SECRET_API_KEY di Google Apps Script)
+    const INTERNAL_PSF_PIN = 'KCIC-PSF-2026';
     const BIDANG_LIST = [
       'Pemeliharaan Bangunan',
       'Lift & Eskalator',
@@ -1882,7 +1932,9 @@
       document.getElementById('gd-sync-status').classList.add('hidden');
       try {
         const savedUrl = localStorage.getItem(GD_CONFIG_KEY) || '';
+        const savedKey = localStorage.getItem(GD_KEY_STORAGE) || '';
         if (savedUrl) document.getElementById('gd-webapp-url').value = savedUrl;
+        if (savedKey) document.getElementById('gd-api-key').value = savedKey;
       } catch (_) {}
       modal.classList.remove('hidden');
       if (window.lucide) window.lucide.createIcons();
@@ -1890,17 +1942,21 @@
 
     async function pullFromGoogleDrive() {
       const url = document.getElementById('gd-webapp-url').value.trim();
+      const apiKey = document.getElementById('gd-api-key').value.trim();
       const statusEl = document.getElementById('gd-sync-status');
       const btn = document.getElementById('btn-gd-pull-now');
 
-      if (!url) {
+      if (!url || !apiKey) {
         statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-rose-50 border-rose-200 text-rose-800';
-        statusEl.textContent = 'Masukkan URL Web App Google Apps Script terlebih dahulu.';
+        statusEl.textContent = 'Masukkan URL Web App dan PIN / API Key terlebih dahulu.';
         statusEl.classList.remove('hidden');
         return;
       }
 
-      try { localStorage.setItem(GD_CONFIG_KEY, url); } catch (_) {}
+      try {
+        localStorage.setItem(GD_CONFIG_KEY, url);
+        localStorage.setItem(GD_KEY_STORAGE, apiKey);
+      } catch (_) {}
       btn.disabled = true;
       btn.classList.add('opacity-60');
       statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-sky-50 border-sky-200 text-sky-800';
@@ -1908,9 +1964,10 @@
       statusEl.classList.remove('hidden');
 
       try {
-        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}key=${encodeURIComponent(apiKey)}&t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
+        if (json.status === 'error') throw new Error(json.message || 'Akses ditolak.');
         const arr = Array.isArray(json) ? json : (Array.isArray(json.assets) ? json.assets : null);
         if (!arr || arr.length === 0) throw new Error('Data di Google Drive masih kosong atau format tidak sesuai.');
 
@@ -1935,17 +1992,21 @@
 
     async function pushToGoogleDrive() {
       const url = document.getElementById('gd-webapp-url').value.trim();
+      const apiKey = document.getElementById('gd-api-key').value.trim();
       const statusEl = document.getElementById('gd-sync-status');
       const btn = document.getElementById('btn-gd-push-now');
 
-      if (!url) {
+      if (!url || !apiKey) {
         statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-rose-50 border-rose-200 text-rose-800';
-        statusEl.textContent = 'Masukkan URL Web App Google Apps Script terlebih dahulu.';
+        statusEl.textContent = 'Masukkan URL Web App dan PIN / API Key terlebih dahulu.';
         statusEl.classList.remove('hidden');
         return;
       }
 
-      try { localStorage.setItem(GD_CONFIG_KEY, url); } catch (_) {}
+      try {
+        localStorage.setItem(GD_CONFIG_KEY, url);
+        localStorage.setItem(GD_KEY_STORAGE, apiKey);
+      } catch (_) {}
       btn.disabled = true;
       btn.classList.add('opacity-60');
       statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-sky-50 border-sky-200 text-sky-800';
@@ -1954,6 +2015,7 @@
 
       try {
         const payload = {
+          apiKey: apiKey,
           app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
           organization: 'PT Kereta Cepat Indonesia China - Biro Passenger Service Facility',
           version: '2.3',
@@ -1988,6 +2050,40 @@
 
     // INIT & EVENT LISTENERS
     document.addEventListener('DOMContentLoaded', () => {
+      // Cek sesi akses internal Biro PSF
+      const authGate = document.getElementById('auth-gate');
+      const authForm = document.getElementById('form-auth-gate');
+      const authInput = document.getElementById('auth-pin-input');
+      const authError = document.getElementById('auth-error-msg');
+      const btnLogout = document.getElementById('btn-logout-psf');
+
+      if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+        authGate.classList.add('hidden');
+      }
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = authInput.value.trim();
+        if (entered === INTERNAL_PSF_PIN) {
+          sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+          authGate.classList.add('hidden');
+          authError.classList.add('hidden');
+          authInput.value = '';
+          showToast('Akses internal Biro PSF berhasil diverifikasi.', 'success');
+        } else {
+          authError.textContent = 'PIN / Kode Akses salah. Silakan hubungi Admin Biro PSF.';
+          authError.classList.remove('hidden');
+        }
+      });
+
+      if (btnLogout) {
+        btnLogout.addEventListener('click', () => {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          authGate.classList.remove('hidden');
+          authInput.value = '';
+        });
+      }
+
       populateBidangDropdowns();
       loadInitialDatabase();
       renderAll();
