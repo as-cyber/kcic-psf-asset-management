@@ -255,9 +255,9 @@
 
         <!-- KPI CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <div onclick="openRegisterWithFilter('ALL')" class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs cursor-pointer hover:border-blue-300 hover:shadow-sm transition group" title="Klik untuk melihat semua aset">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Aset Terdata</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition">Total Aset Terdata</span>
               <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <i data-lucide="layers" class="w-4 h-4"></i>
               </div>
@@ -266,9 +266,9 @@
             <p id="kpi-total-sub" class="text-xs text-slate-500 mt-1">Lintas stasiun &amp; bidang aktif</p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <div onclick="openRegisterWithFilter('Normal / Operasi')" class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs cursor-pointer hover:border-emerald-300 hover:shadow-sm transition group" title="Klik untuk melihat aset normal">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Normal / Operasi</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 group-hover:text-emerald-600 transition">Normal / Operasi</span>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               </div>
@@ -277,20 +277,20 @@
             <p id="kpi-availability-pct" class="text-xs font-semibold text-emerald-700 mt-1">Availability 98.8%</p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <div onclick="openRegisterWithFilter('Warning / Perlu Perhatian')" class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs cursor-pointer hover:border-amber-400 hover:shadow-sm transition group" title="Klik untuk melihat bidang/aset yang perlu perhatian">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Warning / Gangguan</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 group-hover:text-amber-600 transition">Warning / Gangguan</span>
               <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <i data-lucide="alert-circle" class="w-4 h-4"></i>
               </div>
             </div>
             <p id="kpi-issue-assets" class="text-3xl font-extrabold text-amber-600 mt-3">1</p>
-            <p id="kpi-open-wo" class="text-xs text-slate-500 mt-1">0 Tiket CM Open</p>
+            <p id="kpi-open-wo" class="text-xs text-slate-500 mt-1">0 Tiket CM Open • Klik detail &rarr;</p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <div onclick="openCertificationView('ALL')" class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs cursor-pointer hover:border-cyan-400 hover:shadow-sm transition group" title="Klik untuk membuka halaman Inspection &amp; Certification">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sertifikat K3 / SLF</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 group-hover:text-cyan-600 transition">Sertifikat K3 / SLF</span>
               <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
                 <i data-lucide="award" class="w-4 h-4"></i>
               </div>
@@ -1297,10 +1297,12 @@
 
       let k3Valid = 0;
       let k3Warn = 0;
+      let k3Missing = 0;
       filtered.forEach(a => {
         const info = computeK3Info(a.tgl_expired_k3);
         if (info.status === 'Berlaku') k3Valid++;
-        if (info.status === 'Segera Habis' || info.status === 'Expired') k3Warn++;
+        else if (info.status === 'Segera Habis' || info.status === 'Expired') k3Warn++;
+        else k3Missing++;
       });
 
       const openWOs = db.workOrders.filter(w => w.status !== 'Closed').length;
@@ -1309,9 +1311,11 @@
       document.getElementById('kpi-normal-assets').textContent = normal.toLocaleString('id-ID');
       document.getElementById('kpi-availability-pct').textContent = `Availability ${availPct}%`;
       document.getElementById('kpi-issue-assets').textContent = issues.toLocaleString('id-ID');
-      document.getElementById('kpi-open-wo').textContent = `${openWOs} Tiket CM Open`;
+      document.getElementById('kpi-open-wo').textContent = `${openWOs} Tiket CM Open • Klik detail →`;
       document.getElementById('kpi-k3-valid').textContent = k3Valid.toLocaleString('id-ID');
-      document.getElementById('kpi-k3-warning').textContent = `${k3Warn} Segera habis / Expired`;
+      document.getElementById('kpi-k3-warning').textContent = k3Missing > 0 && k3Warn === 0
+        ? `${k3Missing} Belum input tgl K3 →`
+        : `${k3Warn} Segera habis / Expired (${k3Missing} belum input)`;
 
       // Bidang breakdown list
       const bidangContainer = document.getElementById('dash-bidang-list');
@@ -1638,6 +1642,21 @@
       db.workOrders[idx].status = db.workOrders[idx].status === 'Closed' ? 'In Progress' : 'Closed';
       saveDatabase();
       renderAll();
+    };
+
+    window.openRegisterWithFilter = function(statusValue) {
+      const dashSt = document.getElementById('dash-filter-stasiun').value;
+      const dashBd = document.getElementById('dash-filter-bidang').value;
+      document.getElementById('reg-filter-stasiun').value = dashSt;
+      document.getElementById('reg-filter-bidang').value = dashBd;
+      document.getElementById('reg-filter-status').value = statusValue;
+      switchView('register');
+    };
+
+    window.openCertificationView = function(certStatus) {
+      const certEl = document.getElementById('cert-filter-status');
+      if (certEl) certEl.value = certStatus;
+      switchView('certification');
     };
 
     // SMART EXCEL PARSER (AUTO-DETECTS HEADER ROW 1..15)
