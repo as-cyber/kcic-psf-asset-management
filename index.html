@@ -900,7 +900,14 @@
           try {
             const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
             const sheetName = wb.SheetNames.includes('01_Master_Aset_Semua_Bidang') ? '01_Master_Aset_Semua_Bidang' : wb.SheetNames[0];
-            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+            const ws = wb.Sheets[sheetName];
+            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headerRowIdx = rawMatrix.findIndex(row =>
+              Array.isArray(row) && row.some(cell => String(cell).trim().toLowerCase() === 'asset id' || String(cell).trim().toLowerCase() === 'asset_id')
+            );
+            const rows = headerRowIdx >= 0
+              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
+              : XLSX.utils.sheet_to_json(ws, { defval: '' });
             const imported = rows.filter(r => r['Asset ID'] || r.asset_id).map((r, i) => sanitizeAsset(r, i + 1));
             if (imported.length === 0) throw new Error('Tidak ditemukan kolom Asset ID pada file Excel.');
             const map = new Map(db.assets.map(a => [a.asset_id, a]));
