@@ -107,6 +107,11 @@
             <span>GitHub Cloud Sync</span>
           </button>
 
+          <button type="button" id="btn-open-gdrive-sync" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-sky-300 hover:bg-[#1F2D45] hover:text-white transition text-left">
+            <i data-lucide="hard-drive" class="w-4 h-4 text-sky-400 shrink-0"></i>
+            <span>Google Drive Sync</span>
+          </button>
+
           <button type="button" id="btn-export-csv" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#1F2D45] hover:text-white transition text-left">
             <i data-lucide="download" class="w-4 h-4 text-slate-400 shrink-0"></i>
             <span>Export Data CSV</span>
@@ -801,6 +806,47 @@
     </div>
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- MODAL GOOGLE DRIVE SYNC (VIA GOOGLE APPS SCRIPT WEB APP)                -->
+  <!-- ======================================================================= -->
+  <div id="modal-gdrive-sync" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="hard-drive" class="w-5 h-5 text-sky-400"></i>
+          <h3 class="text-sm font-bold tracking-wide">Google Drive Sync — Database Cloud</h3>
+        </div>
+        <button type="button" id="btn-close-gdrive-sync" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 leading-relaxed">
+          Hubungkan aplikasi ini ke file <code>master_aset.json</code> di Google Drive menggunakan URL Web App dari <strong>Google Apps Script</strong>. Penyimpanan jauh lebih leluasa (15 GB+) dan dapat diakses bersamaan dari HP &amp; laptop.
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+          <input type="url" id="gd-webapp-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono text-xs" />
+          <p class="text-[11px] text-slate-500 mt-1">URL disimpan secara lokal di browser ini agar Anda tidak perlu mengetik ulang.</p>
+        </div>
+
+        <div id="gd-sync-status" class="hidden p-3 rounded-xl border text-xs font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-gd-pull-now" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold transition">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            <span>Tarik dari Drive</span>
+          </button>
+          <button type="button" id="btn-gd-push-now" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-xs transition">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>Simpan ke Drive</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
 
@@ -810,7 +856,7 @@
   <script>
     const STORAGE_KEY = 'kcic_biro_psf_ms_v2_3';
     const GH_CONFIG_KEY = 'kcic_biro_psf_gh_cfg_v1';
-
+    const GD_CONFIG_KEY = 'kcic_biro_psf_gd_cfg_v1';
     const BIDANG_LIST = [
       'Pemeliharaan Bangunan',
       'Lift & Eskalator',
@@ -1831,6 +1877,115 @@
       }
     }
 
+    function openGdriveSyncModal() {
+      const modal = document.getElementById('modal-gdrive-sync');
+      document.getElementById('gd-sync-status').classList.add('hidden');
+      try {
+        const savedUrl = localStorage.getItem(GD_CONFIG_KEY) || '';
+        if (savedUrl) document.getElementById('gd-webapp-url').value = savedUrl;
+      } catch (_) {}
+      modal.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function pullFromGoogleDrive() {
+      const url = document.getElementById('gd-webapp-url').value.trim();
+      const statusEl = document.getElementById('gd-sync-status');
+      const btn = document.getElementById('btn-gd-pull-now');
+
+      if (!url) {
+        statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-rose-50 border-rose-200 text-rose-800';
+        statusEl.textContent = 'Masukkan URL Web App Google Apps Script terlebih dahulu.';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      try { localStorage.setItem(GD_CONFIG_KEY, url); } catch (_) {}
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-sky-50 border-sky-200 text-sky-800';
+      statusEl.textContent = 'Mengambil data terbaru dari Google Drive...';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const arr = Array.isArray(json) ? json : (Array.isArray(json.assets) ? json.assets : null);
+        if (!arr || arr.length === 0) throw new Error('Data di Google Drive masih kosong atau format tidak sesuai.');
+
+        db.assets = arr.map((a, i) => sanitizeAsset(a, i + 1));
+        if (Array.isArray(json.logs)) db.logs = json.logs;
+        if (Array.isArray(json.workOrders)) db.workOrders = json.workOrders;
+        saveDatabase();
+        renderAll();
+        updateDataSourceBadge(`Google Drive • ${db.assets.length} Aset`, true);
+
+        statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-emerald-50 border-emerald-200 text-emerald-800';
+        statusEl.textContent = `Berhasil menarik ${db.assets.length} aset dari Google Drive!`;
+        showToast(`Sinkronisasi dari Google Drive berhasil (${db.assets.length} aset).`, 'success');
+      } catch (err) {
+        statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-rose-50 border-rose-200 text-rose-800';
+        statusEl.textContent = `Gagal menarik data: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    async function pushToGoogleDrive() {
+      const url = document.getElementById('gd-webapp-url').value.trim();
+      const statusEl = document.getElementById('gd-sync-status');
+      const btn = document.getElementById('btn-gd-push-now');
+
+      if (!url) {
+        statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-rose-50 border-rose-200 text-rose-800';
+        statusEl.textContent = 'Masukkan URL Web App Google Apps Script terlebih dahulu.';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      try { localStorage.setItem(GD_CONFIG_KEY, url); } catch (_) {}
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-sky-50 border-sky-200 text-sky-800';
+      statusEl.textContent = 'Menyimpan database ke Google Drive...';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const payload = {
+          app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+          organization: 'PT Kereta Cepat Indonesia China - Biro Passenger Service Facility',
+          version: '2.3',
+          updated_at: new Date().toISOString(),
+          total_assets: db.assets.length,
+          assets: db.assets,
+          logs: db.logs,
+          workOrders: db.workOrders
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (result.status !== 'ok') throw new Error(result.message || 'Gagal menyimpan di server Apps Script.');
+
+        statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-emerald-50 border-emerald-200 text-emerald-800';
+        statusEl.textContent = `Berhasil! ${db.assets.length} aset tersimpan di Google Drive (${result.fileName || 'master_aset.json'}).`;
+        updateDataSourceBadge(`Google Drive • ${db.assets.length} Aset`, true);
+        showToast(`Database (${db.assets.length} aset) tersimpan ke Google Drive.`, 'success');
+      } catch (err) {
+        statusEl.className = 'p-3 rounded-xl border text-xs font-medium bg-rose-50 border-rose-200 text-rose-800';
+        statusEl.textContent = `Gagal menyimpan ke Google Drive: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
     // INIT & EVENT LISTENERS
     document.addEventListener('DOMContentLoaded', () => {
       populateBidangDropdowns();
@@ -1980,6 +2135,11 @@
       document.getElementById('btn-close-github-sync').addEventListener('click', () => document.getElementById('modal-github-sync').classList.add('hidden'));
       document.getElementById('btn-gh-fallback-download').addEventListener('click', exportMasterAsetJsonFile);
       document.getElementById('btn-gh-push-now').addEventListener('click', pushMasterJsonToGithub);
+
+      document.getElementById('btn-open-gdrive-sync').addEventListener('click', openGdriveSyncModal);
+      document.getElementById('btn-close-gdrive-sync').addEventListener('click', () => document.getElementById('modal-gdrive-sync').classList.add('hidden'));
+      document.getElementById('btn-gd-pull-now').addEventListener('click', pullFromGoogleDrive);
+      document.getElementById('btn-gd-push-now').addEventListener('click', pushToGoogleDrive);
 
       if (window.lucide) window.lucide.createIcons();
     });
