@@ -646,6 +646,7 @@
     const STORAGE_KEY = 'kcic_psf_db_v2';
     const GDRIVE_URL_KEY = 'kcic_psf_gdrive_url';
     const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
+    const DEFAULT_GDRIVE_URL = 'ISI_DENGAN_URL_WEB_APP_ANDA'; // contoh: https://script.google.com/macros/s/.../exec
     const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
     const DEFAULT_APP_PIN = '2026';
 
@@ -1154,7 +1155,8 @@
     async function pullFromGoogleDrive(showMsg = true) {
       const urlInput = document.getElementById('gdrive-url-input');
       const keyInput = document.getElementById('gdrive-key-input');
-      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || '';
+      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
       const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || '';
       const msgEl = document.getElementById('gdrive-msg');
 
@@ -1390,7 +1392,8 @@
         sideGdriveBtn.addEventListener('click', () => {
           const urlEl = document.getElementById('gdrive-url-input');
           const keyEl = document.getElementById('gdrive-key-input');
-          if (urlEl) urlEl.value = localStorage.getItem(GDRIVE_URL_KEY) || '';
+          const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+          if (urlEl) urlEl.value = localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
           if (keyEl) keyEl.value = localStorage.getItem(GDRIVE_KEY_KEY) || '';
           const msgEl = document.getElementById('gdrive-msg');
           if (msgEl) msgEl.classList.add('hidden');
@@ -1649,6 +1652,11 @@
       });
 
       // Load saved local data first
+      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+      if (defaultUrl && !localStorage.getItem(GDRIVE_URL_KEY)) {
+        localStorage.setItem(GDRIVE_URL_KEY, defaultUrl);
+      }
+
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
@@ -1659,9 +1667,20 @@
             db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
             updateSyncBadge(localStorage.getItem(GDRIVE_URL_KEY) ? 'Google Drive (Cache)' : 'Local Storage');
             renderAll();
+            if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
+              pullFromGoogleDrive(false);
+            }
             return;
           }
         } catch (e) {}
+      }
+
+      // Auto-pull dari Google Drive jika perangkat sudah punya URL & PIN
+      if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
+        pullFromGoogleDrive(false).then(ok => {
+          if (!ok) syncFromRepoJson(false);
+        });
+        return;
       }
 
       // Fallback lengkap: gunakan PSF_ASSETS_DATA dari assets.js jika tersedia (102 aset)
