@@ -892,6 +892,49 @@
       a.click();
       showToast(`Backup berhasil! (${sumUnits(db.assets)} unit, ${db.logs.length} log, ${db.workOrders.length} WO)`);
     }
+
+    async function pullFromGoogleDrive(showMsg = true) {
+      const urlInput = document.getElementById('gdrive-url-input');
+      const keyInput = document.getElementById('gdrive-key-input');
+      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || '';
+      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || '';
+      const msgEl = document.getElementById('gdrive-msg');
+
+      if (!url || !key) {
+        if (showMsg && msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
+        }
+        return false;
+      }
+
+      localStorage.setItem(GDRIVE_URL_KEY, url);
+      localStorage.setItem(GDRIVE_KEY_KEY, key);
+
+      if (showMsg && msgEl) {
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+        msgEl.textContent = 'Menarik data dari Google Drive...';
+      }
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}key=${encodeURIComponent(key)}&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        if (data.status === 'error') throw new Error(data.message);
+        if (Array.isArray(data.assets)) {
+          db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
+          db.logs = Array.isArray(data.logs) ? data.logs : [];
+          db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
+          saveDbLocal();
+          updateSyncBadge('Google Drive');
+          renderAll();
+          if (showMsg && msgEl) {
+            msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) ditarik dari Google Drive.`;
+          }
           return true;
         }
       } catch (err) {
