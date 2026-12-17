@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets.js"></script>
+  <script src="psf_assets_data_script.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -23,10 +23,7 @@
   <!-- Sidebar Navigation -->
   <aside class="w-full lg:w-64 bg-slate-900 text-slate-200 flex-shrink-0 flex flex-col justify-between">
     <div>
-      <div class="p-5 flex items-center gap-3 border-b border-slate-800">
-        <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-extrabold text-xs tracking-tight shrink-0">
-          KCIC
-        </div>
+      <div class="p-5 border-b border-slate-800">
         <div class="min-w-0">
           <p class="text-xs font-extrabold tracking-wide text-white truncate">BIRO PASSENGER FACILITY</p>
           <p class="text-[10px] text-slate-400 truncate">MANAGEMENT SYSTEM</p>
@@ -818,8 +815,9 @@
 
     async function syncFromRepoJson(forceToast = true) {
       try {
-        const res = await fetch(`data/master_aset.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error('File data/master_aset.json belum tersedia.');
+        let res = await fetch(`master_aset.json?t=${Date.now()}`);
+        if (!res.ok) res = await fetch(`data/master_aset.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('File master_aset.json belum tersedia.');
         const data = await res.json();
         if (Array.isArray(data.assets)) {
           db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
