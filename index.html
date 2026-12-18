@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="psf_assets_data_script.js"></script>
+  <script src="assets.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -107,6 +107,7 @@
 
     <input type="file" id="input-import-xlsx" accept=".xlsx,.xls" class="hidden" />
     <input type="file" id="input-restore-json" accept=".json,application/json" class="hidden" />
+
     <!-- Views Container -->
     <main class="p-4 sm:p-6 flex-1 space-y-6">
 
@@ -736,6 +737,15 @@
       badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${sourceLabel} • ${sumUnits(db.assets).toLocaleString('id-ID')} Unit`;
     }
 
+    function renderAll() {
+      renderDashboard();
+      renderRegister();
+      renderOthers();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
       const target = document.getElementById(`view-${tabName}`);
@@ -761,7 +771,6 @@
 
       const total = sumUnits(filtered);
       const normal = sumUnits(filtered.filter(a => a.status_operasi === 'Normal / Operasi'));
-      const issues = sumUnits(filtered.filter(a => a.status_operasi !== 'Normal / Operasi'));
       const availPct = total > 0 ? ((normal / total) * 100).toFixed(1) : '0.0';
 
       let k3Valid = 0, k3Warn = 0, k3Missing = 0;
@@ -985,6 +994,20 @@
             </tr>`;
           }).join('')
         : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>`;
+
+      const certAssets = db.assets.filter(a => !isNoK3Bidang(a.bidang_pekerjaan));
+      document.getElementById('cert-tbody').innerHTML = certAssets.length
+        ? certAssets.map(a => {
+            const k3 = computeK3Info(a.tgl_expired_k3);
+            return `<tr>
+              <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(a.asset_id)}</td>
+              <td class="py-3 px-4"><p class="font-semibold text-slate-900">${escapeHtml(a.nama_aset)}</p><p class="text-[11px] text-slate-500">${escapeHtml(a.stasiun)} • ${escapeHtml(a.bidang_pekerjaan)}</p></td>
+              <td class="py-3 px-4">${escapeHtml(a.no_sertifikat_k3 || 'Belum Input')}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(a.tgl_expired_k3 || 'Belum Input')}</td>
+              <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span></td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada aset yang memerlukan sertifikasi.</td></tr>`;
     }
 
     function openAddAssetModal() {
@@ -1060,6 +1083,64 @@
       document.getElementById('wo-pic').value = w.pic || '';
       document.getElementById('modal-wo').classList.remove('hidden');
     };
+
+    function exportExcelXlsx() {
+      const headers = [
+        'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Sub-Sistem',
+        'Nama Aset / Fasilitas', 'Merk / Tipe', 'Kapasitas / Spesifikasi',
+        'Lokasi / Zona', 'Tahun Operasi', 'Jumlah Unit', 'Vendor / PIC',
+        'Status Operasi', 'Kondisi Fisik', 'No. Sertifikat K3 / SLF', 'Masa Berlaku K3'
+      ];
+      const rows = db.assets.map(a => [
+        a.asset_id, a.stasiun, a.bidang_pekerjaan, a.sub_sistem,
+        a.nama_aset, a.merk_tipe, a.kapasitas, a.lokasi_zona,
+        a.tahun_operasi, Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1,
+        a.vendor_pic, a.status_operasi, a.kondisi_fisik, a.no_sertifikat_k3, a.tgl_expired_k3
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '01_Master_Aset_Semua_Bidang');
+      XLSX.writeFile(wb, `Asset_Register_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Asset Register berhasil.');
+    }
+
+    function exportJsonFile() {
+      const payload = {
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        updated_at: new Date().toISOString(),
+        total_assets: db.assets.length,
+        total_units: sumUnits(db.assets),
+        assets: db.assets,
+        logs: db.logs,
+        workOrders: db.workOrders
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'master_aset.json';
+      a.click();
+      showToast('File master_aset.json berhasil diunduh.');
+    }
+
+    function exportLogsExcelXlsx() {
+      const headers = ['Log ID', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Parameter / Hasil Cek', 'Catatan', 'Status', 'PIC'];
+      const rows = db.logs.map(l => [l.log_id, l.tanggal, l.asset_id, l.stasiun, l.bidang, l.param, l.catatan || '', l.status, l.pic]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Maintenance_Log');
+      XLSX.writeFile(wb, `Maintenance_Log_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Maintenance Log berhasil.');
+    }
+
+    function exportWoExcelXlsx() {
+      const headers = ['No. WO', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Deskripsi Gangguan', 'Prioritas', 'SLA (Jam)', 'Status', 'PIC / Vendor'];
+      const rows = db.workOrders.map(w => [w.wo_id, w.tanggal, w.asset_id, w.stasiun, w.bidang, w.deskripsi, w.prioritas, w.sla || 24, w.status, w.pic]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Gangguan_CM');
+      XLSX.writeFile(wb, `Laporan_Gangguan_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Laporan Gangguan berhasil.');
+    }
 
     function backupDatabaseJson() {
       const ts = new Date().toISOString().slice(0, 10);
@@ -1362,7 +1443,7 @@
       const btnGdrivePull = document.getElementById('btn-gdrive-pull');
       if (btnGdrivePull) btnGdrivePull.addEventListener('click', () => pullFromGoogleDrive(true));
 
-      // Import Excel
+      // Import Excel Asset Register
       document.getElementById('input-import-xlsx').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1417,6 +1498,69 @@
               Array.isArray(row) && row.some(cell => {
                 const c = String(cell).trim().toLowerCase();
                 return c === 'tanggal' || c === 'asset id' || c === 'asset_id' || c === 'log id';
+              })
+            );
+            const rows = headerRowIdx >= 0
+              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
+              : XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            const importedLogs = rows
+              .filter(r => r['Asset ID'] || r.asset_id || r['Parameter / Hasil Cek'] || r.param)
+              .map((r, i) => {
+                const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
+                const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
+                const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
+                const asset = db.assets.find(x => x.asset_id === assetId);
+                return {
+                  log_id: String(r['Log ID'] || r.log_id || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + i + 1).padStart(2, '0')}`).trim(),
+                  tanggal: tgl,
+                  stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
+                  bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
+                  asset_id: assetId,
+                  param: String(r['Parameter / Hasil Cek'] || r['Parameter'] || r.param || '-').trim(),
+                  status: String(r['Status'] || r.status || 'Normal / Operasi').trim(),
+                  pic: String(r['PIC'] || r.pic || '-').trim(),
+                  catatan: String(r['Catatan'] || r.catatan || '').trim()
+                };
+              });
+
+            if (importedLogs.length === 0) {
+              throw new Error('Tidak ada baris data Maintenance Log yang valid ditemukan.');
+            }
+
+            importedLogs.forEach(item => {
+              const idx = db.logs.findIndex(x => x.log_id === item.log_id);
+              if (idx >= 0) db.logs[idx] = item;
+              else db.logs.unshift(item);
+            });
+
+            saveDbLocal();
+            updateSyncBadge('Imported Log Excel');
+            renderAll();
+            showToast(`Berhasil import ${importedLogs.length} baris Maintenance Log.`);
+          } catch (err) {
+            showToast('Gagal import Log Excel: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      // Import Excel Laporan Gangguan (WO)
+      document.getElementById('input-import-wo-xlsx').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheetName = wb.SheetNames.includes('Laporan_Gangguan_CM') ? 'Laporan_Gangguan_CM' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headerRowIdx = rawMatrix.findIndex(row =>
+              Array.isArray(row) && row.some(cell => {
+                const c = String(cell).trim().toLowerCase();
+                return c === 'no. wo' || c === 'wo_id' || c === 'asset id' || c === 'asset_id';
               })
             );
             const rows = headerRowIdx >= 0
