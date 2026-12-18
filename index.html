@@ -340,6 +340,7 @@
                 <th class="py-3 px-4">Deskripsi Gangguan</th>
                 <th class="py-3 px-4">Prioritas</th>
                 <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="wo-tbody" class="divide-y divide-slate-100"></tbody>
@@ -508,12 +509,13 @@
   <div id="modal-wo" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
-        <h3 class="text-sm font-bold">Buat Laporan Gangguan (CM)</h3>
+        <h3 id="modal-wo-title" class="text-sm font-bold">Buat Laporan Gangguan (CM)</h3>
         <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
       <form id="form-wo" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="wo-edit-id" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
@@ -773,12 +775,15 @@
       });
 
       const openWOs = db.workOrders.filter(w => w.status !== 'Closed').length;
+      const openWoAssetIds = new Set(db.workOrders.filter(w => w.status !== 'Closed').map(w => String(w.asset_id || '').trim()));
+      const issueAssets = filtered.filter(a => a.status_operasi !== 'Normal / Operasi' || openWoAssetIds.has(a.asset_id));
+      const issuesDisplay = Math.max(sumUnits(issueAssets), openWOs);
 
       document.getElementById('kpi-total-assets').textContent = total.toLocaleString('id-ID');
       document.getElementById('kpi-total-sub').textContent = `${filtered.length} baris lokasi lintas stasiun`;
       document.getElementById('kpi-normal-assets').textContent = normal.toLocaleString('id-ID');
       document.getElementById('kpi-availability-pct').textContent = `Availability ${availPct}%`;
-      document.getElementById('kpi-issue-assets').textContent = issues.toLocaleString('id-ID');
+      document.getElementById('kpi-issue-assets').textContent = issuesDisplay.toLocaleString('id-ID');
       document.getElementById('kpi-open-wo').textContent = `${openWOs} Tiket CM Open • Klik detail →`;
       document.getElementById('kpi-k3-valid').textContent = k3Valid.toLocaleString('id-ID');
       document.getElementById('kpi-k3-warning').textContent = k3Missing > 0 && k3Warn === 0
@@ -963,23 +968,23 @@
         : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada log pemeliharaan.</td></tr>`;
 
       document.getElementById('wo-tbody').innerHTML = db.workOrders.length
-        ? db.workOrders.map(w => `<tr><td class="py-3 px-4 font-mono font-bold">${escapeHtml(w.wo_id)}</td><td class="py-3 px-4">${escapeHtml(w.tanggal)}</td><td class="py-3 px-4">${escapeHtml(w.asset_id)} (${escapeHtml(w.stasiun)})</td><td class="py-3 px-4">${escapeHtml(w.deskripsi)}</td><td class="py-3 px-4">${escapeHtml(w.prioritas)}</td><td class="py-3 px-4 font-bold">${escapeHtml(w.status)}</td></tr>`).join('')
-        : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>`;
-
-      document.getElementById('cert-tbody').innerHTML = db.assets.filter(a => !isNoK3Bidang(a.bidang_pekerjaan)).map(a => {
-        const k3 = computeK3Info(a.tgl_expired_k3);
-        return `<tr><td class="py-2.5 px-4 font-mono font-bold text-blue-600">${escapeHtml(a.asset_id)}</td><td class="py-2.5 px-4"><strong>${escapeHtml(a.nama_aset)}</strong><div class="text-[10px] text-slate-500">${escapeHtml(a.stasiun)}</div></td><td class="py-2.5 px-4">${escapeHtml(a.no_sertifikat_k3)}</td><td class="py-2.5 px-4">${escapeHtml(a.tgl_expired_k3 || '-')}</td><td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span></td></tr>`;
-      }).join('');
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderRegister();
-      renderOthers();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function openAddAssetModal() {
+        ? db.workOrders.map(w => {
+            const stCls = w.status === 'Closed'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : (w.status === 'In Progress' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+            return `<tr>
+              <td class="py-3 px-4 font-mono font-bold whitespace-nowrap">${escapeHtml(w.wo_id)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(w.tanggal)}</td>
+              <td class="py-3 px-4">${escapeHtml(w.asset_id)} (${escapeHtml(w.stasiun)})</td>
+              <td class="py-3 px-4">${escapeHtml(w.deskripsi)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(w.prioritas)}</td>
+              <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${escapeHtml(w.status)}</span></td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" onclick="openEditWoModal('${escapeHtml(w.wo_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 font-semibold text-slate-700">Edit / Closed</button>
+              </td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>`;
       document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (16 Field Standar)';
       document.getElementById('asset-edit-mode').value = '';
       document.getElementById('form-asset').reset();
@@ -1030,121 +1035,28 @@
     }
 
     function openAddWoModal() {
+      document.getElementById('modal-wo-title').textContent = 'Buat Laporan Gangguan (CM)';
+      document.getElementById('wo-edit-id').value = '';
       document.getElementById('form-wo').reset();
       document.getElementById('wo-tanggal').value = new Date().toISOString().slice(0, 10);
       populateAssetSelect('wo-asset-id');
       document.getElementById('modal-wo').classList.remove('hidden');
     }
 
-    function exportExcelXlsx() {
-      const titleRows = [
-        ['PT KERETA CEPAT INDONESIA CHINA — BIRO PASSENGER SERVICE FACILITY'],
-        ['MASTER REGISTER ASET LINTAS STASIUN (9 BIDANG PEKERJAAN)'],
-        [`Tanggal Export: ${new Date().toISOString().slice(0, 10)} | Total Unit: ${sumUnits(db.assets)} (${db.assets.length} Baris)`],
-        [
-          'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Sub-Sistem',
-          'Nama Aset / Fasilitas', 'Merk / Tipe', 'Kapasitas / Spesifikasi',
-          'Lokasi / Zona', 'Tahun Operasi', 'Jumlah Unit', 'Vendor / PIC', 'Status Operasi',
-          'Kondisi Fisik', 'No. Sertifikat K3 / SLF', 'Masa Berlaku K3',
-          'Sisa Hari K3', 'Status K3'
-        ]
-      ];
-      const dataRows = db.assets.map(a => {
-        const k3 = computeK3Info(a.tgl_expired_k3);
-        return [
-          a.asset_id, a.stasiun, a.bidang_pekerjaan, a.sub_sistem,
-          a.nama_aset, a.merk_tipe, a.kapasitas,
-          a.lokasi_zona, a.tahun_operasi, Number(a.jumlah_unit) || 1, a.vendor_pic, a.status_operasi,
-          a.kondisi_fisik, a.no_sertifikat_k3, a.tgl_expired_k3 || '',
-          k3.days !== null ? k3.days : '', k3.status
-        ];
-      });
-      const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...dataRows]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, '01_Master_Aset_Semua_Bidang');
-      XLSX.writeFile(wb, `Master_Aset_Biro_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('File Excel (.xlsx) berhasil diunduh.');
-    }
-
-    function exportLogsExcelXlsx() {
-      const titleRows = [
-        ['PT KERETA CEPAT INDONESIA CHINA — BIRO PASSENGER SERVICE FACILITY'],
-        ['REKAPITULASI MAINTENANCE LOG (PEMELIHARAAN BERKALA / PM)'],
-        [`Tanggal Export: ${new Date().toISOString().slice(0, 10)} | Total Log: ${db.logs.length}`],
-        ['Log ID', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Parameter Terukur', 'Catatan', 'Status', 'PIC']
-      ];
-      const dataRows = db.logs.map(l => [
-        l.log_id || '',
-        l.tanggal || '',
-        l.asset_id || '',
-        l.stasiun || '',
-        l.bidang || '',
-        l.param || '',
-        l.catatan || '',
-        l.status || 'Normal / Operasi',
-        l.pic || ''
-      ]);
-      const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...dataRows]);
-      ws['!cols'] = [
-        { wch: 20 }, { wch: 14 }, { wch: 18 }, { wch: 20 },
-        { wch: 26 }, { wch: 36 }, { wch: 30 }, { wch: 22 }, { wch: 20 }
-      ];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Maintenance_Log');
-      XLSX.writeFile(wb, `Maintenance_Log_Biro_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast(`Export Maintenance Log berhasil (${db.logs.length} baris).`);
-    }
-
-    function exportWoExcelXlsx() {
-      const titleRows = [
-        ['PT KERETA CEPAT INDONESIA CHINA — BIRO PASSENGER SERVICE FACILITY'],
-        ['REKAPITULASI LAPORAN GANGGUAN / WORK ORDER (CM)'],
-        [`Tanggal Export: ${new Date().toISOString().slice(0, 10)} | Total Tiket: ${db.workOrders.length}`],
-        ['No. WO', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Deskripsi Gangguan', 'Prioritas', 'SLA (Jam)', 'Status', 'PIC / Vendor']
-      ];
-      const dataRows = db.workOrders.map(w => [
-        w.wo_id || '',
-        w.tanggal || '',
-        w.asset_id || '',
-        w.stasiun || '',
-        w.bidang || '',
-        w.deskripsi || '',
-        w.prioritas || 'Medium',
-        w.sla ?? 24,
-        w.status || 'Open',
-        w.pic || ''
-      ]);
-      const ws = XLSX.utils.aoa_to_sheet([...titleRows, ...dataRows]);
-      ws['!cols'] = [
-        { wch: 20 }, { wch: 14 }, { wch: 18 }, { wch: 20 },
-        { wch: 26 }, { wch: 42 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 22 }
-      ];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Gangguan');
-      XLSX.writeFile(wb, `Laporan_Gangguan_Biro_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast(`Export Laporan Gangguan berhasil (${db.workOrders.length} tiket).`);
-    }
-
-    function exportJsonFile() {
-      const blob = new Blob([JSON.stringify({ ...db, total_assets: db.assets.length, updated_at: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'master_aset.json';
-      a.click();
-      showToast('File master_aset.json berhasil diunduh.');
-    }
-
-    function backupDatabaseJson() {
-      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const payload = {
-        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
-        backup_at: new Date().toISOString(),
-        total_assets: db.assets.length,
-        total_units: sumUnits(db.assets),
-        assets: db.assets,
-        logs: db.logs,
-        workOrders: db.workOrders
-      };
+    window.openEditWoModal = function(woId) {
+      const w = db.workOrders.find(x => x.wo_id === woId);
+      if (!w) return;
+      document.getElementById('modal-wo-title').textContent = `Edit / Tutup Laporan — ${w.wo_id}`;
+      document.getElementById('wo-edit-id').value = w.wo_id;
+      populateAssetSelect('wo-asset-id');
+      document.getElementById('wo-tanggal').value = w.tanggal || new Date().toISOString().slice(0, 10);
+      document.getElementById('wo-prioritas').value = w.prioritas || 'Medium';
+      document.getElementById('wo-asset-id').value = w.asset_id || '';
+      document.getElementById('wo-deskripsi').value = w.deskripsi || '';
+      document.getElementById('wo-status').value = w.status || 'Open';
+      document.getElementById('wo-pic').value = w.pic || '';
+      document.getElementById('modal-wo').classList.remove('hidden');
+    };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1358,7 +1270,7 @@
       // KPI clicks
       document.getElementById('kpi-card-total').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'ALL'; switchTab('register'); });
       document.getElementById('kpi-card-normal').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Normal / Operasi'; switchTab('register'); });
-      document.getElementById('kpi-card-issue').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Warning / Perlu Perhatian'; switchTab('register'); });
+      document.getElementById('kpi-card-issue').addEventListener('click', () => switchTab('workorder'));
       document.getElementById('kpi-card-k3').addEventListener('click', () => switchTab('certification'));
 
       // Filters
@@ -1612,11 +1524,13 @@
       // Form Save Work Order (Laporan Gangguan)
       document.getElementById('form-wo').addEventListener('submit', e => {
         e.preventDefault();
+        const editId = document.getElementById('wo-edit-id').value.trim();
         const assetId = document.getElementById('wo-asset-id').value;
         const asset = db.assets.find(x => x.asset_id === assetId);
         const tgl = document.getElementById('wo-tanggal').value;
-        const newWo = {
-          wo_id: `WO-${tgl.replace(/-/g, '')}-${String(db.workOrders.length + 1).padStart(2, '0')}`,
+        const status = document.getElementById('wo-status').value;
+        const woObj = {
+          wo_id: editId || `WO-${tgl.replace(/-/g, '')}-${String(db.workOrders.length + 1).padStart(2, '0')}`,
           tanggal: tgl,
           stasiun: asset ? asset.stasiun : '-',
           bidang: asset ? asset.bidang_pekerjaan : '-',
@@ -1624,15 +1538,26 @@
           deskripsi: document.getElementById('wo-deskripsi').value.trim(),
           prioritas: document.getElementById('wo-prioritas').value,
           sla: 24,
-          status: document.getElementById('wo-status').value,
+          status,
           pic: document.getElementById('wo-pic').value.trim() || (asset ? asset.vendor_pic : '-')
         };
-        db.workOrders.unshift(newWo);
+        if (editId) {
+          const idx = db.workOrders.findIndex(x => x.wo_id === editId);
+          if (idx >= 0) db.workOrders[idx] = woObj;
+          else db.workOrders.unshift(woObj);
+        } else {
+          db.workOrders.unshift(woObj);
+        }
+        // Sinkronisasi status aset jika ada tiket aktif / semua sudah Closed
+        if (asset) {
+          const hasOtherOpen = db.workOrders.some(w => w.asset_id === assetId && w.status !== 'Closed');
+          asset.status_operasi = hasOtherOpen ? 'Warning / Perlu Perhatian' : 'Normal / Operasi';
+        }
         saveDbLocal();
         document.getElementById('modal-wo').classList.add('hidden');
         updateSyncBadge('Local (Belum Sync)');
         renderAll();
-        showToast(`Laporan gangguan ${newWo.wo_id} berhasil dibuat.`);
+        showToast(editId ? `Laporan gangguan ${woObj.wo_id} diperbarui (${status}).` : `Laporan gangguan ${woObj.wo_id} berhasil dibuat.`);
       });
 
       // Load saved local data first
