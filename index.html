@@ -785,6 +785,8 @@
 
       const openWOs = db.workOrders.filter(w => w.status !== 'Closed').length;
       const openWoAssetIds = new Set(db.workOrders.filter(w => w.status !== 'Closed').map(w => String(w.asset_id || '').trim()));
+      const warningUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Warning / Perlu Perhatian'));
+      const breakdownUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Breakdown / Rusak'));
       const issueAssets = filtered.filter(a => a.status_operasi !== 'Normal / Operasi' || openWoAssetIds.has(a.asset_id));
       const issuesDisplay = Math.max(sumUnits(issueAssets), openWOs);
 
@@ -793,7 +795,7 @@
       document.getElementById('kpi-normal-assets').textContent = normal.toLocaleString('id-ID');
       document.getElementById('kpi-availability-pct').textContent = `Availability ${availPct}%`;
       document.getElementById('kpi-issue-assets').textContent = issuesDisplay.toLocaleString('id-ID');
-      document.getElementById('kpi-open-wo').textContent = `${openWOs} Tiket CM Open • Klik detail →`;
+      document.getElementById('kpi-open-wo').textContent = `${warningUnits} Warning • ${breakdownUnits} Rusak • ${openWOs} Tiket Open`;
       document.getElementById('kpi-k3-valid').textContent = k3Valid.toLocaleString('id-ID');
       document.getElementById('kpi-k3-warning').textContent = k3Missing > 0 && k3Warn === 0
         ? `${k3Missing} Belum input tgl sertifikasi →`
@@ -1366,7 +1368,7 @@
       // KPI clicks
       document.getElementById('kpi-card-total').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'ALL'; switchTab('register'); });
       document.getElementById('kpi-card-normal').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Normal / Operasi'; switchTab('register'); });
-      document.getElementById('kpi-card-issue').addEventListener('click', () => switchTab('workorder'));
+      document.getElementById('kpi-card-issue').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Warning / Perlu Perhatian'; switchTab('register'); });
       document.getElementById('kpi-card-k3').addEventListener('click', () => switchTab('certification'));
 
       // Filters
