@@ -646,8 +646,9 @@
     const STORAGE_KEY = 'kcic_psf_db_v2';
     const GDRIVE_URL_KEY = 'kcic_psf_gdrive_url';
     const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
-    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec'; // contoh: https://script.google.com/macros/s/.../exec
-    const PIN_UNLOCKED_KEY = 'KCIC-PSF-2026';
+    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec';
+    const DEFAULT_GDRIVE_KEY = 'KCIC-PSF-2026';
+    const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
     const DEFAULT_APP_PIN = '2026';
 
     let db = { assets: [], logs: [], workOrders: [] };
@@ -1157,7 +1158,7 @@
       const keyInput = document.getElementById('gdrive-key-input');
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
       const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
-      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || '';
+      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
       const msgEl = document.getElementById('gdrive-msg');
 
       if (!url || !key) {
@@ -1325,7 +1326,8 @@
             sessionStorage.setItem(PIN_UNLOCKED_KEY, '1');
             overlay.classList.add('hidden');
             if (errEl) errEl.classList.add('hidden');
-            showToast('Akses dibuka. Selamat bekerja!');
+            showToast('Akses dibuka. Menarik data terbaru dari Google Drive...');
+            pullFromGoogleDrive(false);
           } else {
             if (errEl) {
               errEl.textContent = 'PIN salah. Silakan coba lagi.';
@@ -1655,6 +1657,9 @@
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
       if (defaultUrl && !localStorage.getItem(GDRIVE_URL_KEY)) {
         localStorage.setItem(GDRIVE_URL_KEY, defaultUrl);
+      }
+      if (DEFAULT_GDRIVE_KEY && !localStorage.getItem(GDRIVE_KEY_KEY)) {
+        localStorage.setItem(GDRIVE_KEY_KEY, DEFAULT_GDRIVE_KEY);
       }
 
       const saved = localStorage.getItem(STORAGE_KEY);
