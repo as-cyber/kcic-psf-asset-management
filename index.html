@@ -1496,71 +1496,8 @@
               ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
               : XLSX.utils.sheet_to_json(ws, { defval: '' });
 
-            const importedLogs = rows
-              .filter(r => r['Asset ID'] || r.asset_id || r['Tanggal'] || r.tanggal)
-              .map((r, i) => {
-                const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
-                const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
-                const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
-                const asset = db.assets.find(x => x.asset_id === assetId);
-                return {
-                  log_id: String(r['Log ID'] || r.log_id || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + i + 1).padStart(2, '0')}`).trim(),
-                  tanggal: tgl,
-                  stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
-                  bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
-                  asset_id: assetId,
-                  param: String(r['Parameter Terukur'] || r['Parameter'] || r.param || '-').trim(),
-                  status: normalizeStatusOperasi(r['Status'] || r.status),
-                  pic: String(r['PIC'] || r.pic || '-').trim(),
-                  catatan: String(r['Catatan'] || r.catatan || '').trim()
-                };
-              });
-
-            if (importedLogs.length === 0) {
-              throw new Error('Tidak ada baris data Maintenance Log yang valid ditemukan.');
-            }
-
-            importedLogs.forEach(item => {
-              const idx = db.logs.findIndex(x => x.log_id === item.log_id);
-              if (idx >= 0) db.logs[idx] = item;
-              else db.logs.unshift(item);
-            });
-
-            saveDbLocal();
-            updateSyncBadge('Imported Log Excel');
-            renderAll();
-            showToast(`Berhasil import ${importedLogs.length} baris Maintenance Log.`);
-          } catch (err) {
-            showToast('Gagal import Log Excel: ' + err.message);
-          }
-          e.target.value = '';
-        };
-        reader.readAsArrayBuffer(file);
-      });
-
-      // Import Excel Laporan Gangguan (WO)
-      document.getElementById('input-import-wo-xlsx').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-            const sheetName = wb.SheetNames.includes('Laporan_Gangguan') ? 'Laporan_Gangguan' : wb.SheetNames[0];
-            const ws = wb.Sheets[sheetName];
-            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-            const headerRowIdx = rawMatrix.findIndex(row =>
-              Array.isArray(row) && row.some(cell => {
-                const c = String(cell).trim().toLowerCase();
-                return c === 'no. wo' || c === 'wo_id' || c === 'deskripsi gangguan' || c === 'asset id' || c === 'asset_id';
-              })
-            );
-            const rows = headerRowIdx >= 0
-              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
-              : XLSX.utils.sheet_to_json(ws, { defval: '' });
-
             const importedWos = rows
-              .filter(r => r['No. WO'] || r.wo_id || r['Asset ID'] || r.asset_id || r['Deskripsi Gangguan'] || r.deskripsi)
+              .filter(r => r['Deskripsi Gangguan'] || r.deskripsi || r['No. WO'] || r.wo_id || r['Asset ID'] || r.asset_id)
               .map((r, i) => {
                 const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
                 const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
@@ -1600,6 +1537,51 @@
           e.target.value = '';
         };
         reader.readAsArrayBuffer(file);
+      });
+
+      // Form Save Asset (Tambah / Edit)
+      document.getElementById('form-asset').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('asset-edit-mode').value.trim();
+        const assetId = document.getElementById('f-asset-id').value.trim();
+        const parsedQty = parseInt(document.getElementById('f-jumlah-unit').value, 10);
+        const item = {
+          asset_id: assetId,
+          stasiun: document.getElementById('f-stasiun').value,
+          bidang_pekerjaan: document.getElementById('f-bidang').value,
+          sub_sistem: document.getElementById('f-subsistem').value.trim() || '-',
+          nama_aset: document.getElementById('f-nama').value.trim(),
+          merk_tipe: document.getElementById('f-merk').value.trim() || '-',
+          kapasitas: document.getElementById('f-kapasitas').value.trim() || '-',
+          lokasi_zona: document.getElementById('f-lokasi').value.trim() || '-',
+          tahun_operasi: Number(document.getElementById('f-tahun').value) || 2022,
+          jumlah_unit: Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
+          vendor_pic: document.getElementById('f-vendor').value.trim() || '-',
+          status_operasi: normalizeStatusOperasi(document.getElementById('f-status').value),
+          kondisi_fisik: document.getElementById('f-kondisi').value.trim() || 'Baik (100%)',
+          no_sertifikat_k3: document.getElementById('f-k3-no').value.trim() || 'Belum Input',
+          tgl_expired_k3: normalizeDateStr(document.getElementById('f-k3-exp').value)
+        };
+
+        if (editId) {
+          const idx = db.assets.findIndex(x => x.asset_id === editId);
+          if (idx >= 0) db.assets[idx] = item;
+          else db.assets.push(item);
+          showToast(`Aset ${assetId} berhasil diperbarui.`);
+        } else {
+          const exists = db.assets.some(x => x.asset_id.toLowerCase() === assetId.toLowerCase());
+          if (exists) {
+            showToast(`Gagal: Asset ID "${assetId}" sudah ada.`);
+            return;
+          }
+          db.assets.unshift(item);
+          showToast(`Aset baru ${assetId} berhasil ditambahkan.`);
+        }
+
+        saveDbLocal();
+        document.getElementById('modal-asset').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
       });
 
       // Form Save Maintenance Log
