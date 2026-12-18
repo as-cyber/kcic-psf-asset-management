@@ -985,6 +985,9 @@
             </tr>`;
           }).join('')
         : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>`;
+    }
+
+    function openAddAssetModal() {
       document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (16 Field Standar)';
       document.getElementById('asset-edit-mode').value = '';
       document.getElementById('form-asset').reset();
@@ -1057,6 +1060,18 @@
       document.getElementById('wo-pic').value = w.pic || '';
       document.getElementById('modal-wo').classList.remove('hidden');
     };
+
+    function backupDatabaseJson() {
+      const ts = new Date().toISOString().slice(0, 10);
+      const payload = {
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        backup_at: new Date().toISOString(),
+        total_assets: db.assets.length,
+        total_units: sumUnits(db.assets),
+        assets: db.assets,
+        logs: db.logs,
+        workOrders: db.workOrders
+      };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
