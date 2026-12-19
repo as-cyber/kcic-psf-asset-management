@@ -488,6 +488,11 @@
           <label class="block font-semibold text-slate-700 mb-1">Pilih Aset *</label>
           <select id="log-asset-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
         </div>
+        <div id="log-jumlah-unit-wrap" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">Jumlah Unit Dipelihara (HVAC) *</label>
+          <input type="number" id="log-jumlah-unit" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <p id="log-jumlah-unit-hint" class="text-[10px] text-slate-400 mt-1">Isi jumlah unit AC yang selesai dipelihara.</p>
+        </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Parameter Terukur / Hasil Cek *</label>
           <input type="text" id="log-param" required placeholder="Contoh: Tekanan 8.5 Bar, Suhu 22°C, Arus Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -716,6 +721,27 @@
       return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang';
     }
 
+    function isHvacBidang(bidang) {
+      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant';
+    }
+
+    function toggleLogJumlahUnitField(overrideQty = null) {
+      const sel = document.getElementById('log-asset-id');
+      const wrap = document.getElementById('log-jumlah-unit-wrap');
+      const input = document.getElementById('log-jumlah-unit');
+      const hint = document.getElementById('log-jumlah-unit-hint');
+      if (!sel || !wrap || !input) return;
+      const asset = db.assets.find(a => a.asset_id === sel.value);
+      const show = !!(asset && isHvacBidang(asset.bidang_pekerjaan));
+      wrap.classList.toggle('hidden', !show);
+      input.required = show;
+      if (show) {
+        const assetQty = Number(asset.jumlah_unit) > 0 ? Number(asset.jumlah_unit) : 1;
+        input.value = overrideQty !== null && Number(overrideQty) > 0 ? Number(overrideQty) : assetQty;
+        if (hint) hint.textContent = `Total unit terdaftar pada aset ini: ${assetQty} unit.`;
+      }
+    }
+
     function toggleK3FormFields() {
       const hideK3 = isNoK3Bidang(document.getElementById('f-bidang').value);
       document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
@@ -833,11 +859,16 @@
       const selectedMonth = pmMonthInput ? pmMonthInput.value : new Date().toISOString().slice(0, 7);
       const pmMonthlyList = document.getElementById('dash-pm-monthly-list');
       if (pmMonthlyList) {
-        const maintainedAssetIds = new Set(
-          db.logs
-            .filter(l => String(l.tanggal || '').startsWith(selectedMonth))
-            .map(l => String(l.asset_id || '').trim())
-        );
+        const logsInMonth = db.logs.filter(l => String(l.tanggal || '').startsWith(selectedMonth));
+        const maintainedAssetIds = new Set(logsInMonth.map(l => String(l.asset_id || '').trim()));
+        const maintainedQtyByAsset = {};
+        logsInMonth.forEach(l => {
+          const aid = String(l.asset_id || '').trim();
+          const q = Number(l.jumlah_unit);
+          if (Number.isFinite(q) && q > 0) {
+            maintainedQtyByAsset[aid] = (maintainedQtyByAsset[aid] || 0) + q;
+          }
+        });
 
         const monthlyBidangs = BIDANG_LIST.filter(b =>
           !EXCLUDED_MONTHLY_PM_BIDANG.includes(b) && (fBidang === 'ALL' || fBidang === b)
@@ -852,7 +883,14 @@
             a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun)
           );
           const targetUnits = sumUnits(assetsInBidang);
-          const doneUnits = sumUnits(assetsInBidang.filter(a => maintainedAssetIds.has(a.asset_id)));
+          const doneUnits = assetsInBidang.reduce((acc, a) => {
+            if (!maintainedAssetIds.has(a.asset_id)) return acc;
+            const assetQty = Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1;
+            if (isHvacBidang(a.bidang_pekerjaan) && maintainedQtyByAsset[a.asset_id] > 0) {
+              return acc + maintainedQtyByAsset[a.asset_id];
+            }
+            return acc + assetQty;
+          }, 0);
           const pct = targetUnits > 0 ? ((doneUnits / targetUnits) * 100) : 0;
           const pctStr = pct.toFixed(1);
 
@@ -980,7 +1018,7 @@
         ? db.logs.map(l => `<tr>
             <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.tanggal)}</td>
             <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(l.asset_id)}</td>
-            <td class="py-3 px-4">${escapeHtml(l.stasiun)} • ${escapeHtml(l.bidang)}</td>
+            <td class="py-3 px-4">${escapeHtml(l.stasiun)} • ${escapeHtml(l.bidang)}${Number(l.jumlah_unit) > 0 && isHvacBidang(l.bidang) ? ` <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">${Number(l.jumlah_unit)} unit</span>` : ''}</td>
             <td class="py-3 px-4">${escapeHtml(l.param)} (${escapeHtml(l.catatan || '-')})</td>
             <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.status)}</td>
             <td class="py-3 px-4">${escapeHtml(l.pic)}</td>
@@ -1073,6 +1111,7 @@
       document.getElementById('form-log').reset();
       document.getElementById('log-tanggal').value = new Date().toISOString().slice(0, 10);
       populateAssetSelect('log-asset-id');
+      toggleLogJumlahUnitField();
       document.getElementById('modal-log').classList.remove('hidden');
     }
 
@@ -1085,6 +1124,7 @@
       document.getElementById('log-tanggal').value = l.tanggal || new Date().toISOString().slice(0, 10);
       document.getElementById('log-status').value = l.status || 'Normal / Operasi';
       document.getElementById('log-asset-id').value = l.asset_id || '';
+      toggleLogJumlahUnitField(l.jumlah_unit ?? null);
       document.getElementById('log-param').value = l.param || '';
       document.getElementById('log-catatan').value = l.catatan || '';
       document.getElementById('log-pic').value = l.pic || '';
@@ -1154,8 +1194,8 @@
     }
 
     function exportLogsExcelXlsx() {
-      const headers = ['Log ID', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Parameter / Hasil Cek', 'Catatan', 'Status', 'PIC'];
-      const rows = db.logs.map(l => [l.log_id, l.tanggal, l.asset_id, l.stasiun, l.bidang, l.param, l.catatan || '', l.status, l.pic]);
+      const headers = ['Log ID', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Jumlah Unit', 'Parameter / Hasil Cek', 'Catatan', 'Status', 'PIC'];
+      const rows = db.logs.map(l => [l.log_id, l.tanggal, l.asset_id, l.stasiun, l.bidang, Number(l.jumlah_unit) > 0 ? Number(l.jumlah_unit) : '', l.param, l.catatan || '', l.status, l.pic]);
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Maintenance_Log');
@@ -1413,7 +1453,7 @@
       document.getElementById('reg-filter-bidang').addEventListener('change', renderRegister);
       document.getElementById('reg-filter-status').addEventListener('change', renderRegister);
       document.getElementById('f-bidang').addEventListener('change', toggleK3FormFields);
-
+      document.getElementById('log-asset-id').addEventListener('change', () => toggleLogJumlahUnitField());
       // Buttons
       document.getElementById('btn-add-asset').addEventListener('click', openAddAssetModal);
       document.getElementById('btn-add-log').addEventListener('click', openAddLogModal);
@@ -1542,12 +1582,14 @@
                 const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
                 const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
                 const asset = db.assets.find(x => x.asset_id === assetId);
+                const rawQty = parseInt(r['Jumlah Unit'] ?? r['Jumlah'] ?? r.jumlah_unit ?? '', 10);
                 return {
                   log_id: String(r['Log ID'] || r.log_id || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + i + 1).padStart(2, '0')}`).trim(),
                   tanggal: tgl,
                   stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
                   bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
                   asset_id: assetId,
+                  ...(Number.isFinite(rawQty) && rawQty > 0 ? { jumlah_unit: rawQty } : {}),
                   param: String(r['Parameter / Hasil Cek'] || r['Parameter'] || r.param || '-').trim(),
                   status: String(r['Status'] || r.status || 'Normal / Operasi').trim(),
                   pic: String(r['PIC'] || r.pic || '-').trim(),
@@ -1693,12 +1735,15 @@
         const assetId = document.getElementById('log-asset-id').value;
         const asset = db.assets.find(x => x.asset_id === assetId);
         const tgl = document.getElementById('log-tanggal').value;
+        const isHvac = !!(asset && isHvacBidang(asset.bidang_pekerjaan));
+        const parsedLogQty = parseInt(document.getElementById('log-jumlah-unit').value, 10);
         const logObj = {
           log_id: editId || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + 1).padStart(2, '0')}`,
           tanggal: tgl,
           stasiun: asset ? asset.stasiun : '-',
           bidang: asset ? asset.bidang_pekerjaan : '-',
           asset_id: assetId,
+          ...(isHvac ? { jumlah_unit: Number.isFinite(parsedLogQty) && parsedLogQty > 0 ? parsedLogQty : 1 } : {}),
           param: document.getElementById('log-param').value.trim(),
           status: document.getElementById('log-status').value,
           pic: document.getElementById('log-pic').value.trim(),
