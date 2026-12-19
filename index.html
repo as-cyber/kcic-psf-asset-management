@@ -73,7 +73,7 @@
     <div class="p-4 border-t border-slate-800 text-[10px] text-slate-500 space-y-1">
       <p class="font-bold text-slate-400">PT KERETA CEPAT INDONESIA CHINA</p>
       <p>Biro Passenger Service Facility</p>
-      <p>Version 2.4 • Unit Qty &amp; Cloud Sync</p>
+      <p>Version 2.5 • Delete &amp; Quick Push</p>
     </div>
   </aside>
 
@@ -87,6 +87,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-quick-push" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm animate-pulse transition" title="Kirim perubahan lokal ke Google Drive sekarang">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push ke Drive
+        </button>
         <button id="btn-sync-server" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100 transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Server
         </button>
@@ -451,9 +454,12 @@
           <label class="block font-semibold text-slate-700 mb-1">Masa Berlaku SERTIFIKASI</label>
           <input type="date" id="f-k3-exp" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
+        <div class="sm:col-span-2 flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-asset" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Aset</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
+          </div>
         </div>
       </form>
     </div>
@@ -505,9 +511,12 @@
           <label class="block font-semibold text-slate-700 mb-1">PIC / Teknisi *</label>
           <input type="text" id="log-pic" required placeholder="Contoh: Teknisi MEP GDPS" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onclick="document.getElementById('modal-log').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Log</button>
+        <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-log" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Log</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-log').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Log</button>
+          </div>
         </div>
       </form>
     </div>
@@ -561,9 +570,12 @@
             <input type="text" id="wo-pic" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700">Simpan Laporan</button>
+        <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-wo" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Tiket</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700">Simpan Laporan</button>
+          </div>
         </div>
       </form>
     </div>
@@ -690,10 +702,12 @@
 
     function updateSyncBadge(sourceLabel = 'Local Storage') {
       const badge = document.getElementById('sync-status-badge');
+      const quickPushBtn = document.getElementById('btn-quick-push');
       if (!badge) return;
       const totalUnits = sumUnits(db.assets);
-      const isCloud = String(sourceLabel).toLowerCase().includes('google drive');
-      const isWarn = String(sourceLabel).toLowerCase().includes('belum sync');
+      const lower = String(sourceLabel).toLowerCase();
+      const isCloud = lower.includes('google drive');
+      const isWarn = lower.includes('belum sync') || lower.includes('imported') || lower.includes('restored');
       const dotCls = isWarn ? 'bg-amber-500' : (isCloud ? 'bg-sky-500' : 'bg-emerald-500');
       const wrapCls = isWarn
         ? 'bg-amber-50 border-amber-200 text-amber-700'
@@ -701,6 +715,10 @@
 
       badge.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold ${wrapCls}`;
       badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotCls}"></span> ${escapeHtml(sourceLabel)} • ${totalUnits.toLocaleString('id-ID')} Unit`;
+
+      if (quickPushBtn) {
+        quickPushBtn.classList.toggle('hidden', !isWarn);
+      }
     }
 
     function computeK3Info(expDateStr) {
@@ -1124,6 +1142,8 @@
       document.getElementById('form-asset').reset();
       document.getElementById('f-jumlah-unit').value = 1;
       document.getElementById('f-asset-id').readOnly = false;
+      const delBtn = document.getElementById('btn-delete-asset');
+      if (delBtn) delBtn.classList.add('hidden');
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     }
@@ -1149,6 +1169,8 @@
       document.getElementById('f-kondisi').value = a.kondisi_fisik;
       document.getElementById('f-k3-no').value = a.no_sertifikat_k3;
       document.getElementById('f-k3-exp').value = a.tgl_expired_k3;
+      const delBtn = document.getElementById('btn-delete-asset');
+      if (delBtn) delBtn.classList.remove('hidden');
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     };
@@ -1168,6 +1190,8 @@
       document.getElementById('log-tanggal').value = new Date().toISOString().slice(0, 10);
       populateAssetSelect('log-asset-id');
       toggleLogJumlahUnitField();
+      const delBtn = document.getElementById('btn-delete-log');
+      if (delBtn) delBtn.classList.add('hidden');
       document.getElementById('modal-log').classList.remove('hidden');
     }
 
@@ -1184,6 +1208,8 @@
       document.getElementById('log-param').value = l.param || '';
       document.getElementById('log-catatan').value = l.catatan || '';
       document.getElementById('log-pic').value = l.pic || '';
+      const delBtn = document.getElementById('btn-delete-log');
+      if (delBtn) delBtn.classList.remove('hidden');
       document.getElementById('modal-log').classList.remove('hidden');
     };
 
@@ -1193,6 +1219,8 @@
       document.getElementById('form-wo').reset();
       document.getElementById('wo-tanggal').value = new Date().toISOString().slice(0, 10);
       populateAssetSelect('wo-asset-id');
+      const delBtn = document.getElementById('btn-delete-wo');
+      if (delBtn) delBtn.classList.add('hidden');
       document.getElementById('modal-wo').classList.remove('hidden');
     }
 
@@ -1208,6 +1236,8 @@
       document.getElementById('wo-deskripsi').value = w.deskripsi || '';
       document.getElementById('wo-status').value = w.status || 'Open';
       document.getElementById('wo-pic').value = w.pic || '';
+      const delBtn = document.getElementById('btn-delete-wo');
+      if (delBtn) delBtn.classList.remove('hidden');
       document.getElementById('modal-wo').classList.remove('hidden');
     };
 
@@ -1342,21 +1372,32 @@
       return false;
     }
 
-    async function pushToGoogleDrive() {
-      const url = document.getElementById('gdrive-url-input').value.trim();
-      const key = document.getElementById('gdrive-key-input').value.trim();
+    async function pushToGoogleDrive(silentModal = false) {
+      const urlInput = document.getElementById('gdrive-url-input');
+      const keyInput = document.getElementById('gdrive-key-input');
+      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
+      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
       const msgEl = document.getElementById('gdrive-msg');
       if (!url || !key) {
-        msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-        msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
-        return;
+        if (!silentModal && msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
+        } else {
+          showToast('URL Web App atau PIN Google Drive belum diatur.');
+        }
+        return false;
       }
 
       localStorage.setItem(GDRIVE_URL_KEY, url);
       localStorage.setItem(GDRIVE_KEY_KEY, key);
 
-      msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
-      msgEl.textContent = 'Menyimpan data ke Google Drive...';
+      if (!silentModal && msgEl) {
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+        msgEl.textContent = 'Menyimpan data ke Google Drive...';
+      } else {
+        showToast('Menyimpan perubahan ke Google Drive...');
+      }
 
       try {
         const payload = {
@@ -1378,12 +1419,20 @@
         const data = await res.json();
         if (data.status === 'error') throw new Error(data.message);
         updateSyncBadge('Google Drive');
-        msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive.`;
+        if (!silentModal && msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive.`;
+        }
         showToast('Data berhasil disimpan ke Google Drive.');
+        return true;
       } catch (err) {
-        msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-        msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + err.message;
+        if (!silentModal && msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + err.message;
+        } else {
+          showToast('Gagal menyimpan ke Google Drive: ' + err.message);
+        }
+        return false;
       }
     }
 
@@ -1518,6 +1567,8 @@
       document.getElementById('btn-add-wo').addEventListener('click', openAddWoModal);
       document.getElementById('btn-export-wo-xlsx').addEventListener('click', exportWoExcelXlsx);
       document.getElementById('btn-import-wo-xlsx').addEventListener('click', () => document.getElementById('input-import-wo-xlsx').click());
+      const quickPushBtn = document.getElementById('btn-quick-push');
+      if (quickPushBtn) quickPushBtn.addEventListener('click', () => pushToGoogleDrive(true));
       document.getElementById('btn-sync-server').addEventListener('click', handleSyncServer);
       document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
@@ -1566,7 +1617,7 @@
         reader.readAsText(file);
       });
       const btnGdrivePush = document.getElementById('btn-gdrive-push');
-      if (btnGdrivePush) btnGdrivePush.addEventListener('click', pushToGoogleDrive);
+      if (btnGdrivePush) btnGdrivePush.addEventListener('click', () => pushToGoogleDrive(false));
       const btnGdrivePull = document.getElementById('btn-gdrive-pull');
       if (btnGdrivePull) btnGdrivePull.addEventListener('click', () => pullFromGoogleDrive(true));
 
@@ -1786,6 +1837,22 @@
         renderAll();
       });
 
+      // Hapus Aset
+      const delAssetBtn = document.getElementById('btn-delete-asset');
+      if (delAssetBtn) {
+        delAssetBtn.addEventListener('click', () => {
+          const editId = document.getElementById('asset-edit-mode').value.trim();
+          if (!editId) return;
+          if (!confirm(`Hapus aset "${editId}" dari daftar?`)) return;
+          db.assets = db.assets.filter(x => x.asset_id !== editId);
+          saveDbLocal();
+          document.getElementById('modal-asset').classList.add('hidden');
+          updateSyncBadge('Local (Belum Sync)');
+          renderAll();
+          showToast(`Aset ${editId} berhasil dihapus.`);
+        });
+      }
+
       // Form Save Maintenance Log
       document.getElementById('form-log').addEventListener('submit', e => {
         e.preventDefault();
@@ -1820,6 +1887,22 @@
         renderAll();
         showToast(editId ? `Log pemeliharaan ${logObj.log_id} berhasil diperbarui.` : `Log pemeliharaan untuk ${assetId} berhasil disimpan.`);
       });
+
+      // Hapus Maintenance Log
+      const delLogBtn = document.getElementById('btn-delete-log');
+      if (delLogBtn) {
+        delLogBtn.addEventListener('click', () => {
+          const editId = document.getElementById('log-edit-id').value.trim();
+          if (!editId) return;
+          if (!confirm(`Hapus Maintenance Log "${editId}"?`)) return;
+          db.logs = db.logs.filter(x => x.log_id !== editId);
+          saveDbLocal();
+          document.getElementById('modal-log').classList.add('hidden');
+          updateSyncBadge('Local (Belum Sync)');
+          renderAll();
+          showToast(`Maintenance Log ${editId} berhasil dihapus.`);
+        });
+      }
 
       // Form Save Work Order (Laporan Gangguan)
       document.getElementById('form-wo').addEventListener('submit', e => {
@@ -1859,6 +1942,30 @@
         renderAll();
         showToast(editId ? `Laporan gangguan ${woObj.wo_id} diperbarui (${status}).` : `Laporan gangguan ${woObj.wo_id} berhasil dibuat.`);
       });
+
+      // Hapus Work Order (Laporan Gangguan)
+      const delWoBtn = document.getElementById('btn-delete-wo');
+      if (delWoBtn) {
+        delWoBtn.addEventListener('click', () => {
+          const editId = document.getElementById('wo-edit-id').value.trim();
+          if (!editId) return;
+          if (!confirm(`Hapus Laporan Gangguan "${editId}"?`)) return;
+          const target = db.workOrders.find(x => x.wo_id === editId);
+          db.workOrders = db.workOrders.filter(x => x.wo_id !== editId);
+          if (target && target.asset_id) {
+            const asset = db.assets.find(x => x.asset_id === target.asset_id);
+            if (asset) {
+              const hasOtherOpen = db.workOrders.some(w => w.asset_id === target.asset_id && w.status !== 'Closed');
+              asset.status_operasi = hasOtherOpen ? 'Warning / Perlu Perhatian' : 'Normal / Operasi';
+            }
+          }
+          saveDbLocal();
+          document.getElementById('modal-wo').classList.add('hidden');
+          updateSyncBadge('Local (Belum Sync)');
+          renderAll();
+          showToast(`Laporan gangguan ${editId} berhasil dihapus.`);
+        });
+      }
 
       // Load saved local data first
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
