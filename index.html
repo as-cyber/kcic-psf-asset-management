@@ -411,7 +411,7 @@
           <label class="block font-semibold text-slate-700 mb-1">Merk / Tipe</label>
           <input type="text" id="f-merk" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div>
+        <div id="f-kapasitas-wrap">
           <label class="block font-semibold text-slate-700 mb-1">Kapasitas / Spesifikasi</label>
           <input type="text" id="f-kapasitas" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
@@ -419,11 +419,11 @@
           <label class="block font-semibold text-slate-700 mb-1">Lokasi / Zona</label>
           <input type="text" id="f-lokasi" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div>
+        <div id="f-tahun-wrap">
           <label class="block font-semibold text-slate-700 mb-1">Tahun Operasi</label>
           <input type="number" id="f-tahun" value="2022" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div>
+        <div id="f-jumlah-unit-wrap">
           <label class="block font-semibold text-slate-700 mb-1">Jumlah Unit *</label>
           <input type="number" id="f-jumlah-unit" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
@@ -718,7 +718,7 @@
     }
 
     function isNoK3Bidang(bidang) {
-      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang';
+      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang' || bidang === 'Pemeliharaan Bangunan';
     }
 
     function isHvacBidang(bidang) {
@@ -743,34 +743,26 @@
     }
 
     function toggleK3FormFields() {
-      const hideK3 = isNoK3Bidang(document.getElementById('f-bidang').value);
+      const bidang = document.getElementById('f-bidang').value;
+      const isBangunan = bidang === 'Pemeliharaan Bangunan';
+      const hideK3 = isNoK3Bidang(bidang);
+
       document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
       document.getElementById('f-k3-exp-wrap').classList.toggle('hidden', hideK3);
-    }
 
-    function computeK3Info(expStr) {
-      if (!expStr) return { status: 'Belum Input', days: null, cls: 'bg-slate-100 text-slate-600' };
-      const diff = Math.ceil((new Date(expStr) - new Date()) / (1000 * 60 * 60 * 24));
-      if (diff < 0) return { status: 'Expired', days: diff, cls: 'bg-rose-50 text-rose-700 border border-rose-200' };
-      if (diff <= 60) return { status: 'Segera Habis', days: diff, cls: 'bg-amber-50 text-amber-700 border border-amber-200' };
-      return { status: 'Berlaku', days: diff, cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
-    }
+      const kapWrap = document.getElementById('f-kapasitas-wrap');
+      const tahunWrap = document.getElementById('f-tahun-wrap');
+      const qtyWrap = document.getElementById('f-jumlah-unit-wrap');
+      const qtyInput = document.getElementById('f-jumlah-unit');
 
-    function saveDbLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function updateSyncBadge(sourceLabel) {
-      const badge = document.getElementById('sync-status-badge');
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${sourceLabel} • ${sumUnits(db.assets).toLocaleString('id-ID')} Unit`;
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderRegister();
-      renderOthers();
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
+      if (kapWrap) kapWrap.classList.toggle('hidden', isBangunan);
+      if (tahunWrap) tahunWrap.classList.toggle('hidden', isBangunan);
+      if (qtyWrap) qtyWrap.classList.toggle('hidden', isBangunan);
+      if (qtyInput) {
+        qtyInput.required = !isBangunan;
+        if (isBangunan && (!qtyInput.value || Number(qtyInput.value) < 1)) {
+          qtyInput.value = 1;
+        }
       }
     }
 
@@ -897,6 +889,13 @@
           grandTarget += targetUnits;
           grandDone += doneUnits;
 
+          const hvacLogCount = isHvacBidang(b)
+            ? logsInMonth.filter(l => {
+                const a = db.assets.find(x => x.asset_id === String(l.asset_id || '').trim());
+                return a && a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun);
+              }).length
+            : 0;
+
           const barColor = pct >= 100 ? 'bg-emerald-500' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
           const badgeCls = pct >= 100
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -913,7 +912,7 @@
               <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(pct, 100)}%"></div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-500">
-              <span>Terealisasi: <strong class="text-slate-800">${doneUnits.toLocaleString('id-ID')}</strong> unit</span>
+              <span>Terealisasi: <strong class="text-slate-800">${doneUnits.toLocaleString('id-ID')}</strong> unit${isHvacBidang(b) && hvacLogCount > 0 ? ` <span class="text-cyan-700 font-semibold">(${hvacLogCount} log)</span>` : ''}</span>
               <span>Target: <strong class="text-slate-800">${targetUnits.toLocaleString('id-ID')}</strong> unit</span>
             </div>
           `;
@@ -1688,23 +1687,25 @@
         e.preventDefault();
         const editId = document.getElementById('asset-edit-mode').value.trim();
         const assetId = document.getElementById('f-asset-id').value.trim();
+        const bidang = document.getElementById('f-bidang').value;
+        const isBangunan = bidang === 'Pemeliharaan Bangunan';
         const parsedQty = parseInt(document.getElementById('f-jumlah-unit').value, 10);
         const item = {
           asset_id: assetId,
           stasiun: document.getElementById('f-stasiun').value,
-          bidang_pekerjaan: document.getElementById('f-bidang').value,
+          bidang_pekerjaan: bidang,
           sub_sistem: document.getElementById('f-subsistem').value.trim() || '-',
           nama_aset: document.getElementById('f-nama').value.trim(),
           merk_tipe: document.getElementById('f-merk').value.trim() || '-',
-          kapasitas: document.getElementById('f-kapasitas').value.trim() || '-',
+          kapasitas: isBangunan ? '-' : (document.getElementById('f-kapasitas').value.trim() || '-'),
           lokasi_zona: document.getElementById('f-lokasi').value.trim() || '-',
-          tahun_operasi: Number(document.getElementById('f-tahun').value) || 2022,
-          jumlah_unit: Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
+          tahun_operasi: isBangunan ? '' : (Number(document.getElementById('f-tahun').value) || 2022),
+          jumlah_unit: isBangunan ? 1 : (Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1),
           vendor_pic: document.getElementById('f-vendor').value.trim() || '-',
           status_operasi: normalizeStatusOperasi(document.getElementById('f-status').value),
           kondisi_fisik: document.getElementById('f-kondisi').value.trim() || 'Baik (100%)',
-          no_sertifikat_k3: document.getElementById('f-k3-no').value.trim() || 'Belum Input',
-          tgl_expired_k3: normalizeDateStr(document.getElementById('f-k3-exp').value)
+          no_sertifikat_k3: isBangunan ? 'Belum Input' : (document.getElementById('f-k3-no').value.trim() || 'Belum Input'),
+          tgl_expired_k3: isBangunan ? '' : normalizeDateStr(document.getElementById('f-k3-exp').value)
         };
 
         if (editId) {
