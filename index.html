@@ -675,6 +675,63 @@
       setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
+    function saveDbLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          assets: db.assets,
+          logs: db.logs,
+          workOrders: db.workOrders,
+          updated_at: new Date().toISOString()
+        }));
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+      }
+    }
+
+    function updateSyncBadge(sourceLabel = 'Local Storage') {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      const totalUnits = sumUnits(db.assets);
+      const isCloud = String(sourceLabel).toLowerCase().includes('google drive');
+      const isWarn = String(sourceLabel).toLowerCase().includes('belum sync');
+      const dotCls = isWarn ? 'bg-amber-500' : (isCloud ? 'bg-sky-500' : 'bg-emerald-500');
+      const wrapCls = isWarn
+        ? 'bg-amber-50 border-amber-200 text-amber-700'
+        : (isCloud ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700');
+
+      badge.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold ${wrapCls}`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotCls}"></span> ${escapeHtml(sourceLabel)} • ${totalUnits.toLocaleString('id-ID')} Unit`;
+    }
+
+    function computeK3Info(expDateStr) {
+      if (!expDateStr || !String(expDateStr).trim()) {
+        return { status: 'Belum Input', cls: 'bg-slate-100 text-slate-600 border border-slate-200', daysLeft: null };
+      }
+      const exp = new Date(String(expDateStr).trim() + 'T00:00:00');
+      if (isNaN(exp.getTime())) {
+        return { status: 'Belum Input', cls: 'bg-slate-100 text-slate-600 border border-slate-200', daysLeft: null };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const daysLeft = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      if (daysLeft < 0) {
+        return { status: 'Expired', cls: 'bg-rose-50 text-rose-700 border border-rose-200', daysLeft };
+      }
+      if (daysLeft <= 60) {
+        return { status: 'Segera Habis', cls: 'bg-amber-50 text-amber-700 border border-amber-200', daysLeft };
+      }
+      return { status: 'Berlaku', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', daysLeft };
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderRegister();
+      renderOthers();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     function normalizeStatusOperasi(st) {
       const s = String(st || '').toLowerCase();
       if (s.includes('breakdown') || s.includes('rusak') || s.includes('off')) return 'Breakdown / Rusak';
