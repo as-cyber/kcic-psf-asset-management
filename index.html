@@ -1755,8 +1755,16 @@
           body: JSON.stringify(payload),
           redirect: 'follow'
         });
-        const data = await res.json();
-        if (data.status === 'error') throw new Error(data.message);
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON. Pastikan Google Apps Script sudah di-Deploy sebagai Web App (Anyone) dengan versi terbaru.');
+        }
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
         saveDbLocal();
         updateSyncBadge('Google Drive');
         renderAll();
@@ -1767,11 +1775,12 @@
         showToast('Data berhasil disimpan ke Google Drive.');
         return true;
       } catch (err) {
+        const errMsg = err && err.message ? err.message : 'Gagal terhubung ke Google Apps Script.';
         if (!silentModal && msgEl) {
           msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-          msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + err.message;
+          msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + errMsg;
         } else {
-          showToast('Gagal menyimpan ke Google Drive: ' + err.message);
+          showToast('Gagal Push ke Drive: ' + errMsg);
         }
         return false;
       }
