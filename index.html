@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="assets.js"></script>
+  <script src="psf_assets_data_script.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -47,12 +47,6 @@
         <button data-tab="certification" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800">
           <i data-lucide="award" class="w-4 h-4"></i> Inspection &amp; Cert.
         </button>
-        <button data-tab="audit" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800">
-          <i data-lucide="history" class="w-4 h-4"></i> Audit Trail
-        </button>
-        <button data-tab="pmschedule" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800">
-          <i data-lucide="calendar-clock" class="w-4 h-4"></i> PM Schedule
-        </button>
 
         <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Data &amp; Sinkronisasi</p>
         <button id="side-import-xlsx" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-400 hover:bg-slate-800 transition">
@@ -79,7 +73,7 @@
     <div class="p-4 border-t border-slate-800 text-[10px] text-slate-500 space-y-1">
       <p class="font-bold text-slate-400">PT KERETA CEPAT INDONESIA CHINA</p>
       <p>Biro Passenger Service Facility</p>
-      <p>Version 2.6 • Security &amp; Audit Trail</p>
+      <p>Version 2.5 • Backend V2.0 Concurrency</p>
     </div>
   </aside>
 
@@ -93,9 +87,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-quick-push" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm animate-pulse transition" title="Kirim perubahan lokal ke Google Drive sekarang">
-          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push ke Drive
-        </button>
         <button id="btn-sync-server" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100 transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Server
         </button>
@@ -197,7 +188,7 @@
           </div>
         </div>
 
-        <!-- Realisasi Pemeliharaan Bulanan (Kecuali Penyalur Petir & Fasilitas Layanan) -->
+        <!-- Realisasi Pemeliharaan Bulanan -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
@@ -313,7 +304,6 @@
                 <th class="py-3 px-4">Parameter &amp; Catatan</th>
                 <th class="py-3 px-4">Status</th>
                 <th class="py-3 px-4">PIC</th>
-                <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="log-tbody" class="divide-y divide-slate-100"></tbody>
@@ -374,91 +364,6 @@
               </tr>
             </thead>
             <tbody id="cert-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- VIEW: AUDIT TRAIL -->
-      <section id="view-audit" class="hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 class="text-xl font-extrabold text-slate-900">Audit Trail (Histori Aktivitas)</h1>
-            <p class="text-xs text-slate-500">Catatan otomatis setiap penambahan, perubahan, penghapusan, import, dan sinkronisasi data.</p>
-          </div>
-          <span id="audit-count-label" class="text-xs font-semibold text-slate-500">0 aktivitas tercatat</span>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
-                <th class="py-3 px-4">Waktu</th>
-                <th class="py-3 px-4">Modul</th>
-                <th class="py-3 px-4">Aksi</th>
-                <th class="py-3 px-4">Ref / ID</th>
-                <th class="py-3 px-4">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- VIEW: PM SCHEDULE -->
-      <section id="view-pmschedule" class="hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 class="text-xl font-extrabold text-slate-900">PM Schedule (Penjadwalan Otomatis)</h1>
-            <p class="text-xs text-slate-500">Pemantauan jadwal pemeliharaan berkala berdasarkan histori log PM terakhir masing-masing aset.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <select id="pm-sched-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
-              <option value="ALL">Semua Stasiun</option>
-              <option value="Stasiun Halim">Stasiun Halim</option>
-              <option value="Stasiun Karawang">Stasiun Karawang</option>
-              <option value="Stasiun Padalarang">Stasiun Padalarang</option>
-              <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
-            </select>
-            <select id="pm-sched-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
-              <option value="ALL">Semua Status</option>
-              <option value="Overdue">Overdue</option>
-              <option value="Due">Due (Hari Ini)</option>
-              <option value="Upcoming">Upcoming (H-7)</option>
-              <option value="Completed">Terjadwal / Completed</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div class="bg-white rounded-xl border border-rose-200 p-3.5">
-            <p class="text-[10px] font-bold uppercase text-rose-600">Overdue</p>
-            <p id="pm-sched-cnt-overdue" class="text-2xl font-extrabold text-rose-700 mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-xl border border-amber-200 p-3.5">
-            <p class="text-[10px] font-bold uppercase text-amber-600">Due (Hari Ini)</p>
-            <p id="pm-sched-cnt-due" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-xl border border-sky-200 p-3.5">
-            <p class="text-[10px] font-bold uppercase text-sky-600">Upcoming (H-7)</p>
-            <p id="pm-sched-cnt-upcoming" class="text-2xl font-extrabold text-sky-700 mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-xl border border-emerald-200 p-3.5">
-            <p class="text-[10px] font-bold uppercase text-emerald-600">Completed / Aman</p>
-            <p id="pm-sched-cnt-completed" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
-                <th class="py-3 px-4">Asset ID &amp; Nama Aset</th>
-                <th class="py-3 px-4">Stasiun &amp; Bidang</th>
-                <th class="py-3 px-4">Interval</th>
-                <th class="py-3 px-4">PM Terakhir</th>
-                <th class="py-3 px-4">Jadwal Berikutnya</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="pm-sched-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -545,12 +450,9 @@
           <label class="block font-semibold text-slate-700 mb-1">Masa Berlaku SERTIFIKASI</label>
           <input type="date" id="f-k3-exp" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div class="sm:col-span-2 flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
-          <button type="button" id="btn-delete-asset" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Aset</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
-          </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
         </div>
       </form>
     </div>
@@ -560,13 +462,12 @@
   <div id="modal-log" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
-        <h3 id="modal-log-title" class="text-sm font-bold">Tambah Maintenance Log (PM)</h3>
+        <h3 class="text-sm font-bold">Tambah Maintenance Log (PM)</h3>
         <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-log').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
       <form id="form-log" class="p-6 space-y-4 text-xs">
-        <input type="hidden" id="log-edit-id" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
@@ -585,21 +486,9 @@
           <label class="block font-semibold text-slate-700 mb-1">Pilih Aset *</label>
           <select id="log-asset-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
         </div>
-        <div id="log-jumlah-unit-wrap" class="hidden">
-          <label class="block font-semibold text-slate-700 mb-1">Jumlah Unit Dipelihara (HVAC) *</label>
-          <input type="number" id="log-jumlah-unit" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          <p id="log-jumlah-unit-hint" class="text-[10px] text-slate-400 mt-1">Isi jumlah unit AC yang selesai dipelihara.</p>
-        </div>
-        <div id="log-checklist-wrap" class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Checklist PM Terstandar</span>
-            <span id="log-checklist-bidang" class="text-[10px] font-semibold text-blue-600"></span>
-          </div>
-          <div id="log-checklist-items" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
-        </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Parameter Terukur / Hasil Cek *</label>
-          <input type="text" id="log-param" required placeholder="Otomatis terisi dari checklist atau ketik manual..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <input type="text" id="log-param" required placeholder="Contoh: Tekanan 8.5 Bar, Suhu 22°C, Arus Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Catatan Tambahan</label>
@@ -609,12 +498,9 @@
           <label class="block font-semibold text-slate-700 mb-1">PIC / Teknisi *</label>
           <input type="text" id="log-pic" required placeholder="Contoh: Teknisi MEP GDPS" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
-        <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
-          <button type="button" id="btn-delete-log" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Log</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="document.getElementById('modal-log').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Log</button>
-          </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="document.getElementById('modal-log').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Log</button>
         </div>
       </form>
     </div>
@@ -668,12 +554,9 @@
             <input type="text" id="wo-pic" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
           </div>
         </div>
-        <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
-          <button type="button" id="btn-delete-wo" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Tiket</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700">Simpan Laporan</button>
-          </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700">Simpan Laporan</button>
         </div>
       </form>
     </div>
@@ -692,7 +575,8 @@
       </div>
       <div class="p-6 space-y-4 text-xs">
         <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 leading-relaxed">
-          Hubungkan aplikasi ini ke file <code class="font-mono font-bold">master_aset.json</code> di Google Drive menggunakan URL Web App dari <strong>Google Apps Script</strong>.
+          Hubungkan aplikasi ini ke file <code class="font-mono font-bold">master_aset.json</code> di Google Drive menggunakan URL Web App dari <strong>Google Apps Script Backend V2.0</strong>.
+          <div class="mt-1.5 text-[11px] font-semibold text-sky-700">Versi Database Lokal: <span id="gdrive-version-badge" class="font-mono">v1</span></div>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
@@ -701,8 +585,8 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">PIN / API Key Keamanan</label>
-          <input type="password" id="gdrive-key-input" placeholder="Masukkan SECRET_API_KEY" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
-          <p class="text-[10px] text-slate-400 mt-1">Harus sama dengan <code class="font-mono">SECRET_API_KEY</code> di Google Apps Script.</p>
+          <input type="password" id="gdrive-key-input" placeholder="Masukkan PSF_API_KEY" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          <p class="text-[10px] text-slate-400 mt-1">Harus sama dengan <code class="font-mono">PSF_API_KEY</code> di Script Properties Google Apps Script.</p>
         </div>
         <div id="gdrive-msg" class="hidden p-3 rounded-xl font-semibold"></div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
@@ -763,88 +647,18 @@
       'Fasilitas Layanan Penumpang'
     ];
 
-    const PM_CHECKLIST_TEMPLATES = {
-      'HVAC Stasiun': [
-        { item: 'Temperatur Supply Air', std: 'Sesuai desain' },
-        { item: 'Arus Motor Kompresor/Fan', std: 'Sesuai nameplate' },
-        { item: 'Tekanan Refrigerant', std: 'Sesuai spesifikasi' },
-        { item: 'Kondisi Filter Udara', std: 'Bersih' },
-        { item: 'Saluran Drainage', std: 'Tidak tersumbat' },
-        { item: 'Getaran & Kebisingan', std: 'Normal' }
-      ],
-      'HVAC Tenant': [
-        { item: 'Temperatur Supply Air', std: 'Sesuai desain' },
-        { item: 'Arus Motor', std: 'Sesuai nameplate' },
-        { item: 'Tekanan Refrigerant', std: 'Sesuai spesifikasi' },
-        { item: 'Kondisi Filter', std: 'Bersih' },
-        { item: 'Drainage', std: 'Tidak tersumbat' }
-      ],
-      'Lift & Eskalator': [
-        { item: 'Fungsi Pintu / Step / Pallet', std: 'Halus & normal' },
-        { item: 'Safety Switch & Emergency Stop', std: 'Aktif / responsif' },
-        { item: 'Leveling & Kecepatan', std: 'Sesuai standar' },
-        { item: 'Pelumasan & Rantai/Rope', std: 'Terlumasi baik' },
-        { item: 'Getaran & Suara Mesin', std: 'Normal' }
-      ],
-      'Fire Protection': [
-        { item: 'Tekanan Sistem Hydrant/Jockey', std: 'Standar operasional' },
-        { item: 'Level Tangki Air / BBM Diesel', std: 'Penuh / aman' },
-        { item: 'Tegangan Aki & Panel Kontrol', std: 'Normal' },
-        { item: 'Uji Start Pompa (Auto/Manual)', std: 'Berfungsi normal' },
-        { item: 'Kebocoran Pipa / Valve', std: 'Tidak ada kebocoran' }
-      ],
-      'Elektrikal': [
-        { item: 'Tegangan & Arus Beban', std: 'Seimbang / normal' },
-        { item: 'Suhu Terminal / Koneksi', std: 'Tidak overheat' },
-        { item: 'Indikator Panel & Proteksi', std: 'Normal' },
-        { item: 'Kebersihan Panel & Ruang', std: 'Bersih & kering' }
-      ],
-      'Plumbing (SWP, GTP, SPS, STP)': [
-        { item: 'Operasi Pompa & Float Switch', std: 'Normal' },
-        { item: 'Level Tangki / Bak Kontrol', std: 'Aman' },
-        { item: 'Kebocoran Pipa / Valve', std: 'Tidak ada kebocoran' },
-        { item: 'Kebersihan Screen / Filter', std: 'Bersih' }
-      ],
-      'Penyalur Petir': [
-        { item: 'Nilai Tahanan Grounding', std: '< 5 Ohm' },
-        { item: 'Kondisi Air Terminal & Kabel', std: 'Utuh & kencang' },
-        { item: 'Bak Kontrol & Konektor', std: 'Tidak korosi' }
-      ],
-      'Pemeliharaan Bangunan': [
-        { item: 'Kondisi Dinding, Plafon & Lantai', std: 'Baik / tidak retak' },
-        { item: 'Kebersihan & Kerapian Area', std: 'Bersih' },
-        { item: 'Pintu, Jendela & Kunci', std: 'Berfungsi normal' }
-      ],
-      'Fasilitas Layanan Penumpang': [
-        { item: 'Kebersihan & Kelengkapan Unit', std: 'Baik & siap pakai' },
-        { item: 'Keamanan & Stabilitas Fisik', std: 'Aman' }
-      ]
-    };
-
     const STORAGE_KEY = 'kcic_psf_db_v2';
     const GDRIVE_URL_KEY = 'kcic_psf_gdrive_url';
     const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
+    const GDRIVE_VERSION_KEY = 'kcic_psf_gdrive_version';
     const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec';
     const DEFAULT_GDRIVE_KEY = 'KCIC-PSF-2026';
     const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
     const DEFAULT_APP_PIN = '2026';
 
-    let db = { assets: [], logs: [], workOrders: [], auditLogs: [] };
+    let db = { assets: [], logs: [], workOrders: [] };
+    let dbVersion = Number(localStorage.getItem(GDRIVE_VERSION_KEY) || 1);
     let stationChart = null;
-
-    function addAuditLog(modul, aksi, refId, detail) {
-      if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
-      db.auditLogs.unshift({
-        waktu: new Date().toISOString(),
-        modul: String(modul || '-'),
-        aksi: String(aksi || '-'),
-        ref_id: String(refId || '-'),
-        detail: String(detail || '-')
-      });
-      if (db.auditLogs.length > 500) {
-        db.auditLogs = db.auditLogs.slice(0, 500);
-      }
-    }
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -855,101 +669,6 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 3500);
-    }
-
-    function saveDbLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          assets: db.assets,
-          logs: db.logs,
-          workOrders: db.workOrders,
-          auditLogs: Array.isArray(db.auditLogs) ? db.auditLogs : [],
-          updated_at: new Date().toISOString()
-        }));
-      } catch (err) {
-        console.error('Gagal menyimpan ke localStorage:', err);
-      }
-    }
-
-    function updateSyncBadge(sourceLabel = 'Local Storage') {
-      const badge = document.getElementById('sync-status-badge');
-      const quickPushBtn = document.getElementById('btn-quick-push');
-      if (!badge) return;
-      const totalUnits = sumUnits(db.assets);
-      const lower = String(sourceLabel).toLowerCase();
-      const isCloud = lower.includes('google drive');
-      const isWarn = lower.includes('belum sync') || lower.includes('imported') || lower.includes('restored');
-      const dotCls = isWarn ? 'bg-amber-500' : (isCloud ? 'bg-sky-500' : 'bg-emerald-500');
-      const wrapCls = isWarn
-        ? 'bg-amber-50 border-amber-200 text-amber-700'
-        : (isCloud ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700');
-
-      badge.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold ${wrapCls}`;
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotCls}"></span> ${escapeHtml(sourceLabel)} • ${totalUnits.toLocaleString('id-ID')} Unit`;
-
-      if (quickPushBtn) {
-        quickPushBtn.classList.toggle('hidden', !isWarn);
-      }
-    }
-
-    function computeK3Info(expDateStr) {
-      if (!expDateStr || !String(expDateStr).trim()) {
-        return { status: 'Belum Input', cls: 'bg-slate-100 text-slate-600 border border-slate-200', daysLeft: null };
-      }
-      const exp = new Date(String(expDateStr).trim() + 'T00:00:00');
-      if (isNaN(exp.getTime())) {
-        return { status: 'Belum Input', cls: 'bg-slate-100 text-slate-600 border border-slate-200', daysLeft: null };
-      }
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const daysLeft = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-      if (daysLeft < 0) {
-        return { status: 'Expired', cls: 'bg-rose-50 text-rose-700 border border-rose-200', daysLeft };
-      }
-      if (daysLeft <= 60) {
-        return { status: 'Segera Habis', cls: 'bg-amber-50 text-amber-700 border border-amber-200', daysLeft };
-      }
-      return { status: 'Berlaku', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', daysLeft };
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
-      const target = document.getElementById(`view-${tabName}`);
-      if (target) target.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('nav-active');
-          btn.classList.remove('text-slate-300');
-          document.getElementById('header-page-title').textContent = btn.textContent.trim();
-        } else {
-          btn.classList.remove('nav-active');
-          btn.classList.add('text-slate-300');
-        }
-      });
-      renderAll();
-    }
-
-    function toggleK3FormFields() {
-      const bidang = document.getElementById('f-bidang').value;
-      const isBangunan = bidang === 'Pemeliharaan Bangunan';
-      const hideK3 = isNoK3Bidang(bidang);
-      document.getElementById('f-kapasitas-wrap').classList.toggle('hidden', isBangunan);
-      document.getElementById('f-tahun-wrap').classList.toggle('hidden', isBangunan);
-      document.getElementById('f-jumlah-unit-wrap').classList.toggle('hidden', isBangunan);
-      document.getElementById('f-jumlah-unit').required = !isBangunan;
-      document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
-      document.getElementById('f-k3-exp-wrap').classList.toggle('hidden', hideK3);
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderRegister();
-      renderOthers();
-      renderPmSchedule();
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
     }
 
     function normalizeStatusOperasi(st) {
@@ -998,174 +717,68 @@
       return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang' || bidang === 'Pemeliharaan Bangunan';
     }
 
-    function isHvacBidang(bidang) {
-      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant';
+    function toggleK3FormFields() {
+      const bidang = document.getElementById('f-bidang').value;
+      const isBangunan = bidang === 'Pemeliharaan Bangunan';
+      const hideK3 = isNoK3Bidang(bidang);
+      document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
+      document.getElementById('f-k3-exp-wrap').classList.toggle('hidden', hideK3);
+      document.getElementById('f-kapasitas-wrap').classList.toggle('hidden', isBangunan);
+      document.getElementById('f-tahun-wrap').classList.toggle('hidden', isBangunan);
+      document.getElementById('f-jumlah-unit-wrap').classList.toggle('hidden', isBangunan);
+      document.getElementById('f-jumlah-unit').required = !isBangunan;
     }
 
-    function toggleLogJumlahUnitField(overrideQty = null) {
-      const sel = document.getElementById('log-asset-id');
-      const wrap = document.getElementById('log-jumlah-unit-wrap');
-      const input = document.getElementById('log-jumlah-unit');
-      const hint = document.getElementById('log-jumlah-unit-hint');
-      if (!sel || !wrap || !input) return;
-      const asset = db.assets.find(a => a.asset_id === sel.value);
-      const show = !!(asset && isHvacBidang(asset.bidang_pekerjaan));
-      wrap.classList.toggle('hidden', !show);
-      input.required = show;
-      if (show) {
-        const assetQty = Number(asset.jumlah_unit) > 0 ? Number(asset.jumlah_unit) : 1;
-        input.value = overrideQty !== null && Number(overrideQty) > 0 ? Number(overrideQty) : assetQty;
-        if (hint) hint.textContent = `Total unit terdaftar pada aset ini: ${assetQty} unit.`;
+    function computeK3Info(expStr) {
+      if (!expStr) return { status: 'Belum Input', days: null, cls: 'bg-slate-100 text-slate-600' };
+      const diff = Math.ceil((new Date(expStr) - new Date()) / (1000 * 60 * 60 * 24));
+      if (diff < 0) return { status: 'Expired', days: diff, cls: 'bg-rose-50 text-rose-700 border border-rose-200' };
+      if (diff <= 60) return { status: 'Segera Habis', days: diff, cls: 'bg-amber-50 text-amber-700 border border-amber-200' };
+      return { status: 'Berlaku', days: diff, cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+    }
+
+    function saveDbLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function updateVersionBadge() {
+      const el = document.getElementById('gdrive-version-badge');
+      if (el) el.textContent = `v${dbVersion}`;
+    }
+
+    function updateSyncBadge(sourceLabel) {
+      const badge = document.getElementById('sync-status-badge');
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${sourceLabel} • ${sumUnits(db.assets).toLocaleString('id-ID')} Unit (v${dbVersion})`;
+      updateVersionBadge();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderRegister();
+      renderOthers();
+      renderCertification();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
       }
-      renderLogChecklist(asset ? asset.bidang_pekerjaan : '');
     }
 
-    function renderLogChecklist(bidang, existingChecklist = null) {
-      const wrap = document.getElementById('log-checklist-wrap');
-      const itemsEl = document.getElementById('log-checklist-items');
-      const bidangEl = document.getElementById('log-checklist-bidang');
-      if (!wrap || !itemsEl) return;
-      const tpl = PM_CHECKLIST_TEMPLATES[bidang] || [];
-      if (tpl.length === 0) {
-        wrap.classList.add('hidden');
-        return;
-      }
-      wrap.classList.remove('hidden');
-      if (bidangEl) bidangEl.textContent = bidang;
-      const savedMap = {};
-      if (Array.isArray(existingChecklist)) {
-        existingChecklist.forEach(c => { savedMap[c.item] = c; });
-      }
-      itemsEl.innerHTML = tpl.map((t, idx) => {
-        const sv = savedMap[t.item] || {};
-        const st = sv.status || 'OK';
-        const val = sv.hasil || '';
-        return `
-          <div class="grid grid-cols-12 gap-2 items-center bg-white border border-slate-200 rounded-lg p-2 text-[11px]">
-            <div class="col-span-5">
-              <p class="font-semibold text-slate-800 leading-tight">${escapeHtml(t.item)}</p>
-              <p class="text-[10px] text-slate-400">Std: ${escapeHtml(t.std)}</p>
-            </div>
-            <input type="text" data-chk-idx="${idx}" data-chk-item="${escapeHtml(t.item)}" value="${escapeHtml(val)}" placeholder="Hasil/nilai" class="log-chk-val col-span-4 px-2 py-1 rounded border border-slate-300 text-[11px]" />
-            <select data-chk-idx="${idx}" class="log-chk-status col-span-3 px-1.5 py-1 rounded border border-slate-300 bg-white text-[11px] font-bold">
-              <option value="OK" ${st === 'OK' ? 'selected' : ''}>OK</option>
-              <option value="NG" ${st === 'NG' ? 'selected' : ''}>NG</option>
-              <option value="N/A" ${st === 'N/A' ? 'selected' : ''}>N/A</option>
-            </select>
-          </div>`;
-      }).join('');
-    }
+    function switchTab(tabName) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
 
-    function collectLogChecklist() {
-      const vals = document.querySelectorAll('.log-chk-val');
-      const statuses = document.querySelectorAll('.log-chk-status');
-      const list = [];
-      vals.forEach((vEl, i) => {
-        const item = vEl.dataset.chkItem || '';
-        const hasil = vEl.value.trim();
-        const status = statuses[i] ? statuses[i].value : 'OK';
-        list.push({ item, hasil, status });
-      });
-      return list;
-    }
-
-    function renderPmSchedule() {
-      const tbody = document.getElementById('pm-sched-tbody');
-      if (!tbody) return;
-      const fSt = (document.getElementById('pm-sched-filter-stasiun') || {}).value || 'ALL';
-      const fStatus = (document.getElementById('pm-sched-filter-status') || {}).value || 'ALL';
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      const lastPmMap = {};
-      db.logs.forEach(l => {
-        const aid = String(l.asset_id || '').trim();
-        const tgl = String(l.tanggal || '').trim();
-        if (!aid || !tgl) return;
-        if (!lastPmMap[aid] || tgl > lastPmMap[aid]) {
-          lastPmMap[aid] = tgl;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('nav-active');
+          btn.classList.remove('text-slate-300');
+          document.getElementById('header-page-title').textContent = btn.textContent.trim();
+        } else {
+          btn.classList.remove('nav-active');
+          btn.classList.add('text-slate-300');
         }
       });
-
-      const items = db.assets
-        .filter(a => a.bidang_pekerjaan !== 'Fasilitas Layanan Penumpang')
-        .filter(a => fSt === 'ALL' || a.stasiun === fSt)
-        .map(a => {
-          const isAnnual = a.bidang_pekerjaan === 'Penyalur Petir';
-          const intervalLabel = isAnnual ? 'Tahunan' : 'Bulanan';
-          const intervalDays = isAnnual ? 365 : 30;
-          const lastDateStr = lastPmMap[a.asset_id] || '';
-          let nextDateStr = '-';
-          let status = 'Overdue';
-          let badgeCls = 'bg-rose-50 text-rose-700 border-rose-200';
-          let diffDays = -999;
-
-          if (lastDateStr) {
-            const lastD = new Date(lastDateStr + 'T00:00:00');
-            if (!isNaN(lastD.getTime())) {
-              const nextD = new Date(lastD.getTime() + intervalDays * 86400000);
-              nextDateStr = nextD.toISOString().slice(0, 10);
-              diffDays = Math.ceil((nextD.getTime() - today.getTime()) / 86400000);
-              if (diffDays < 0) {
-                status = 'Overdue';
-                badgeCls = 'bg-rose-50 text-rose-700 border-rose-200';
-              } else if (diffDays === 0) {
-                status = 'Due';
-                badgeCls = 'bg-amber-50 text-amber-700 border-amber-200';
-              } else if (diffDays <= 7) {
-                status = 'Upcoming';
-                badgeCls = 'bg-sky-50 text-sky-700 border-sky-200';
-              } else {
-                status = 'Completed';
-                badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-              }
-            }
-          }
-          return { ...a, intervalLabel, lastDateStr: lastDateStr || 'Belum ada', nextDateStr, status, badgeCls, diffDays };
-        });
-
-      const cntOverdue = items.filter(x => x.status === 'Overdue').length;
-      const cntDue = items.filter(x => x.status === 'Due').length;
-      const cntUpcoming = items.filter(x => x.status === 'Upcoming').length;
-      const cntCompleted = items.filter(x => x.status === 'Completed').length;
-
-      const elO = document.getElementById('pm-sched-cnt-overdue');
-      const elD = document.getElementById('pm-sched-cnt-due');
-      const elU = document.getElementById('pm-sched-cnt-upcoming');
-      const elC = document.getElementById('pm-sched-cnt-completed');
-      if (elO) elO.textContent = cntOverdue;
-      if (elD) elD.textContent = cntDue;
-      if (elU) elU.textContent = cntUpcoming;
-      if (elC) elC.textContent = cntCompleted;
-
-      const filtered = items
-        .filter(x => fStatus === 'ALL' || x.status === fStatus)
-        .sort((a, b) => a.diffDays - b.diffDays);
-
-      tbody.innerHTML = filtered.length
-        ? filtered.map(x => `<tr>
-            <td class="py-3 px-4"><p class="font-mono font-bold text-blue-600">${escapeHtml(x.asset_id)}</p><p class="text-[11px] text-slate-700 truncate max-w-xs">${escapeHtml(x.nama_aset)}</p></td>
-            <td class="py-3 px-4"><p class="font-semibold text-slate-800">${escapeHtml(x.stasiun)}</p><p class="text-[11px] text-slate-500">${escapeHtml(x.bidang_pekerjaan)}</p></td>
-            <td class="py-3 px-4 whitespace-nowrap font-semibold text-slate-700">${escapeHtml(x.intervalLabel)}</td>
-            <td class="py-3 px-4 whitespace-nowrap text-slate-600">${escapeHtml(x.lastDateStr)}</td>
-            <td class="py-3 px-4 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(x.nextDateStr)}</td>
-            <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${x.badgeCls}">${escapeHtml(x.status)}</span></td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button type="button" onclick="openAddLogForAsset('${escapeHtml(x.asset_id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold border border-blue-200">Input PM</button>
-            </td>
-          </tr>`).join('')
-        : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada jadwal PM sesuai filter.</td></tr>`;
+      renderAll();
     }
-
-    window.openAddLogForAsset = function(assetId) {
-      openAddLogModal();
-      const sel = document.getElementById('log-asset-id');
-      if (sel) {
-        sel.value = assetId;
-        toggleLogJumlahUnitField();
-      }
-    };
 
     function renderDashboard() {
       const fStasiun = document.getElementById('dash-filter-stasiun').value;
@@ -1175,7 +788,7 @@
       const total = sumUnits(filtered);
       const normal = sumUnits(filtered.filter(a => a.status_operasi === 'Normal / Operasi'));
       const warningUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Warning / Perlu Perhatian'));
-      const breakdownUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Breakdown / Rusak'));
+      const brokenUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Breakdown / Rusak'));
       const availPct = total > 0 ? ((normal / total) * 100).toFixed(1) : '0.0';
 
       let k3Valid = 0, k3Warn = 0, k3Missing = 0;
@@ -1198,7 +811,7 @@
       document.getElementById('kpi-normal-assets').textContent = normal.toLocaleString('id-ID');
       document.getElementById('kpi-availability-pct').textContent = `Availability ${availPct}%`;
       document.getElementById('kpi-issue-assets').textContent = issuesDisplay.toLocaleString('id-ID');
-      document.getElementById('kpi-open-wo').textContent = `${warningUnits} Warning • ${breakdownUnits} Rusak • ${openWOs} Tiket Open`;
+      document.getElementById('kpi-open-wo').textContent = `${warningUnits} Warning • ${brokenUnits} Rusak • ${openWOs} Tiket Open`;
       document.getElementById('kpi-k3-valid').textContent = k3Valid.toLocaleString('id-ID');
       document.getElementById('kpi-k3-warning').textContent = k3Missing > 0 && k3Warn === 0
         ? `${k3Missing} Belum input tgl sertifikasi →`
@@ -1229,21 +842,16 @@
         container.appendChild(btn);
       });
 
-      // Realisasi Pemeliharaan Bulanan (kecuali Penyalur Petir & Fasilitas Layanan Penumpang)
+      // Realisasi Pemeliharaan Bulanan
       const pmMonthInput = document.getElementById('dash-pm-month');
       const selectedMonth = pmMonthInput ? pmMonthInput.value : new Date().toISOString().slice(0, 7);
       const pmMonthlyList = document.getElementById('dash-pm-monthly-list');
       if (pmMonthlyList) {
-        const logsInMonth = db.logs.filter(l => String(l.tanggal || '').startsWith(selectedMonth));
-        const maintainedAssetIds = new Set(logsInMonth.map(l => String(l.asset_id || '').trim()));
-        const maintainedQtyByAsset = {};
-        logsInMonth.forEach(l => {
-          const aid = String(l.asset_id || '').trim();
-          const q = Number(l.jumlah_unit);
-          if (Number.isFinite(q) && q > 0) {
-            maintainedQtyByAsset[aid] = (maintainedQtyByAsset[aid] || 0) + q;
-          }
-        });
+        const maintainedAssetIds = new Set(
+          db.logs
+            .filter(l => String(l.tanggal || '').startsWith(selectedMonth))
+            .map(l => String(l.asset_id || '').trim())
+        );
 
         const monthlyBidangs = BIDANG_LIST.filter(b =>
           !EXCLUDED_MONTHLY_PM_BIDANG.includes(b) && (fBidang === 'ALL' || fBidang === b)
@@ -1258,26 +866,12 @@
             a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun)
           );
           const targetUnits = sumUnits(assetsInBidang);
-          const doneUnits = assetsInBidang.reduce((acc, a) => {
-            if (!maintainedAssetIds.has(a.asset_id)) return acc;
-            const assetQty = Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1;
-            if (isHvacBidang(a.bidang_pekerjaan) && maintainedQtyByAsset[a.asset_id] > 0) {
-              return acc + maintainedQtyByAsset[a.asset_id];
-            }
-            return acc + assetQty;
-          }, 0);
+          const doneUnits = sumUnits(assetsInBidang.filter(a => maintainedAssetIds.has(a.asset_id)));
           const pct = targetUnits > 0 ? ((doneUnits / targetUnits) * 100) : 0;
           const pctStr = pct.toFixed(1);
 
           grandTarget += targetUnits;
           grandDone += doneUnits;
-
-          const hvacLogCount = isHvacBidang(b)
-            ? logsInMonth.filter(l => {
-                const a = db.assets.find(x => x.asset_id === String(l.asset_id || '').trim());
-                return a && a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun);
-              }).length
-            : 0;
 
           const barColor = pct >= 100 ? 'bg-emerald-500' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
           const badgeCls = pct >= 100
@@ -1295,7 +889,7 @@
               <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(pct, 100)}%"></div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-500">
-              <span>Terealisasi: <strong class="text-slate-800">${doneUnits.toLocaleString('id-ID')}</strong> unit${isHvacBidang(b) && hvacLogCount > 0 ? ` <span class="text-cyan-700 font-semibold">(${hvacLogCount} log)</span>` : ''}</span>
+              <span>Terealisasi: <strong class="text-slate-800">${doneUnits.toLocaleString('id-ID')}</strong> unit</span>
               <span>Target: <strong class="text-slate-800">${targetUnits.toLocaleString('id-ID')}</strong> unit</span>
             </div>
           `;
@@ -1397,18 +991,8 @@
 
     function renderOthers() {
       document.getElementById('log-tbody').innerHTML = db.logs.length
-        ? db.logs.map(l => `<tr>
-            <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.tanggal)}</td>
-            <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(l.asset_id)}</td>
-            <td class="py-3 px-4">${escapeHtml(l.stasiun)} • ${escapeHtml(l.bidang)}${Number(l.jumlah_unit) > 0 && isHvacBidang(l.bidang) ? ` <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">${Number(l.jumlah_unit)} unit</span>` : ''}</td>
-            <td class="py-3 px-4">${escapeHtml(l.param)} (${escapeHtml(l.catatan || '-')})</td>
-            <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.status)}</td>
-            <td class="py-3 px-4">${escapeHtml(l.pic)}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button type="button" onclick="openEditLogModal('${escapeHtml(l.log_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Edit</button>
-            </td>
-          </tr>`).join('')
-        : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada log pemeliharaan.</td></tr>`;
+        ? db.logs.map(l => `<tr><td class="py-3 px-4">${escapeHtml(l.tanggal)}</td><td class="py-3 px-4 font-mono font-bold text-blue-600">${escapeHtml(l.asset_id)}</td><td class="py-3 px-4">${escapeHtml(l.stasiun)} • ${escapeHtml(l.bidang)}</td><td class="py-3 px-4">${escapeHtml(l.param)} (${escapeHtml(l.catatan || '-')})</td><td class="py-3 px-4">${escapeHtml(l.status)}</td><td class="py-3 px-4">${escapeHtml(l.pic)}</td></tr>`).join('')
+        : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada log pemeliharaan.</td></tr>`;
 
       document.getElementById('wo-tbody').innerHTML = db.workOrders.length
         ? db.workOrders.map(w => {
@@ -1428,43 +1012,22 @@
             </tr>`;
           }).join('')
         : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>`;
+    }
 
+    function renderCertification() {
       const certAssets = db.assets.filter(a => !isNoK3Bidang(a.bidang_pekerjaan));
       document.getElementById('cert-tbody').innerHTML = certAssets.length
         ? certAssets.map(a => {
             const k3 = computeK3Info(a.tgl_expired_k3);
-            return `<tr>
-              <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(a.asset_id)}</td>
-              <td class="py-3 px-4"><p class="font-semibold text-slate-900">${escapeHtml(a.nama_aset)}</p><p class="text-[11px] text-slate-500">${escapeHtml(a.stasiun)} • ${escapeHtml(a.bidang_pekerjaan)}</p></td>
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono font-bold text-blue-600">${escapeHtml(a.asset_id)}</td>
+              <td class="py-3 px-4"><p class="font-semibold text-slate-900">${escapeHtml(a.nama_aset)}</p><p class="text-[11px] text-slate-500">${escapeHtml(a.stasiun)}</p></td>
               <td class="py-3 px-4">${escapeHtml(a.no_sertifikat_k3 || 'Belum Input')}</td>
-              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(a.tgl_expired_k3 || 'Belum Input')}</td>
-              <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span></td>
+              <td class="py-3 px-4">${escapeHtml(a.tgl_expired_k3 || '-')}</td>
+              <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span></td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada aset yang memerlukan sertifikasi.</td></tr>`;
-
-      const auditTbody = document.getElementById('audit-tbody');
-      const auditCountEl = document.getElementById('audit-count-label');
-      const audits = Array.isArray(db.auditLogs) ? db.auditLogs : [];
-      if (auditCountEl) auditCountEl.textContent = `${audits.length} aktivitas tercatat`;
-      if (auditTbody) {
-        auditTbody.innerHTML = audits.length
-          ? audits.map(a => {
-              const dt = a.waktu ? new Date(a.waktu).toLocaleString('id-ID') : '-';
-              const aksiLower = String(a.aksi || '').toLowerCase();
-              const badgeCls = aksiLower.includes('hapus')
-                ? 'bg-rose-50 text-rose-700 border-rose-200'
-                : (aksiLower.includes('edit') ? 'bg-amber-50 text-amber-700 border-amber-200' : (aksiLower.includes('sync') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'));
-              return `<tr>
-                <td class="py-3 px-4 whitespace-nowrap text-slate-500">${escapeHtml(dt)}</td>
-                <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(a.modul)}</td>
-                <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(a.aksi)}</span></td>
-                <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(a.ref_id)}</td>
-                <td class="py-3 px-4 text-slate-700">${escapeHtml(a.detail)}</td>
-              </tr>`;
-            }).join('')
-          : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada histori aktivitas tercatat.</td></tr>`;
-      }
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data sertifikasi.</td></tr>`;
     }
 
     function openAddAssetModal() {
@@ -1473,8 +1036,6 @@
       document.getElementById('form-asset').reset();
       document.getElementById('f-jumlah-unit').value = 1;
       document.getElementById('f-asset-id').readOnly = false;
-      const delBtn = document.getElementById('btn-delete-asset');
-      if (delBtn) delBtn.classList.add('hidden');
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     }
@@ -1500,8 +1061,6 @@
       document.getElementById('f-kondisi').value = a.kondisi_fisik;
       document.getElementById('f-k3-no').value = a.no_sertifikat_k3;
       document.getElementById('f-k3-exp').value = a.tgl_expired_k3;
-      const delBtn = document.getElementById('btn-delete-asset');
-      if (delBtn) delBtn.classList.remove('hidden');
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     };
@@ -1515,36 +1074,11 @@
     }
 
     function openAddLogModal() {
-      document.getElementById('modal-log-title').textContent = 'Tambah Maintenance Log (PM)';
-      document.getElementById('log-edit-id').value = '';
       document.getElementById('form-log').reset();
       document.getElementById('log-tanggal').value = new Date().toISOString().slice(0, 10);
       populateAssetSelect('log-asset-id');
-      toggleLogJumlahUnitField();
-      const delBtn = document.getElementById('btn-delete-log');
-      if (delBtn) delBtn.classList.add('hidden');
       document.getElementById('modal-log').classList.remove('hidden');
     }
-
-    window.openEditLogModal = function(logId) {
-      const l = db.logs.find(x => x.log_id === logId);
-      if (!l) return;
-      document.getElementById('modal-log-title').textContent = `Edit Maintenance Log — ${l.log_id}`;
-      document.getElementById('log-edit-id').value = l.log_id;
-      populateAssetSelect('log-asset-id');
-      document.getElementById('log-tanggal').value = l.tanggal || new Date().toISOString().slice(0, 10);
-      document.getElementById('log-status').value = l.status || 'Normal / Operasi';
-      document.getElementById('log-asset-id').value = l.asset_id || '';
-      toggleLogJumlahUnitField(l.jumlah_unit ?? null);
-      const assetForLog = db.assets.find(a => a.asset_id === l.asset_id);
-      renderLogChecklist(assetForLog ? assetForLog.bidang_pekerjaan : l.bidang, l.checklist || null);
-      document.getElementById('log-param').value = l.param || '';
-      document.getElementById('log-catatan').value = l.catatan || '';
-      document.getElementById('log-pic').value = l.pic || '';
-      const delBtn = document.getElementById('btn-delete-log');
-      if (delBtn) delBtn.classList.remove('hidden');
-      document.getElementById('modal-log').classList.remove('hidden');
-    };
 
     function openAddWoModal() {
       document.getElementById('modal-wo-title').textContent = 'Buat Laporan Gangguan (CM)';
@@ -1552,8 +1086,6 @@
       document.getElementById('form-wo').reset();
       document.getElementById('wo-tanggal').value = new Date().toISOString().slice(0, 10);
       populateAssetSelect('wo-asset-id');
-      const delBtn = document.getElementById('btn-delete-wo');
-      if (delBtn) delBtn.classList.add('hidden');
       document.getElementById('modal-wo').classList.remove('hidden');
     }
 
@@ -1569,8 +1101,6 @@
       document.getElementById('wo-deskripsi').value = w.deskripsi || '';
       document.getElementById('wo-status').value = w.status || 'Open';
       document.getElementById('wo-pic').value = w.pic || '';
-      const delBtn = document.getElementById('btn-delete-wo');
-      if (delBtn) delBtn.classList.remove('hidden');
       document.getElementById('modal-wo').classList.remove('hidden');
     };
 
@@ -1584,8 +1114,8 @@
       const rows = db.assets.map(a => [
         a.asset_id, a.stasiun, a.bidang_pekerjaan, a.sub_sistem,
         a.nama_aset, a.merk_tipe, a.kapasitas, a.lokasi_zona,
-        a.tahun_operasi, Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1,
-        a.vendor_pic, a.status_operasi, a.kondisi_fisik, a.no_sertifikat_k3, a.tgl_expired_k3
+        a.tahun_operasi, a.jumlah_unit, a.vendor_pic, a.status_operasi,
+        a.kondisi_fisik, a.no_sertifikat_k3, a.tgl_expired_k3
       ]);
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
       const wb = XLSX.utils.book_new();
@@ -1594,28 +1124,9 @@
       showToast('Export Excel Asset Register berhasil.');
     }
 
-    function exportJsonFile() {
-      const payload = {
-        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
-        updated_at: new Date().toISOString(),
-        total_assets: db.assets.length,
-        total_units: sumUnits(db.assets),
-        assets: db.assets,
-        logs: db.logs,
-        workOrders: db.workOrders,
-        auditLogs: Array.isArray(db.auditLogs) ? db.auditLogs : []
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'master_aset.json';
-      a.click();
-      showToast('File master_aset.json berhasil diunduh.');
-    }
-
     function exportLogsExcelXlsx() {
-      const headers = ['Log ID', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Jumlah Unit', 'Parameter / Hasil Cek', 'Catatan', 'Status', 'PIC'];
-      const rows = db.logs.map(l => [l.log_id, l.tanggal, l.asset_id, l.stasiun, l.bidang, Number(l.jumlah_unit) > 0 ? Number(l.jumlah_unit) : '', l.param, l.catatan || '', l.status, l.pic]);
+      const headers = ['Log ID', 'Tanggal', 'Stasiun', 'Bidang', 'Asset ID', 'Parameter', 'Status', 'PIC', 'Catatan'];
+      const rows = db.logs.map(l => [l.log_id || '', l.tanggal, l.stasiun, l.bidang, l.asset_id, l.param, l.status, l.pic, l.catatan || '']);
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Maintenance_Log');
@@ -1624,26 +1135,47 @@
     }
 
     function exportWoExcelXlsx() {
-      const headers = ['No. WO', 'Tanggal', 'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Deskripsi Gangguan', 'Prioritas', 'SLA (Jam)', 'Status', 'PIC / Vendor'];
-      const rows = db.workOrders.map(w => [w.wo_id, w.tanggal, w.asset_id, w.stasiun, w.bidang, w.deskripsi, w.prioritas, w.sla || 24, w.status, w.pic]);
+      const headers = ['No. WO', 'Tanggal', 'Stasiun', 'Bidang', 'Asset ID', 'Deskripsi Gangguan', 'Prioritas', 'SLA (Jam)', 'Status', 'PIC / Vendor'];
+      const rows = db.workOrders.map(w => [w.wo_id, w.tanggal, w.stasiun, w.bidang, w.asset_id, w.deskripsi, w.prioritas, w.sla || 24, w.status, w.pic || '']);
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Gangguan_CM');
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Gangguan');
       XLSX.writeFile(wb, `Laporan_Gangguan_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
       showToast('Export Excel Laporan Gangguan berhasil.');
+    }
+
+    function exportJsonFile() {
+      const payload = {
+        schema_version: 2,
+        version: dbVersion,
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        updated_at: new Date().toISOString(),
+        total_assets: db.assets.length,
+        total_units: sumUnits(db.assets),
+        assets: db.assets,
+        logs: db.logs,
+        workOrders: db.workOrders
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'master_aset.json';
+      a.click();
+      showToast('Export master_aset.json berhasil.');
     }
 
     function backupDatabaseJson() {
       const ts = new Date().toISOString().slice(0, 10);
       const payload = {
+        schema_version: 2,
+        version: dbVersion,
         app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
         backup_at: new Date().toISOString(),
         total_assets: db.assets.length,
         total_units: sumUnits(db.assets),
         assets: db.assets,
         logs: db.logs,
-        workOrders: db.workOrders,
-        auditLogs: Array.isArray(db.auditLogs) ? db.auditLogs : []
+        workOrders: db.workOrders
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1683,20 +1215,24 @@
           method: 'GET',
           redirect: 'follow'
         });
-        const data = await res.json();
-        if (data.status === 'error') throw new Error(data.message);
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch { throw new Error('Respons server bukan JSON valid.'); }
+        if (!res.ok || data.status === 'error') throw new Error(data.message || `HTTP ${res.status}`);
         if (Array.isArray(data.assets)) {
           db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
           db.logs = Array.isArray(data.logs) ? data.logs : [];
           db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
-          db.auditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : (Array.isArray(db.auditLogs) ? db.auditLogs : []);
-          addAuditLog('Google Drive', 'Sync Pull', 'CLOUD', `Menarik ${sumUnits(db.assets)} unit (${db.assets.length} baris aset) dari Google Drive.`);
+          if (Number.isInteger(Number(data.version))) {
+            dbVersion = Number(data.version);
+            localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+          }
           saveDbLocal();
           updateSyncBadge('Google Drive');
           renderAll();
           if (showMsg && msgEl) {
             msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-            msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) ditarik dari Google Drive.`;
+            msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris, v${dbVersion}) ditarik dari Google Drive.`;
           }
           return true;
         }
@@ -1709,45 +1245,34 @@
       return false;
     }
 
-    async function pushToGoogleDrive(silentModal = false) {
-      const urlInput = document.getElementById('gdrive-url-input');
-      const keyInput = document.getElementById('gdrive-key-input');
-      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
-      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
-      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
+    async function pushToGoogleDrive() {
+      const url = document.getElementById('gdrive-url-input').value.trim();
+      const key = document.getElementById('gdrive-key-input').value.trim();
       const msgEl = document.getElementById('gdrive-msg');
       if (!url || !key) {
-        if (!silentModal && msgEl) {
-          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-          msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
-        } else {
-          showToast('URL Web App atau PIN Google Drive belum diatur.');
-        }
-        return false;
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
+        return;
       }
 
       localStorage.setItem(GDRIVE_URL_KEY, url);
       localStorage.setItem(GDRIVE_KEY_KEY, key);
 
-      if (!silentModal && msgEl) {
-        msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
-        msgEl.textContent = 'Menyimpan data ke Google Drive...';
-      } else {
-        showToast('Menyimpan perubahan ke Google Drive...');
-      }
+      msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+      msgEl.textContent = `Menyimpan data (expected_version: v${dbVersion}) ke Google Drive...`;
 
       try {
-        addAuditLog('Google Drive', 'Sync Push', 'CLOUD', `Menyimpan ${sumUnits(db.assets)} unit (${db.assets.length} baris aset) ke Google Drive.`);
         const payload = {
+          action: 'save',
           apiKey: key,
+          expected_version: Number.isInteger(Number(dbVersion)) ? Number(dbVersion) : 1,
           app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
           updated_at: new Date().toISOString(),
           total_assets: db.assets.length,
           total_units: sumUnits(db.assets),
           assets: db.assets,
           logs: db.logs,
-          workOrders: db.workOrders,
-          auditLogs: Array.isArray(db.auditLogs) ? db.auditLogs : []
+          workOrders: db.workOrders
         };
         const res = await fetch(url, {
           method: 'POST',
@@ -1755,34 +1280,27 @@
           body: JSON.stringify(payload),
           redirect: 'follow'
         });
-        const rawText = await res.text();
+        const text = await res.text();
         let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error('Respons server bukan JSON. Pastikan Google Apps Script sudah di-Deploy sebagai Web App (Anyone) dengan versi terbaru.');
-        }
+        try { data = JSON.parse(text); } catch { throw new Error('Respons server bukan JSON valid.'); }
         if (!res.ok || data.status === 'error') {
+          if (data.code === 'VERSION_CONFLICT' && Number.isInteger(Number(data.current_version))) {
+            throw new Error(`${data.message} (Server saat ini di v${data.current_version})`);
+          }
           throw new Error(data.message || `HTTP ${res.status}`);
+        }
+        if (Number.isInteger(Number(data.version))) {
+          dbVersion = Number(data.version);
+          localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
         }
         saveDbLocal();
         updateSyncBadge('Google Drive');
-        renderAll();
-        if (!silentModal && msgEl) {
-          msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive.`;
-        }
-        showToast('Data berhasil disimpan ke Google Drive.');
-        return true;
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive (v${dbVersion}).`;
+        showToast(`Data berhasil disimpan ke Google Drive (v${dbVersion}).`);
       } catch (err) {
-        const errMsg = err && err.message ? err.message : 'Gagal terhubung ke Google Apps Script.';
-        if (!silentModal && msgEl) {
-          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-          msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + errMsg;
-        } else {
-          showToast('Gagal Push ke Drive: ' + errMsg);
-        }
-        return false;
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + err.message;
       }
     }
 
@@ -1795,7 +1313,10 @@
           db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
           db.logs = Array.isArray(data.logs) ? data.logs : [];
           db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
-          db.auditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : [];
+          if (Number.isInteger(Number(data.version))) {
+            dbVersion = Number(data.version);
+            localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+          }
           saveDbLocal();
           updateSyncBadge('GitHub Repo');
           renderAll();
@@ -1814,7 +1335,7 @@
         showToast('Menyinkronkan dari Google Drive...');
         const ok = await pullFromGoogleDrive(false);
         if (ok) {
-          showToast(`Google Drive Sync berhasil (${sumUnits(db.assets)} unit).`);
+          showToast(`Google Drive Sync berhasil (${sumUnits(db.assets)} unit, v${dbVersion}).`);
           return;
         }
       }
@@ -1876,7 +1397,6 @@
 
     function init() {
       initPinLock();
-      // Populate bidang dropdowns
       ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1887,16 +1407,13 @@
         });
       });
 
-      // Nav
       document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-      // KPI clicks
       document.getElementById('kpi-card-total').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'ALL'; switchTab('register'); });
       document.getElementById('kpi-card-normal').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Normal / Operasi'; switchTab('register'); });
       document.getElementById('kpi-card-issue').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Warning / Perlu Perhatian'; switchTab('register'); });
       document.getElementById('kpi-card-k3').addEventListener('click', () => switchTab('certification'));
 
-      // Filters
       document.getElementById('dash-filter-stasiun').addEventListener('change', renderDashboard);
       document.getElementById('dash-filter-bidang').addEventListener('change', renderDashboard);
       const pmMonthEl = document.getElementById('dash-pm-month');
@@ -1909,12 +1426,7 @@
       document.getElementById('reg-filter-bidang').addEventListener('change', renderRegister);
       document.getElementById('reg-filter-status').addEventListener('change', renderRegister);
       document.getElementById('f-bidang').addEventListener('change', toggleK3FormFields);
-      document.getElementById('log-asset-id').addEventListener('change', () => toggleLogJumlahUnitField());
-      const pmStEl = document.getElementById('pm-sched-filter-stasiun');
-      if (pmStEl) pmStEl.addEventListener('change', renderPmSchedule);
-      const pmSpEl = document.getElementById('pm-sched-filter-status');
-      if (pmSpEl) pmSpEl.addEventListener('change', renderPmSchedule);
-      // Buttons
+
       document.getElementById('btn-add-asset').addEventListener('click', openAddAssetModal);
       document.getElementById('btn-add-log').addEventListener('click', openAddLogModal);
       document.getElementById('btn-export-log-xlsx').addEventListener('click', exportLogsExcelXlsx);
@@ -1922,8 +1434,6 @@
       document.getElementById('btn-add-wo').addEventListener('click', openAddWoModal);
       document.getElementById('btn-export-wo-xlsx').addEventListener('click', exportWoExcelXlsx);
       document.getElementById('btn-import-wo-xlsx').addEventListener('click', () => document.getElementById('input-import-wo-xlsx').click());
-      const quickPushBtn = document.getElementById('btn-quick-push');
-      if (quickPushBtn) quickPushBtn.addEventListener('click', () => pushToGoogleDrive(true));
       document.getElementById('btn-sync-server').addEventListener('click', handleSyncServer);
       document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
@@ -1940,13 +1450,13 @@
           if (keyEl) keyEl.value = localStorage.getItem(GDRIVE_KEY_KEY) || '';
           const msgEl = document.getElementById('gdrive-msg');
           if (msgEl) msgEl.classList.add('hidden');
+          updateVersionBadge();
           document.getElementById('modal-gdrive').classList.remove('hidden');
         });
       }
       document.getElementById('btn-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
       document.getElementById('side-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
 
-      // Restore Database JSON
       document.getElementById('input-restore-json').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1960,8 +1470,10 @@
             db.assets = parsed.assets.map((item, i) => sanitizeAsset(item, i + 1));
             db.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
             db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
-            db.auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
-            addAuditLog('Database', 'Restore', file.name, `Restore ${sumUnits(db.assets)} unit (${db.assets.length} baris aset).`);
+            if (Number.isInteger(Number(parsed.version))) {
+              dbVersion = Number(parsed.version);
+              localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+            }
             saveDbLocal();
             updateSyncBadge('Restored Backup');
             renderAll();
@@ -1973,12 +1485,12 @@
         };
         reader.readAsText(file);
       });
+
       const btnGdrivePush = document.getElementById('btn-gdrive-push');
-      if (btnGdrivePush) btnGdrivePush.addEventListener('click', () => pushToGoogleDrive(false));
+      if (btnGdrivePush) btnGdrivePush.addEventListener('click', pushToGoogleDrive);
       const btnGdrivePull = document.getElementById('btn-gdrive-pull');
       if (btnGdrivePull) btnGdrivePull.addEventListener('click', () => pullFromGoogleDrive(true));
 
-      // Import Excel Asset Register
       document.getElementById('input-import-xlsx').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2006,7 +1518,6 @@
               if (idx >= 0) db.assets[idx] = item;
               else db.assets.push(item);
             });
-            addAuditLog('Asset Register', 'Import Excel', file.name, `Import ${imported.length} baris aset.`);
             saveDbLocal();
             updateSyncBadge('Imported Excel');
             renderAll();
@@ -2019,168 +1530,33 @@
         reader.readAsArrayBuffer(file);
       });
 
-      // Import Excel Maintenance Log
-      document.getElementById('input-import-log-xlsx').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-            const sheetName = wb.SheetNames.includes('Maintenance_Log') ? 'Maintenance_Log' : wb.SheetNames[0];
-            const ws = wb.Sheets[sheetName];
-            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-            const headerRowIdx = rawMatrix.findIndex(row =>
-              Array.isArray(row) && row.some(cell => {
-                const c = String(cell).trim().toLowerCase();
-                return c === 'tanggal' || c === 'asset id' || c === 'asset_id' || c === 'log id';
-              })
-            );
-            const rows = headerRowIdx >= 0
-              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
-              : XLSX.utils.sheet_to_json(ws, { defval: '' });
-
-            const importedLogs = rows
-              .filter(r => r['Asset ID'] || r.asset_id || r['Parameter / Hasil Cek'] || r.param)
-              .map((r, i) => {
-                const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
-                const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
-                const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
-                const asset = db.assets.find(x => x.asset_id === assetId);
-                const rawQty = parseInt(r['Jumlah Unit'] ?? r['Jumlah'] ?? r.jumlah_unit ?? '', 10);
-                return {
-                  log_id: String(r['Log ID'] || r.log_id || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + i + 1).padStart(2, '0')}`).trim(),
-                  tanggal: tgl,
-                  stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
-                  bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
-                  asset_id: assetId,
-                  ...(Number.isFinite(rawQty) && rawQty > 0 ? { jumlah_unit: rawQty } : {}),
-                  param: String(r['Parameter / Hasil Cek'] || r['Parameter'] || r.param || '-').trim(),
-                  status: String(r['Status'] || r.status || 'Normal / Operasi').trim(),
-                  pic: String(r['PIC'] || r.pic || '-').trim(),
-                  catatan: String(r['Catatan'] || r.catatan || '').trim()
-                };
-              });
-
-            if (importedLogs.length === 0) {
-              throw new Error('Tidak ada baris data Maintenance Log yang valid ditemukan.');
-            }
-
-            importedLogs.forEach(item => {
-              const idx = db.logs.findIndex(x => x.log_id === item.log_id);
-              if (idx >= 0) db.logs[idx] = item;
-              else db.logs.unshift(item);
-            });
-
-            addAuditLog('Maintenance Log', 'Import Excel', file.name, `Import ${importedLogs.length} baris log PM.`);
-            saveDbLocal();
-            updateSyncBadge('Imported Log Excel');
-            renderAll();
-            showToast(`Berhasil import ${importedLogs.length} baris Maintenance Log.`);
-          } catch (err) {
-            showToast('Gagal import Log Excel: ' + err.message);
-          }
-          e.target.value = '';
-        };
-        reader.readAsArrayBuffer(file);
-      });
-
-      // Import Excel Laporan Gangguan (WO)
-      document.getElementById('input-import-wo-xlsx').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-            const sheetName = wb.SheetNames.includes('Laporan_Gangguan_CM') ? 'Laporan_Gangguan_CM' : wb.SheetNames[0];
-            const ws = wb.Sheets[sheetName];
-            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-            const headerRowIdx = rawMatrix.findIndex(row =>
-              Array.isArray(row) && row.some(cell => {
-                const c = String(cell).trim().toLowerCase();
-                return c === 'no. wo' || c === 'wo_id' || c === 'asset id' || c === 'asset_id';
-              })
-            );
-            const rows = headerRowIdx >= 0
-              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
-              : XLSX.utils.sheet_to_json(ws, { defval: '' });
-
-            const importedWos = rows
-              .filter(r => r['Deskripsi Gangguan'] || r.deskripsi || r['No. WO'] || r.wo_id || r['Asset ID'] || r.asset_id)
-              .map((r, i) => {
-                const rawDate = r['Tanggal'] || r.tanggal || new Date().toISOString().slice(0, 10);
-                const tgl = normalizeDateStr(rawDate) || String(rawDate).slice(0, 10);
-                const assetId = String(r['Asset ID'] || r.asset_id || '').trim();
-                const asset = db.assets.find(x => x.asset_id === assetId);
-                return {
-                  wo_id: String(r['No. WO'] || r.wo_id || `WO-${tgl.replace(/-/g, '')}-${String(db.workOrders.length + i + 1).padStart(2, '0')}`).trim(),
-                  tanggal: tgl,
-                  stasiun: String(r['Stasiun'] || r.stasiun || (asset ? asset.stasiun : '-')).trim(),
-                  bidang: String(r['Bidang Pekerjaan'] || r['Bidang'] || r.bidang || (asset ? asset.bidang_pekerjaan : '-')).trim(),
-                  asset_id: assetId,
-                  deskripsi: String(r['Deskripsi Gangguan'] || r['Deskripsi'] || r.deskripsi || '-').trim(),
-                  prioritas: String(r['Prioritas'] || r.prioritas || 'Medium').trim(),
-                  sla: Number(r['SLA (Jam)'] || r.sla) || 24,
-                  status: String(r['Status'] || r.status || 'Open').trim(),
-                  pic: String(r['PIC / Vendor'] || r['PIC'] || r.pic || (asset ? asset.vendor_pic : '-')).trim()
-                };
-              });
-
-            if (importedWos.length === 0) {
-              throw new Error('Tidak ada baris data Laporan Gangguan yang valid ditemukan.');
-            }
-
-            importedWos.forEach(item => {
-              const idx = db.workOrders.findIndex(x => x.wo_id === item.wo_id);
-              if (idx >= 0) db.workOrders[idx] = item;
-              else db.workOrders.unshift(item);
-            });
-
-            addAuditLog('Laporan Gangguan', 'Import Excel', file.name, `Import ${importedWos.length} tiket WO.`);
-            saveDbLocal();
-            updateSyncBadge('Imported WO Excel');
-            renderAll();
-            showToast(`Berhasil import ${importedWos.length} tiket Laporan Gangguan.`);
-          } catch (err) {
-            showToast('Gagal import WO Excel: ' + err.message);
-          }
-          e.target.value = '';
-        };
-        reader.readAsArrayBuffer(file);
-      });
-
-      // Form Save Asset (Tambah / Edit)
       document.getElementById('form-asset').addEventListener('submit', e => {
         e.preventDefault();
         const editId = document.getElementById('asset-edit-mode').value.trim();
         const assetId = document.getElementById('f-asset-id').value.trim();
-        const bidang = document.getElementById('f-bidang').value;
-        const isBangunan = bidang === 'Pemeliharaan Bangunan';
         const parsedQty = parseInt(document.getElementById('f-jumlah-unit').value, 10);
         const item = {
           asset_id: assetId,
           stasiun: document.getElementById('f-stasiun').value,
-          bidang_pekerjaan: bidang,
+          bidang_pekerjaan: document.getElementById('f-bidang').value,
           sub_sistem: document.getElementById('f-subsistem').value.trim() || '-',
           nama_aset: document.getElementById('f-nama').value.trim(),
           merk_tipe: document.getElementById('f-merk').value.trim() || '-',
-          kapasitas: isBangunan ? '-' : (document.getElementById('f-kapasitas').value.trim() || '-'),
+          kapasitas: document.getElementById('f-kapasitas').value.trim() || '-',
           lokasi_zona: document.getElementById('f-lokasi').value.trim() || '-',
-          tahun_operasi: isBangunan ? '' : (Number(document.getElementById('f-tahun').value) || 2022),
-          jumlah_unit: isBangunan ? 1 : (Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1),
+          tahun_operasi: Number(document.getElementById('f-tahun').value) || 2022,
+          jumlah_unit: Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
           vendor_pic: document.getElementById('f-vendor').value.trim() || '-',
           status_operasi: normalizeStatusOperasi(document.getElementById('f-status').value),
           kondisi_fisik: document.getElementById('f-kondisi').value.trim() || 'Baik (100%)',
-          no_sertifikat_k3: isBangunan ? 'Belum Input' : (document.getElementById('f-k3-no').value.trim() || 'Belum Input'),
-          tgl_expired_k3: isBangunan ? '' : normalizeDateStr(document.getElementById('f-k3-exp').value)
+          no_sertifikat_k3: document.getElementById('f-k3-no').value.trim() || 'Belum Input',
+          tgl_expired_k3: normalizeDateStr(document.getElementById('f-k3-exp').value)
         };
 
         if (editId) {
           const idx = db.assets.findIndex(x => x.asset_id === editId);
           if (idx >= 0) db.assets[idx] = item;
           else db.assets.push(item);
-          addAuditLog('Asset Register', 'Edit', assetId, `Perbarui aset ${item.nama_aset} (${item.status_operasi}).`);
           showToast(`Aset ${assetId} berhasil diperbarui.`);
         } else {
           const exists = db.assets.some(x => x.asset_id.toLowerCase() === assetId.toLowerCase());
@@ -2189,7 +1565,6 @@
             return;
           }
           db.assets.unshift(item);
-          addAuditLog('Asset Register', 'Tambah', assetId, `Tambah aset baru ${item.nama_aset} (${item.stasiun}).`);
           showToast(`Aset baru ${assetId} berhasil ditambahkan.`);
         }
 
@@ -2199,85 +1574,30 @@
         renderAll();
       });
 
-      // Hapus Aset
-      const delAssetBtn = document.getElementById('btn-delete-asset');
-      if (delAssetBtn) {
-        delAssetBtn.addEventListener('click', () => {
-          const editId = document.getElementById('asset-edit-mode').value.trim();
-          if (!editId) return;
-          if (!confirm(`Hapus aset "${editId}" dari daftar?`)) return;
-          db.assets = db.assets.filter(x => x.asset_id !== editId);
-          addAuditLog('Asset Register', 'Hapus', editId, `Aset ${editId} dihapus dari database.`);
-          saveDbLocal();
-          document.getElementById('modal-asset').classList.add('hidden');
-          updateSyncBadge('Local (Belum Sync)');
-          renderAll();
-          showToast(`Aset ${editId} berhasil dihapus.`);
-        });
-      }
-
-      // Form Save Maintenance Log
       document.getElementById('form-log').addEventListener('submit', e => {
         e.preventDefault();
-        const editId = document.getElementById('log-edit-id').value.trim();
         const assetId = document.getElementById('log-asset-id').value;
         const asset = db.assets.find(x => x.asset_id === assetId);
         const tgl = document.getElementById('log-tanggal').value;
-        const isHvac = !!(asset && isHvacBidang(asset.bidang_pekerjaan));
-        const parsedLogQty = parseInt(document.getElementById('log-jumlah-unit').value, 10);
-        const checklist = collectLogChecklist();
-        const manualParam = document.getElementById('log-param').value.trim();
-        const summaryFromChecklist = checklist
-          .filter(c => c.hasil || c.status !== 'OK')
-          .map(c => `${c.item}: ${c.hasil || '-'} (${c.status})`)
-          .join('; ');
-        const logObj = {
-          log_id: editId || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + 1).padStart(2, '0')}`,
+        const newLog = {
+          log_id: `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + 1).padStart(2, '0')}`,
           tanggal: tgl,
           stasiun: asset ? asset.stasiun : '-',
           bidang: asset ? asset.bidang_pekerjaan : '-',
           asset_id: assetId,
-          ...(isHvac ? { jumlah_unit: Number.isFinite(parsedLogQty) && parsedLogQty > 0 ? parsedLogQty : 1 } : {}),
-          ...(checklist.length > 0 ? { checklist } : {}),
-          param: manualParam || summaryFromChecklist || 'Pemeriksaan PM selesai',
+          param: document.getElementById('log-param').value.trim(),
           status: document.getElementById('log-status').value,
           pic: document.getElementById('log-pic').value.trim(),
           catatan: document.getElementById('log-catatan').value.trim()
         };
-        if (editId) {
-          const idx = db.logs.findIndex(x => x.log_id === editId);
-          if (idx >= 0) db.logs[idx] = logObj;
-          else db.logs.unshift(logObj);
-          addAuditLog('Maintenance Log', 'Edit', logObj.log_id, `Perbarui log PM untuk ${assetId} (${logObj.status}).`);
-        } else {
-          db.logs.unshift(logObj);
-          addAuditLog('Maintenance Log', 'Tambah', logObj.log_id, `Tambah log PM untuk ${assetId} (${logObj.pic}).`);
-        }
+        db.logs.unshift(newLog);
         saveDbLocal();
         document.getElementById('modal-log').classList.add('hidden');
         updateSyncBadge('Local (Belum Sync)');
         renderAll();
-        showToast(editId ? `Log pemeliharaan ${logObj.log_id} berhasil diperbarui.` : `Log pemeliharaan untuk ${assetId} berhasil disimpan.`);
+        showToast(`Log pemeliharaan untuk ${assetId} berhasil disimpan.`);
       });
 
-      // Hapus Maintenance Log
-      const delLogBtn = document.getElementById('btn-delete-log');
-      if (delLogBtn) {
-        delLogBtn.addEventListener('click', () => {
-          const editId = document.getElementById('log-edit-id').value.trim();
-          if (!editId) return;
-          if (!confirm(`Hapus Maintenance Log "${editId}"?`)) return;
-          db.logs = db.logs.filter(x => x.log_id !== editId);
-          addAuditLog('Maintenance Log', 'Hapus', editId, `Log PM ${editId} dihapus.`);
-          saveDbLocal();
-          document.getElementById('modal-log').classList.add('hidden');
-          updateSyncBadge('Local (Belum Sync)');
-          renderAll();
-          showToast(`Maintenance Log ${editId} berhasil dihapus.`);
-        });
-      }
-
-      // Form Save Work Order (Laporan Gangguan)
       document.getElementById('form-wo').addEventListener('submit', e => {
         e.preventDefault();
         const editId = document.getElementById('wo-edit-id').value.trim();
@@ -2301,12 +1621,9 @@
           const idx = db.workOrders.findIndex(x => x.wo_id === editId);
           if (idx >= 0) db.workOrders[idx] = woObj;
           else db.workOrders.unshift(woObj);
-          addAuditLog('Laporan Gangguan', 'Edit', woObj.wo_id, `Update status WO ${assetId} menjadi ${status}.`);
         } else {
           db.workOrders.unshift(woObj);
-          addAuditLog('Laporan Gangguan', 'Tambah', woObj.wo_id, `Buat tiket gangguan untuk ${assetId} (${woObj.prioritas}).`);
         }
-        // Sinkronisasi status aset jika ada tiket aktif / semua sudah Closed
         if (asset) {
           const hasOtherOpen = db.workOrders.some(w => w.asset_id === assetId && w.status !== 'Closed');
           asset.status_operasi = hasOtherOpen ? 'Warning / Perlu Perhatian' : 'Normal / Operasi';
@@ -2318,32 +1635,6 @@
         showToast(editId ? `Laporan gangguan ${woObj.wo_id} diperbarui (${status}).` : `Laporan gangguan ${woObj.wo_id} berhasil dibuat.`);
       });
 
-      // Hapus Work Order (Laporan Gangguan)
-      const delWoBtn = document.getElementById('btn-delete-wo');
-      if (delWoBtn) {
-        delWoBtn.addEventListener('click', () => {
-          const editId = document.getElementById('wo-edit-id').value.trim();
-          if (!editId) return;
-          if (!confirm(`Hapus Laporan Gangguan "${editId}"?`)) return;
-          const target = db.workOrders.find(x => x.wo_id === editId);
-          db.workOrders = db.workOrders.filter(x => x.wo_id !== editId);
-          if (target && target.asset_id) {
-            const asset = db.assets.find(x => x.asset_id === target.asset_id);
-            if (asset) {
-              const hasOtherOpen = db.workOrders.some(w => w.asset_id === target.asset_id && w.status !== 'Closed');
-              asset.status_operasi = hasOtherOpen ? 'Warning / Perlu Perhatian' : 'Normal / Operasi';
-            }
-          }
-          addAuditLog('Laporan Gangguan', 'Hapus', editId, `Tiket gangguan ${editId} dihapus.`);
-          saveDbLocal();
-          document.getElementById('modal-wo').classList.add('hidden');
-          updateSyncBadge('Local (Belum Sync)');
-          renderAll();
-          showToast(`Laporan gangguan ${editId} berhasil dihapus.`);
-        });
-      }
-
-      // Load saved local data first
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
       if (defaultUrl && !localStorage.getItem(GDRIVE_URL_KEY)) {
         localStorage.setItem(GDRIVE_URL_KEY, defaultUrl);
@@ -2360,7 +1651,6 @@
             db.assets = parsed.assets.map((item, i) => sanitizeAsset(item, i + 1));
             db.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
             db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
-            db.auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
             updateSyncBadge(localStorage.getItem(GDRIVE_URL_KEY) ? 'Google Drive (Cache)' : 'Local Storage');
             renderAll();
             if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
@@ -2371,7 +1661,6 @@
         } catch (e) {}
       }
 
-      // Auto-pull dari Google Drive jika perangkat sudah punya URL & PIN
       if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
         pullFromGoogleDrive(false).then(ok => {
           if (!ok) syncFromRepoJson(false);
@@ -2379,19 +1668,16 @@
         return;
       }
 
-      // Fallback lengkap: gunakan PSF_ASSETS_DATA dari assets.js jika tersedia (102 aset)
       if (window.PSF_ASSETS_DATA && Array.isArray(window.PSF_ASSETS_DATA.assets) && window.PSF_ASSETS_DATA.assets.length > 0) {
         db.assets = window.PSF_ASSETS_DATA.assets.map((item, i) => sanitizeAsset(item, i + 1));
         db.logs = Array.isArray(window.PSF_ASSETS_DATA.logs) ? window.PSF_ASSETS_DATA.logs : [];
         db.workOrders = Array.isArray(window.PSF_ASSETS_DATA.workOrders) ? window.PSF_ASSETS_DATA.workOrders : [];
-        db.auditLogs = [];
         saveDbLocal();
         updateSyncBadge('Built-in Data (102 Aset)');
         renderAll();
         return;
       }
 
-      // If empty localStorage and no assets.js, sync from GitHub repo
       syncFromRepoJson(false);
     }
 
