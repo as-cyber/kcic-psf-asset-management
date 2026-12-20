@@ -292,7 +292,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input type="text" id="reg-search" placeholder="Cari Asset ID, nama, lokasi, merk..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input type="text" id="reg-search" placeholder="Cari Asset ID, nama aset, lokasi, merk..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="reg-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="ALL">Semua Stasiun</option>
             <option value="Stasiun Halim">Stasiun Halim</option>
@@ -319,8 +319,8 @@
                 <th class="py-3 px-4">Stasiun &amp; Lokasi</th>
                 <th class="py-3 px-4">Bidang &amp; Sub-Sistem</th>
                 <th class="py-3 px-4">Nama Aset &amp; Spesifikasi</th>
-                <th class="py-3 px-4">Status</th>
-                <th id="reg-th-k3" class="py-3 px-4">SERTIFIKASI</th>
+                <th class="py-3 px-4">Status Operasi</th>
+                <th id="reg-th-k3" class="py-3 px-4">Sertifikasi K3</th>
                 <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
@@ -333,7 +333,7 @@
       <section id="view-pmschedule" class="hidden space-y-4">
         <div>
           <h1 class="text-xl font-extrabold text-slate-900">PM Schedule</h1>
-          <p class="text-xs text-slate-500">Jadwal pemeliharaan berkala otomatis berdasarkan riwayat log PM terakhir tiap aset.</p>
+          <p class="text-xs text-slate-500">Jadwal pemeliharaan berkala otomatis berdasarkan log PM terakhir tiap aset.</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -348,7 +348,7 @@
           <select id="pms-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="ALL">Semua Status Jadwal</option>
             <option value="Overdue">Overdue</option>
-            <option value="Due">Due (≤ 7 Hari)</option>
+            <option value="Due">Due</option>
             <option value="Upcoming">Upcoming</option>
             <option value="Belum Pernah PM">Belum Pernah PM</option>
           </select>
@@ -377,21 +377,22 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl font-extrabold text-slate-900">Maintenance Log (PM)</h1>
-            <p class="text-xs text-slate-500">Riwayat pemeliharaan berkala dan hasil checklist pemeriksaan lapangan.</p>
+            <p class="text-xs text-slate-500">Riwayat pemeliharaan berkala dan hasil checklist pemeriksaan terstandar.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-2">
             <input type="file" id="input-import-log-xlsx" accept=".xlsx,.xls" class="hidden" />
-            <button type="button" id="btn-import-log-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
-              <i data-lucide="file-up" class="w-4 h-4"></i> Import Log (.xlsx)
+            <button type="button" id="btn-import-log-xlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import (.xlsx)
             </button>
-            <button type="button" id="btn-export-log-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
-              <i data-lucide="file-down" class="w-4 h-4"></i> Export Log (.xlsx)
+            <button type="button" id="btn-export-log-xlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Export (.xlsx)
             </button>
-            <button type="button" id="btn-add-log" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+            <button type="button" id="btn-add-log" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah Log PM
             </button>
           </div>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="text" id="log-search" placeholder="Cari Asset ID, parameter, catatan, PIC..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="log-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
@@ -405,6 +406,7 @@
             <option value="ALL">Semua Bidang Pekerjaan</option>
           </select>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -423,26 +425,27 @@
         </div>
       </section>
 
-      <!-- VIEW: WORK ORDER -->
+      <!-- VIEW: LAPORAN GANGGUAN (WO) -->
       <section id="view-workorder" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl font-extrabold text-slate-900">Laporan Gangguan (CM)</h1>
-            <p class="text-xs text-slate-500">Pelacakan tiket gangguan, prioritas penanganan, dan status perbaikan.</p>
+            <p class="text-xs text-slate-500">Daftar tiket Corrective Maintenance dan pemantauan prioritas penanganan.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-2">
             <input type="file" id="input-import-wo-xlsx" accept=".xlsx,.xls" class="hidden" />
-            <button type="button" id="btn-import-wo-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
-              <i data-lucide="file-up" class="w-4 h-4"></i> Import WO (.xlsx)
+            <button type="button" id="btn-import-wo-xlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import (.xlsx)
             </button>
-            <button type="button" id="btn-export-wo-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
-              <i data-lucide="file-down" class="w-4 h-4"></i> Export WO (.xlsx)
+            <button type="button" id="btn-export-wo-xlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Export (.xlsx)
             </button>
-            <button type="button" id="btn-add-wo" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
-              <i data-lucide="plus" class="w-4 h-4"></i> Buat Laporan Gangguan
+            <button type="button" id="btn-add-wo" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Buat Laporan
             </button>
           </div>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="text" id="wo-search" placeholder="Cari No. WO, Asset ID, deskripsi, PIC..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="wo-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
@@ -459,6 +462,7 @@
             <option value="Closed">Closed</option>
           </select>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -477,18 +481,21 @@
         </div>
       </section>
 
-      <!-- VIEW: CERTIFICATION -->
+      <!-- VIEW: INSPECTION & CERTIFICATION -->
       <section id="view-certification" class="hidden space-y-4">
-        <h1 class="text-xl font-extrabold text-slate-900">Inspection &amp; Certification (SERTIFIKASI)</h1>
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900">Inspection &amp; Certification</h1>
+          <p class="text-xs text-slate-500">Pemantauan nomor sertifikat dan masa berlaku uji riksa K3 / SLF.</p>
+        </div>
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
                 <th class="py-3 px-4">Asset ID</th>
                 <th class="py-3 px-4">Nama Aset &amp; Stasiun</th>
-                <th class="py-3 px-4">No. SERTIFIKASI</th>
+                <th class="py-3 px-4">No. Sertifikat K3 / SLF</th>
                 <th class="py-3 px-4">Masa Berlaku</th>
-                <th class="py-3 px-4">Status SERTIFIKASI</th>
+                <th class="py-3 px-4">Status</th>
               </tr>
             </thead>
             <tbody id="cert-tbody" class="divide-y divide-slate-100"></tbody>
@@ -497,28 +504,38 @@
       </section>
 
       <!-- VIEW: KEBUTUHAN ALAT / BAHAN -->
-      <section id="view-materials" class="hidden space-y-5">
+      <section id="view-materials" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl font-extrabold text-slate-900">Kebutuhan Alat / Bahan</h1>
             <p class="text-xs text-slate-500">Kelola daftar kebutuhan material/spare part dan status pemenuhannya lintas 4 stasiun.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-2">
             <input type="file" id="input-import-mat-xlsx" accept=".xlsx,.xls" class="hidden" />
-            <button type="button" id="btn-import-mat-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+            <button type="button" id="btn-import-mat-xlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
               <i data-lucide="file-up" class="w-4 h-4"></i> Import (.xlsx)
             </button>
-            <button type="button" id="btn-export-mat-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
-              <i data-lucide="file-down" class="w-4 h-4"></i> Export (.xlsx)
+            <button type="button" id="btn-export-mat-xlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Export (.xlsx)
             </button>
-            <button type="button" id="btn-add-mat" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+            <button type="button" id="btn-add-mat" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kebutuhan
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <input type="text" id="mat-search" placeholder="Cari nama alat/bahan, stasiun, bidang..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <select id="mat-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Stasiun</option>
+            <option value="Stasiun Halim">Stasiun Halim</option>
+            <option value="Stasiun Karawang">Stasiun Karawang</option>
+            <option value="Stasiun Padalarang">Stasiun Padalarang</option>
+            <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
+          </select>
+          <select id="mat-filter-bidang" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Bidang Pekerjaan</option>
+          </select>
           <select id="mat-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="ALL">Semua Status (Total Kebutuhan)</option>
             <option value="TERPENUHI">Sudah Terpenuhi (Terealisasi)</option>
@@ -1434,14 +1451,18 @@
 
     function renderMaterials() {
       const q = (document.getElementById('mat-search')?.value || '').trim().toLowerCase();
+      const fSt = document.getElementById('mat-filter-stasiun')?.value || 'ALL';
+      const fBd = document.getElementById('mat-filter-bidang')?.value || 'ALL';
       const fStat = document.getElementById('mat-filter-status')?.value || 'ALL';
       const mats = (Array.isArray(db.materials) ? db.materials : []).filter(m => {
         const matchQ = !q || [m.nama, m.stasiun, m.bidang, m.keterangan].some(v => String(v || '').toLowerCase().includes(q));
+        const matchSt = fSt === 'ALL' || m.stasiun === fSt;
+        const matchBd = fBd === 'ALL' || m.bidang === fBd;
         let matchStatus = true;
         if (fStat === 'TERPENUHI') matchStatus = m.status === 'Terealisasi';
         else if (fStat === 'BELUM') matchStatus = m.status !== 'Terealisasi';
         else if (fStat !== 'ALL') matchStatus = m.status === fStat;
-        return matchQ && matchStatus;
+        return matchQ && matchSt && matchBd && matchStatus;
       });
       const tbody = document.getElementById('mat-tbody');
       if (!tbody) return;
@@ -1952,7 +1973,7 @@
 
     function init() {
       initPinLock();
-      ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang', 'log-filter-bidang', 'mat-bidang'].forEach(id => {
+      ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang', 'log-filter-bidang', 'mat-bidang', 'mat-filter-bidang'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         BIDANG_LIST.forEach(b => {
@@ -2012,6 +2033,8 @@
       document.getElementById('wo-filter-status').addEventListener('change', renderOthers);
 
       document.getElementById('mat-search').addEventListener('input', renderMaterials);
+      document.getElementById('mat-filter-stasiun').addEventListener('change', renderMaterials);
+      document.getElementById('mat-filter-bidang').addEventListener('change', renderMaterials);
       document.getElementById('mat-filter-status').addEventListener('change', renderMaterials);
 
       document.getElementById('btn-quick-push').addEventListener('click', () => pushToGoogleDrive(true));
