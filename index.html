@@ -311,4 +311,1745 @@
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="bg-
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-4">Asset ID</th>
+                <th class="py-3 px-4">Nama Aset &amp; Stasiun</th>
+                <th class="py-3 px-4">Bidang</th>
+                <th class="py-3 px-4">PM Terakhir</th>
+                <th class="py-3 px-4">Jadwal Berikutnya</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pms-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW: MAINTENANCE LOG -->
+      <section id="view-maintenance" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Maintenance Log</h1>
+            <p class="text-xs text-slate-500">Pencatatan realisasi pemeliharaan berkala (PM) dengan checklist terstandar per bidang.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="input-import-log-xlsx" accept=".xlsx,.xls" class="hidden" />
+            <button type="button" id="btn-import-log-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import Log (.xlsx)
+            </button>
+            <button type="button" id="btn-export-log-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Export Log (.xlsx)
+            </button>
+            <button type="button" id="btn-add-log" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Log PM
+            </button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="log-search" placeholder="Cari Asset ID, parameter, catatan, PIC..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <select id="log-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Stasiun</option>
+            <option value="Stasiun Halim">Stasiun Halim</option>
+            <option value="Stasiun Karawang">Stasiun Karawang</option>
+            <option value="Stasiun Padalarang">Stasiun Padalarang</option>
+            <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
+          </select>
+          <select id="log-filter-bidang" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Bidang Pekerjaan</option>
+          </select>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Asset ID</th>
+                <th class="py-3 px-4">Stasiun &amp; Bidang</th>
+                <th class="py-3 px-4">Parameter &amp; Catatan</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">PIC</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW: WORK ORDER -->
+      <section id="view-workorder" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Laporan Gangguan (CM)</h1>
+            <p class="text-xs text-slate-500">Pelacakan tiket gangguan, prioritas penanganan, dan status perbaikan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="input-import-wo-xlsx" accept=".xlsx,.xls" class="hidden" />
+            <button type="button" id="btn-import-wo-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import WO (.xlsx)
+            </button>
+            <button type="button" id="btn-export-wo-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Export WO (.xlsx)
+            </button>
+            <button type="button" id="btn-add-wo" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Buat Laporan Gangguan
+            </button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="wo-search" placeholder="Cari No. WO, Asset ID, deskripsi, PIC..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <select id="wo-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Stasiun</option>
+            <option value="Stasiun Halim">Stasiun Halim</option>
+            <option value="Stasiun Karawang">Stasiun Karawang</option>
+            <option value="Stasiun Padalarang">Stasiun Padalarang</option>
+            <option value="Stasiun Tegalluar">Stasiun Tegalluar</option>
+          </select>
+          <select id="wo-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Status Tiket</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-4">No. WO</th>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Asset ID &amp; Stasiun</th>
+                <th class="py-3 px-4">Deskripsi Gangguan</th>
+                <th class="py-3 px-4">Prioritas</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="wo-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW: CERTIFICATION -->
+      <section id="view-certification" class="hidden space-y-4">
+        <h1 class="text-xl font-extrabold text-slate-900">Inspection &amp; Certification (SERTIFIKASI)</h1>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-4">Asset ID</th>
+                <th class="py-3 px-4">Nama Aset &amp; Stasiun</th>
+                <th class="py-3 px-4">No. SERTIFIKASI</th>
+                <th class="py-3 px-4">Masa Berlaku</th>
+                <th class="py-3 px-4">Status SERTIFIKASI</th>
+              </tr>
+            </thead>
+            <tbody id="cert-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit Aset -->
+  <div id="modal-asset" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
+        <h3 id="modal-asset-title" class="text-sm font-bold">Tambah / Edit Aset</h3>
+        <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="form-asset" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <input type="hidden" id="asset-edit-mode" value="" />
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Asset ID *</label>
+          <input type="text" id="f-asset-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Stasiun *</label>
+          <select id="f-stasiun" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option>Stasiun Halim</option>
+            <option>Stasiun Karawang</option>
+            <option>Stasiun Padalarang</option>
+            <option>Stasiun Tegalluar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Bidang Pekerjaan *</label>
+          <select id="f-bidang" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Sub-Sistem</label>
+          <input type="text" id="f-subsistem" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-slate-700 mb-1">Nama Aset / Fasilitas *</label>
+          <input type="text" id="f-nama" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Merk / Tipe</label>
+          <input type="text" id="f-merk" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div id="f-kapasitas-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">Kapasitas / Spesifikasi</label>
+          <input type="text" id="f-kapasitas" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Lokasi / Zona</label>
+          <input type="text" id="f-lokasi" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div id="f-tahun-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">Tahun Operasi</label>
+          <input type="number" id="f-tahun" value="2022" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div id="f-jumlah-unit-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">Jumlah Unit *</label>
+          <input type="number" id="f-jumlah-unit" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Vendor / PIC</label>
+          <input type="text" id="f-vendor" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Status Operasi</label>
+          <select id="f-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option>Normal / Operasi</option>
+            <option>Warning / Perlu Perhatian</option>
+            <option>Breakdown / Rusak</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kondisi Fisik</label>
+          <input type="text" id="f-kondisi" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div id="f-k3-no-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">No. SERTIFIKASI</label>
+          <input type="text" id="f-k3-no" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div id="f-k3-exp-wrap">
+          <label class="block font-semibold text-slate-700 mb-1">Masa Berlaku SERTIFIKASI</label>
+          <input type="date" id="f-k3-exp" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2 flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-asset" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Aset</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Maintenance Log -->
+  <div id="modal-log" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
+        <h3 id="modal-log-title" class="text-sm font-bold">Tambah Maintenance Log (PM)</h3>
+        <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-log').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="form-log" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="log-edit-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="log-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status *</label>
+            <select id="log-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option>Normal / Operasi</option>
+              <option>Warning / Perlu Perhatian</option>
+              <option>Breakdown / Rusak</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih Aset *</label>
+          <select id="log-asset-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+
+        <!-- Checklist PM Terstandar -->
+        <div id="log-checklist-wrap" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <p class="font-bold text-slate-700 text-[11px] uppercase tracking-wider">Checklist Pemeriksaan Terstandar</p>
+          <div id="log-checklist-items" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ringkasan Parameter Terukur *</label>
+          <input type="text" id="log-param" required placeholder="Contoh: Tekanan 8.5 Bar, Suhu 22°C, Arus Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Catatan Tambahan</label>
+          <textarea id="log-catatan" rows="2" placeholder="Catatan kondisi atau tindak lanjut..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">PIC / Teknisi *</label>
+          <input type="text" id="log-pic" required placeholder="Contoh: Teknisi MEP GDPS" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-log" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Log</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-log').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Log</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Laporan Gangguan (WO) -->
+  <div id="modal-wo" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
+        <h3 id="modal-wo-title" class="text-sm font-bold">Buat Laporan Gangguan (CM)</h3>
+        <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="form-wo" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="wo-edit-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="wo-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Prioritas *</label>
+            <select id="wo-prioritas" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih Aset *</label>
+          <select id="wo-asset-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Deskripsi Gangguan *</label>
+          <textarea id="wo-deskripsi" rows="3" required placeholder="Jelaskan kendala atau kerusakan yang ditemukan..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status Tiket</label>
+            <select id="wo-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option>Open</option>
+              <option>In Progress</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">PIC / Vendor</label>
+            <input type="text" id="wo-pic" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-wo" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Tiket</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-wo').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700">Simpan Laporan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Google Drive Sync -->
+  <div id="modal-gdrive" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
+        <h3 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i> Google Drive Sync — Database Cloud
+        </h3>
+        <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-gdrive').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 leading-relaxed">
+          Hubungkan aplikasi ini ke file <code class="font-mono font-bold">master_aset.json</code> di Google Drive menggunakan URL Web App dari <strong>Google Apps Script Backend V2.0</strong>.
+          <div class="mt-1.5 text-[11px] font-semibold text-sky-700">Versi Database Lokal: <span id="gdrive-version-badge" class="font-mono">v1</span></div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+          <input type="url" id="gdrive-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          <p class="text-[10px] text-slate-400 mt-1">URL disimpan secara lokal di browser ini.</p>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">PIN / API Key Keamanan</label>
+          <input type="password" id="gdrive-key-input" placeholder="Masukkan PSF_API_KEY" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          <p class="text-[10px] text-slate-400 mt-1">Harus sama dengan <code class="font-mono">PSF_API_KEY</code> di Script Properties Google Apps Script.</p>
+        </div>
+        <div id="gdrive-msg" class="hidden p-3 rounded-xl font-semibold"></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-gdrive-pull" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-sky-300 text-sky-700 font-bold hover:bg-sky-50">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i> Tarik dari Drive
+          </button>
+          <button type="button" id="btn-gdrive-push" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i> Simpan ke Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- Overlay Kunci Akses PIN -->
+  <div id="pin-lock-overlay" class="hidden fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-6 bg-slate-900 text-white text-center space-y-2">
+        <img src="logo-mep-kcic.jpeg" alt="Logo MEP Stasiun KCIC" class="mx-auto w-20 h-20 rounded-full bg-white p-1 object-contain shadow-lg border-2 border-blue-500/40" />
+        <h2 class="text-sm font-extrabold tracking-wide">BIRO PASSENGER FACILITY</h2>
+        <p class="text-[11px] text-slate-400">Masukkan PIN Akses untuk membuka sistem</p>
+      </div>
+      <form id="form-pin-unlock" class="p-6 space-y-4 text-xs">
+        <div>
+          <label for="pin-unlock-input" class="block font-semibold text-slate-700 mb-1.5">PIN Akses</label>
+          <input type="password" id="pin-unlock-input" required autocomplete="off" placeholder="Masukkan PIN Akses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="pin-unlock-error" class="hidden text-[11px] font-semibold text-rose-600 text-center"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+          Buka Sistem
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const BIDANG_LIST = [
+      'Pemeliharaan Bangunan',
+      'Lift & Eskalator',
+      'HVAC Stasiun',
+      'HVAC Tenant',
+      'Elektrikal',
+      'Plumbing (SWP, GTP, SPS, STP)',
+      'Fire Protection',
+      'Penyalur Petir',
+      'Fasilitas Layanan Penumpang'
+    ];
+
+    const EXCLUDED_MONTHLY_PM_BIDANG = [
+      'Penyalur Petir',
+      'Fasilitas Layanan Penumpang'
+    ];
+
+    const PM_CHECKLIST_TEMPLATES = {
+      'HVAC Stasiun': ['Temperatur Supply Air', 'Arus Motor / Kompresor', 'Tekanan Refrigerant', 'Kondisi Filter', 'Drainage & Kondensat'],
+      'HVAC Tenant': ['Temperatur Supply Air', 'Arus Motor / Kompresor', 'Tekanan Refrigerant', 'Kondisi Filter', 'Drainage'],
+      'Lift & Eskalator': ['Fungsi Safety Device', 'Suara / Getaran Motor', 'Kondisi Handrail / Pintu', 'Lampu Indikator & Tombol', 'Kebersihan Pit / Ruang Mesin'],
+      'Fire Protection': ['Tekanan Hydrant / Sprinkler', 'Status Panel FACP', 'Fungsi Pompa (Jockey/Main)', 'Kondisi APAR & Selang', 'Indicator Lamp & Buzzer'],
+      'Elektrikal': ['Tegangan (V) & Arus (A)', 'Suhu Terminal / Panel', 'Kondisi Breaker & MCCB', 'Grounding & Kebersihan Panel', 'Indikator Lampu Panel'],
+      'Plumbing (SWP, GTP, SPS, STP)': ['Tekanan & Debit Air', 'Fungsi Pompa & Pelampung', 'Kebocoran Pipa / Valve', 'Kondisi Bak / Tangki', 'Kualitas Output Air'],
+      'Pemeliharaan Bangunan': ['Kondisi Atap & Plafon', 'Dinding & Keramik Lantai', 'Pintu, Jendela & Kaca', 'Kebersihan Area & Drainase'],
+      'Penyalur Petir': ['Nilai Tahanan Grounding', 'Kondisi Air Terminal / Splitzen', 'Kabel Down Conductor', 'Kotak Bak Kontrol'],
+      'Fasilitas Layanan Penumpang': ['Kebersihan & Kerapian', 'Kelengkapan Komponen', 'Fungsi Mekanis / Elektronik', 'Keamanan Pengguna']
+    };
+
+    const STORAGE_KEY = 'kcic_psf_db_v2';
+    const GDRIVE_URL_KEY = 'kcic_psf_gdrive_url';
+    const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
+    const GDRIVE_VERSION_KEY = 'kcic_psf_gdrive_version';
+    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec';
+    const DEFAULT_GDRIVE_KEY = 'KCIC-PSF-2026';
+    const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
+    const DEFAULT_APP_PIN = '2026';
+
+    let db = { assets: [], logs: [], workOrders: [] };
+    let dbVersion = Number(localStorage.getItem(GDRIVE_VERSION_KEY) || 1);
+    let stationChart = null;
+    let isDirty = false;
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function setDirty(dirty) {
+      isDirty = !!dirty;
+      const btn = document.getElementById('btn-quick-push');
+      if (btn) btn.classList.toggle('hidden', !isDirty);
+    }
+
+    function normalizeStatusOperasi(st) {
+      const s = String(st || '').toLowerCase();
+      if (s.includes('breakdown') || s.includes('rusak') || s.includes('off')) return 'Breakdown / Rusak';
+      if (s.includes('warning') || s.includes('perlu perhatian') || s.includes('gangguan')) return 'Warning / Perlu Perhatian';
+      return 'Normal / Operasi';
+    }
+
+    function normalizeDateStr(v) {
+      if (!v) return '';
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      return '';
+    }
+
+    function sanitizeAsset(raw, fallbackIdx = 1) {
+      const parsedQty = parseInt(
+        raw.jumlah_unit ?? raw['Jumlah Unit'] ?? raw['Jumlah'] ?? raw['Qty'] ?? raw['QTY'] ?? raw['qty'] ?? 1,
+        10
+      );
+      return {
+        asset_id: String(raw.asset_id || raw['Asset ID'] || `AST-${fallbackIdx}`).trim(),
+        stasiun: String(raw.stasiun || raw['Stasiun'] || 'Stasiun Halim').trim(),
+        bidang_pekerjaan: String(raw.bidang_pekerjaan || raw['Bidang Pekerjaan'] || 'Pemeliharaan Bangunan').trim(),
+        sub_sistem: String(raw.sub_sistem || raw['Sub-Sistem'] || '-').trim(),
+        nama_aset: String(raw.nama_aset || raw['Nama Aset / Fasilitas'] || raw['Nama Aset'] || 'Unit Fasilitas').trim(),
+        merk_tipe: String(raw.merk_tipe || raw['Merk / Tipe'] || '-').trim(),
+        kapasitas: String(raw.kapasitas || raw['Kapasitas / Spesifikasi'] || '-').trim(),
+        lokasi_zona: String(raw.lokasi_zona || raw['Lokasi / Zona'] || '-').trim(),
+        tahun_operasi: Number(raw.tahun_operasi || raw['Tahun Operasi']) || 2022,
+        jumlah_unit: Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
+        vendor_pic: String(raw.vendor_pic || raw['Vendor / PIC'] || '-').trim(),
+        status_operasi: normalizeStatusOperasi(raw.status_operasi || raw['Status Operasi']),
+        kondisi_fisik: String(raw.kondisi_fisik || raw['Kondisi Fisik'] || 'Baik (100%)').trim(),
+        no_sertifikat_k3: String(raw.no_sertifikat_k3 || raw['No. Sertifikat K3 / SLF'] || 'Belum Input').trim() || 'Belum Input',
+        tgl_expired_k3: normalizeDateStr(raw.tgl_expired_k3 || raw['Masa Berlaku K3'])
+      };
+    }
+
+    function sumUnits(arr) {
+      return arr.reduce((acc, item) => acc + (Number(item.jumlah_unit) > 0 ? Number(item.jumlah_unit) : 1), 0);
+    }
+
+    function isNoK3Bidang(bidang) {
+      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang' || bidang === 'Pemeliharaan Bangunan';
+    }
+
+    function toggleK3FormFields() {
+      const bidang = document.getElementById('f-bidang').value;
+      const isBangunan = bidang === 'Pemeliharaan Bangunan';
+      const hideK3 = isNoK3Bidang(bidang);
+      document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
+      document.getElementById('f-k3-exp-wrap').classList.toggle('hidden', hideK3);
+      document.getElementById('f-kapasitas-wrap').classList.toggle('hidden', isBangunan);
+      document.getElementById('f-tahun-wrap').classList.toggle('hidden', isBangunan);
+      document.getElementById('f-jumlah-unit-wrap').classList.toggle('hidden', isBangunan);
+      document.getElementById('f-jumlah-unit').required = !isBangunan;
+    }
+
+    function computeK3Info(expStr) {
+      if (!expStr) return { status: 'Belum Input', days: null, cls: 'bg-slate-100 text-slate-600' };
+      const diff = Math.ceil((new Date(expStr) - new Date()) / (1000 * 60 * 60 * 24));
+      if (diff < 0) return { status: 'Expired', days: diff, cls: 'bg-rose-50 text-rose-700 border border-rose-200' };
+      if (diff <= 60) return { status: 'Segera Habis', days: diff, cls: 'bg-amber-50 text-amber-700 border border-amber-200' };
+      return { status: 'Berlaku', days: diff, cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+    }
+
+    function saveDbLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function updateVersionBadge() {
+      const el = document.getElementById('gdrive-version-badge');
+      if (el) el.textContent = `v${dbVersion}`;
+    }
+
+    function updateSyncBadge(sourceLabel) {
+      const badge = document.getElementById('sync-status-badge');
+      const isUnsynced = String(sourceLabel).includes('Belum Sync');
+      setDirty(isUnsynced);
+      badge.className = isUnsynced
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold';
+      const dotColor = isUnsynced ? 'bg-amber-500' : 'bg-emerald-500';
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span> ${sourceLabel} • ${sumUnits(db.assets).toLocaleString('id-ID')} Unit (v${dbVersion})`;
+      updateVersionBadge();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderRegister();
+      renderPmSchedule();
+      renderOthers();
+      renderCertification();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('nav-active');
+          btn.classList.remove('text-slate-300');
+          document.getElementById('header-page-title').textContent = btn.textContent.trim();
+        } else {
+          btn.classList.remove('nav-active');
+          btn.classList.add('text-slate-300');
+        }
+      });
+      renderAll();
+    }
+
+    function renderDashboard() {
+      const fStasiun = document.getElementById('dash-filter-stasiun').value;
+      const fBidang = document.getElementById('dash-filter-bidang').value;
+      const filtered = db.assets.filter(a => (fStasiun === 'ALL' || a.stasiun === fStasiun) && (fBidang === 'ALL' || a.bidang_pekerjaan === fBidang));
+
+      const total = sumUnits(filtered);
+      const normal = sumUnits(filtered.filter(a => a.status_operasi === 'Normal / Operasi'));
+      const warningUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Warning / Perlu Perhatian'));
+      const brokenUnits = sumUnits(filtered.filter(a => a.status_operasi === 'Breakdown / Rusak'));
+      const availPct = total > 0 ? ((normal / total) * 100).toFixed(1) : '0.0';
+
+      let k3Valid = 0, k3Warn = 0, k3Missing = 0;
+      filtered.forEach(a => {
+        if (isNoK3Bidang(a.bidang_pekerjaan)) return;
+        const qty = Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1;
+        const info = computeK3Info(a.tgl_expired_k3);
+        if (info.status === 'Berlaku') k3Valid += qty;
+        else if (info.status === 'Segera Habis' || info.status === 'Expired') k3Warn += qty;
+        else k3Missing += qty;
+      });
+
+      const openWOs = db.workOrders.filter(w => w.status !== 'Closed').length;
+      const openWoAssetIds = new Set(db.workOrders.filter(w => w.status !== 'Closed').map(w => String(w.asset_id || '').trim()));
+      const issueAssets = filtered.filter(a => a.status_operasi !== 'Normal / Operasi' || openWoAssetIds.has(a.asset_id));
+      const issuesDisplay = Math.max(sumUnits(issueAssets), openWOs);
+
+      document.getElementById('kpi-total-assets').textContent = total.toLocaleString('id-ID');
+      document.getElementById('kpi-total-sub').textContent = `${filtered.length} baris lokasi lintas stasiun`;
+      document.getElementById('kpi-normal-assets').textContent = normal.toLocaleString('id-ID');
+      document.getElementById('kpi-availability-pct').textContent = `Availability ${availPct}%`;
+      document.getElementById('kpi-issue-assets').textContent = issuesDisplay.toLocaleString('id-ID');
+      document.getElementById('kpi-open-wo').textContent = `${warningUnits} Warning • ${brokenUnits} Rusak • ${openWOs} Tiket Open`;
+      document.getElementById('kpi-k3-valid').textContent = k3Valid.toLocaleString('id-ID');
+      document.getElementById('kpi-k3-warning').textContent = k3Missing > 0 && k3Warn === 0
+        ? `${k3Missing} Belum input tgl sertifikasi →`
+        : `${k3Warn} Segera habis / Expired (${k3Missing} belum input)`;
+
+      // Bidang breakdown
+      const totalAllUnits = sumUnits(db.assets);
+      const container = document.getElementById('dash-bidang-list');
+      container.innerHTML = '';
+      BIDANG_LIST.forEach(b => {
+        const count = sumUnits(db.assets.filter(a => a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun)));
+        const pct = totalAllUnits > 0 ? Math.round((count / totalAllUnits) * 100) : 0;
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left group';
+        btn.innerHTML = `
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-700 group-hover:text-blue-600">${escapeHtml(b)}</span>
+            <span class="font-bold text-slate-900">${count} unit</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-600 rounded-full" style="width:${pct}%"></div>
+          </div>`;
+        btn.onclick = () => {
+          document.getElementById('reg-filter-bidang').value = b;
+          document.getElementById('reg-filter-status').value = 'ALL';
+          switchTab('register');
+        };
+        container.appendChild(btn);
+      });
+
+      // Realisasi Pemeliharaan Bulanan
+      const pmMonthInput = document.getElementById('dash-pm-month');
+      const selectedMonth = pmMonthInput ? pmMonthInput.value : new Date().toISOString().slice(0, 7);
+      const pmMonthlyList = document.getElementById('dash-pm-monthly-list');
+      if (pmMonthlyList) {
+        const maintainedAssetIds = new Set(
+          db.logs
+            .filter(l => String(l.tanggal || '').startsWith(selectedMonth))
+            .map(l => String(l.asset_id || '').trim())
+        );
+
+        const monthlyBidangs = BIDANG_LIST.filter(b =>
+          !EXCLUDED_MONTHLY_PM_BIDANG.includes(b) && (fBidang === 'ALL' || fBidang === b)
+        );
+
+        let grandTarget = 0;
+        let grandDone = 0;
+        pmMonthlyList.innerHTML = '';
+
+        monthlyBidangs.forEach(b => {
+          const assetsInBidang = db.assets.filter(a =>
+            a.bidang_pekerjaan === b && (fStasiun === 'ALL' || a.stasiun === fStasiun)
+          );
+          const targetUnits = sumUnits(assetsInBidang);
+          const doneUnits = sumUnits(assetsInBidang.filter(a => maintainedAssetIds.has(a.asset_id)));
+          const pct = targetUnits > 0 ? ((doneUnits / targetUnits) * 100) : 0;
+          const pctStr = pct.toFixed(1);
+
+          grandTarget += targetUnits;
+          grandDone += doneUnits;
+
+          const barColor = pct >= 100 ? 'bg-emerald-500' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
+          const badgeCls = pct >= 100
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : (pct > 0 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 p-3.5 bg-slate-50/50 space-y-2';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800 leading-snug">${escapeHtml(b)}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${pctStr}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(pct, 100)}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Terealisasi: <strong class="text-slate-800">${doneUnits.toLocaleString('id-ID')}</strong> unit</span>
+              <span>Target: <strong class="text-slate-800">${targetUnits.toLocaleString('id-ID')}</strong> unit</span>
+            </div>
+          `;
+          pmMonthlyList.appendChild(card);
+        });
+
+        const grandPct = grandTarget > 0 ? ((grandDone / grandTarget) * 100).toFixed(1) : '0.0';
+        const sumCountEl = document.getElementById('dash-pm-summary-count');
+        const sumPctEl = document.getElementById('dash-pm-summary-pct');
+        if (sumCountEl) sumCountEl.textContent = `${grandDone.toLocaleString('id-ID')} / ${grandTarget.toLocaleString('id-ID')} unit`;
+        if (sumPctEl) sumPctEl.textContent = `${grandPct}%`;
+      }
+
+      // Chart
+      const stations = ['Stasiun Halim', 'Stasiun Karawang', 'Stasiun Padalarang', 'Stasiun Tegalluar'];
+      const normalData = stations.map(st => sumUnits(filtered.filter(a => a.stasiun === st && a.status_operasi === 'Normal / Operasi')));
+      const issueData = stations.map(st => sumUnits(filtered.filter(a => a.stasiun === st && a.status_operasi !== 'Normal / Operasi')));
+      const ctx = document.getElementById('chart-stations').getContext('2d');
+      if (stationChart) stationChart.destroy();
+      stationChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Halim', 'Karawang', 'Padalarang', 'Tegalluar'],
+          datasets: [
+            { label: 'Normal / Operasi', data: normalData, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Warning / Gangguan', data: issueData, backgroundColor: '#f59e0b', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderRegister() {
+      const q = document.getElementById('reg-search').value.trim().toLowerCase();
+      const fSt = document.getElementById('reg-filter-stasiun').value;
+      const fBd = document.getElementById('reg-filter-bidang').value;
+      const fSp = document.getElementById('reg-filter-status').value;
+      const hideK3Col = isNoK3Bidang(fBd);
+
+      document.getElementById('reg-th-k3').classList.toggle('hidden', hideK3Col);
+
+      const filtered = db.assets.filter(a => {
+        const matchQ = !q || [a.asset_id, a.nama_aset, a.lokasi_zona, a.merk_tipe, a.sub_sistem].some(v => String(v).toLowerCase().includes(q));
+        return matchQ && (fSt === 'ALL' || a.stasiun === fSt) && (fBd === 'ALL' || a.bidang_pekerjaan === fBd) && (fSp === 'ALL' || a.status_operasi === fSp);
+      });
+
+      document.getElementById('reg-count-label').textContent = `Menampilkan ${sumUnits(filtered)} unit dari ${sumUnits(db.assets)} total unit (${filtered.length} baris lokasi)`;
+      const tbody = document.getElementById('reg-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${hideK3Col ? 6 : 7}" class="py-10 text-center text-slate-400">Tidak ada data aset yang sesuai dengan filter pencarian.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        const hideK3Row = isNoK3Bidang(a.bidang_pekerjaan);
+        const k3 = computeK3Info(a.tgl_expired_k3);
+        const stCls = a.status_operasi === 'Normal / Operasi'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : (a.status_operasi === 'Breakdown / Rusak' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+        const k3Cell = hideK3Col ? '' : (
+          hideK3Row
+            ? `<td class="py-3.5 px-4 whitespace-nowrap text-slate-400">—</td>`
+            : `<td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span>
+                <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(a.tgl_expired_k3 || 'Belum input')}</p>
+              </td>`
+        );
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(a.asset_id)}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-slate-900">${escapeHtml(a.stasiun)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(a.lokasi_zona)}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-slate-800">${escapeHtml(a.bidang_pekerjaan)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(a.sub_sistem)}</p>
+            </td>
+            <td class="py-3.5 px-4 max-w-xs">
+              <p class="font-bold text-slate-900">${escapeHtml(a.nama_aset)} ${Number(a.jumlah_unit) > 1 ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${Number(a.jumlah_unit)} unit</span>` : ''}</p>
+              <p class="text-[11px] text-slate-600">${escapeHtml(a.merk_tipe)} • Th. ${escapeHtml(a.tahun_operasi)}</p>
+              <p class="text-[11px] text-slate-500 truncate" title="${escapeHtml(a.kapasitas)}">${escapeHtml(a.kapasitas)}</p>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${escapeHtml(a.status_operasi)}</span>
+            </td>
+            ${k3Cell}
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button onclick="openEditAssetModal('${escapeHtml(a.asset_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Detail / Edit</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderPmSchedule() {
+      const q = (document.getElementById('pms-search')?.value || '').trim().toLowerCase();
+      const fSt = document.getElementById('pms-filter-stasiun')?.value || 'ALL';
+      const fStat = document.getElementById('pms-filter-status')?.value || 'ALL';
+      const tbody = document.getElementById('pms-tbody');
+      if (!tbody) return;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const lastLogByAsset = {};
+      db.logs.forEach(l => {
+        const id = String(l.asset_id || '').trim();
+        const t = String(l.tanggal || '').trim();
+        if (!id || !t) return;
+        if (!lastLogByAsset[id] || t > lastLogByAsset[id]) {
+          lastLogByAsset[id] = t;
+        }
+      });
+
+      const rows = db.assets
+        .filter(a => a.bidang_pekerjaan !== 'Fasilitas Layanan Penumpang')
+        .map(a => {
+          const intervalDays = a.bidang_pekerjaan === 'Penyalur Petir' ? 365 : 30;
+          const lastPm = lastLogByAsset[a.asset_id] || '';
+          let nextPm = '-';
+          let status = 'Belum Pernah PM';
+          let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+          if (lastPm) {
+            const d = new Date(lastPm);
+            d.setDate(d.getDate() + intervalDays);
+            nextPm = d.toISOString().slice(0, 10);
+            const diff = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+            if (diff < 0) {
+              status = 'Overdue';
+              cls = 'bg-rose-50 text-rose-700 border-rose-200';
+            } else if (diff <= 7) {
+              status = 'Due';
+              cls = 'bg-amber-50 text-amber-700 border-amber-200';
+            } else {
+              status = 'Upcoming';
+              cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            }
+          }
+          return { asset: a, lastPm: lastPm || '-', nextPm, status, cls };
+        })
+        .filter(r => {
+          const matchQ = !q || r.asset.asset_id.toLowerCase().includes(q) || r.asset.nama_aset.toLowerCase().includes(q);
+          return matchQ && (fSt === 'ALL' || r.asset.stasiun === fSt) && (fStat === 'ALL' || r.status === fStat);
+        });
+
+      tbody.innerHTML = rows.length
+        ? rows.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(r.asset.asset_id)}</td>
+              <td class="py-3 px-4"><p class="font-semibold text-slate-900">${escapeHtml(r.asset.nama_aset)}</p><p class="text-[11px] text-slate-500">${escapeHtml(r.asset.stasiun)}</p></td>
+              <td class="py-3 px-4 text-slate-700">${escapeHtml(r.asset.bidang_pekerjaan)}</td>
+              <td class="py-3 px-4 whitespace-nowrap text-slate-600">${escapeHtml(r.lastPm)}</td>
+              <td class="py-3 px-4 whitespace-nowrap font-semibold text-slate-800">${escapeHtml(r.nextPm)}</td>
+              <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${r.cls}">${escapeHtml(r.status)}</span></td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" onclick="openAddLogForAsset('${escapeHtml(r.asset.asset_id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Input PM</button>
+              </td>
+            </tr>`).join('')
+        : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada jadwal PM sesuai filter.</td></tr>`;
+    }
+
+    function renderOthers() {
+      const logQ = (document.getElementById('log-search')?.value || '').trim().toLowerCase();
+      const logSt = document.getElementById('log-filter-stasiun')?.value || 'ALL';
+      const logBd = document.getElementById('log-filter-bidang')?.value || 'ALL';
+      const filteredLogs = db.logs.filter(l => {
+        const matchQ = !logQ || [l.asset_id, l.param, l.catatan, l.pic, l.log_id].some(v => String(v || '').toLowerCase().includes(logQ));
+        return matchQ && (logSt === 'ALL' || l.stasiun === logSt) && (logBd === 'ALL' || l.bidang === logBd);
+      });
+
+      document.getElementById('log-tbody').innerHTML = filteredLogs.length
+        ? filteredLogs.map((l, idx) => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.tanggal)}</td>
+              <td class="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(l.asset_id)}</td>
+              <td class="py-3 px-4">${escapeHtml(l.stasiun)} • ${escapeHtml(l.bidang)}</td>
+              <td class="py-3 px-4">${escapeHtml(l.param)} <span class="text-slate-400">(${escapeHtml(l.catatan || '-')})</span></td>
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.status)}</td>
+              <td class="py-3 px-4">${escapeHtml(l.pic)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" onclick="openEditLogModal('${escapeHtml(l.log_id || idx)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Edit / Hapus</button>
+              </td>
+            </tr>`).join('')
+        : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada log pemeliharaan yang sesuai.</td></tr>`;
+
+      const woQ = (document.getElementById('wo-search')?.value || '').trim().toLowerCase();
+      const woSt = document.getElementById('wo-filter-stasiun')?.value || 'ALL';
+      const woStat = document.getElementById('wo-filter-status')?.value || 'ALL';
+      const filteredWos = db.workOrders.filter(w => {
+        const matchQ = !woQ || [w.wo_id, w.asset_id, w.deskripsi, w.pic].some(v => String(v || '').toLowerCase().includes(woQ));
+        return matchQ && (woSt === 'ALL' || w.stasiun === woSt) && (woStat === 'ALL' || w.status === woStat);
+      });
+
+      document.getElementById('wo-tbody').innerHTML = filteredWos.length
+        ? filteredWos.map(w => {
+            const stCls = w.status === 'Closed'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : (w.status === 'In Progress' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono font-bold whitespace-nowrap">${escapeHtml(w.wo_id)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(w.tanggal)}</td>
+              <td class="py-3 px-4">${escapeHtml(w.asset_id)} (${escapeHtml(w.stasiun)})</td>
+              <td class="py-3 px-4">${escapeHtml(w.deskripsi)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(w.prioritas)}</td>
+              <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${escapeHtml(w.status)}</span></td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" onclick="openEditWoModal('${escapeHtml(w.wo_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 font-semibold text-slate-700">Edit / Hapus</button>
+              </td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada tiket gangguan yang sesuai.</td></tr>`;
+    }
+
+    function renderCertification() {
+      const certAssets = db.assets.filter(a => !isNoK3Bidang(a.bidang_pekerjaan));
+      document.getElementById('cert-tbody').innerHTML = certAssets.length
+        ? certAssets.map(a => {
+            const k3 = computeK3Info(a.tgl_expired_k3);
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono font-bold text-blue-600">${escapeHtml(a.asset_id)}</td>
+              <td class="py-3 px-4"><p class="font-semibold text-slate-900">${escapeHtml(a.nama_aset)}</p><p class="text-[11px] text-slate-500">${escapeHtml(a.stasiun)}</p></td>
+              <td class="py-3 px-4">${escapeHtml(a.no_sertifikat_k3 || 'Belum Input')}</td>
+              <td class="py-3 px-4">${escapeHtml(a.tgl_expired_k3 || '-')}</td>
+              <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${k3.cls}">${escapeHtml(k3.status)}</span></td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data sertifikasi.</td></tr>`;
+    }
+
+    function renderChecklistForAsset(assetId) {
+      const asset = db.assets.find(x => x.asset_id === assetId);
+      const bidang = asset ? asset.bidang_pekerjaan : 'Pemeliharaan Bangunan';
+      const items = PM_CHECKLIST_TEMPLATES[bidang] || ['Kondisi Fisik', 'Fungsi Operasional'];
+      const container = document.getElementById('log-checklist-items');
+      if (!container) return;
+      container.innerHTML = items.map((label, i) => `
+        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <span class="text-[11px] font-medium text-slate-700">${escapeHtml(label)}</span>
+          <select data-chk-label="${escapeHtml(label)}" class="pm-chk-select px-2 py-1 rounded border border-slate-300 text-[11px] font-semibold bg-white">
+            <option value="OK">OK</option>
+            <option value="NG">NG</option>
+            <option value="N/A">N/A</option>
+          </select>
+        </div>`).join('');
+      container.querySelectorAll('.pm-chk-select').forEach(sel => {
+        sel.addEventListener('change', syncChecklistToParam);
+      });
+    }
+
+    function syncChecklistToParam() {
+      const parts = [];
+      document.querySelectorAll('.pm-chk-select').forEach(sel => {
+        parts.push(`${sel.dataset.chkLabel}: ${sel.value}`);
+      });
+      const paramInput = document.getElementById('log-param');
+      if (paramInput && parts.length > 0) {
+        paramInput.value = parts.join(', ');
+      }
+    }
+
+    function openAddAssetModal() {
+      document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (16 Field Standar)';
+      document.getElementById('asset-edit-mode').value = '';
+      document.getElementById('form-asset').reset();
+      document.getElementById('f-jumlah-unit').value = 1;
+      document.getElementById('f-asset-id').readOnly = false;
+      document.getElementById('btn-delete-asset').classList.add('hidden');
+      toggleK3FormFields();
+      document.getElementById('modal-asset').classList.remove('hidden');
+    }
+
+    window.openEditAssetModal = function(assetId) {
+      const a = db.assets.find(x => x.asset_id === assetId);
+      if (!a) return;
+      document.getElementById('modal-asset-title').textContent = `Detail / Edit Aset — ${a.asset_id}`;
+      document.getElementById('asset-edit-mode').value = a.asset_id;
+      document.getElementById('f-asset-id').value = a.asset_id;
+      document.getElementById('f-asset-id').readOnly = true;
+      document.getElementById('f-stasiun').value = a.stasiun;
+      document.getElementById('f-bidang').value = a.bidang_pekerjaan;
+      document.getElementById('f-subsistem').value = a.sub_sistem;
+      document.getElementById('f-nama').value = a.nama_aset;
+      document.getElementById('f-merk').value = a.merk_tipe;
+      document.getElementById('f-kapasitas').value = a.kapasitas;
+      document.getElementById('f-lokasi').value = a.lokasi_zona;
+      document.getElementById('f-tahun').value = a.tahun_operasi;
+      document.getElementById('f-jumlah-unit').value = Number(a.jumlah_unit) > 0 ? Number(a.jumlah_unit) : 1;
+      document.getElementById('f-vendor').value = a.vendor_pic;
+      document.getElementById('f-status').value = a.status_operasi;
+      document.getElementById('f-kondisi').value = a.kondisi_fisik;
+      document.getElementById('f-k3-no').value = a.no_sertifikat_k3;
+      document.getElementById('f-k3-exp').value = a.tgl_expired_k3;
+      document.getElementById('btn-delete-asset').classList.remove('hidden');
+      toggleK3FormFields();
+      document.getElementById('modal-asset').classList.remove('hidden');
+    };
+
+    function populateAssetSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = db.assets.map(a =>
+        `<option value="${escapeHtml(a.asset_id)}">${escapeHtml(a.asset_id)} — ${escapeHtml(a.nama_aset)} (${escapeHtml(a.stasiun)})</option>`
+      ).join('');
+    }
+
+    function openAddLogModal() {
+      document.getElementById('modal-log-title').textContent = 'Tambah Maintenance Log (PM)';
+      document.getElementById('log-edit-id').value = '';
+      document.getElementById('form-log').reset();
+      document.getElementById('log-tanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('btn-delete-log').classList.add('hidden');
+      populateAssetSelect('log-asset-id');
+      const firstId = document.getElementById('log-asset-id').value;
+      renderChecklistForAsset(firstId);
+      syncChecklistToParam();
+      document.getElementById('modal-log').classList.remove('hidden');
+    }
+
+    window.openAddLogForAsset = function(assetId) {
+      openAddLogModal();
+      const sel = document.getElementById('log-asset-id');
+      if (sel) {
+        sel.value = assetId;
+        renderChecklistForAsset(assetId);
+        syncChecklistToParam();
+      }
+    };
+
+    window.openEditLogModal = function(logId) {
+      const l = db.logs.find((x, i) => String(x.log_id || i) === String(logId));
+      if (!l) return;
+      document.getElementById('modal-log-title').textContent = `Edit Log PM — ${l.log_id || l.asset_id}`;
+      document.getElementById('log-edit-id').value = l.log_id || '';
+      populateAssetSelect('log-asset-id');
+      document.getElementById('log-tanggal').value = l.tanggal || new Date().toISOString().slice(0, 10);
+      document.getElementById('log-status').value = l.status || 'Normal / Operasi';
+      document.getElementById('log-asset-id').value = l.asset_id || '';
+      renderChecklistForAsset(l.asset_id || '');
+      document.getElementById('log-param').value = l.param || '';
+      document.getElementById('log-catatan').value = l.catatan || '';
+      document.getElementById('log-pic').value = l.pic || '';
+      document.getElementById('btn-delete-log').classList.remove('hidden');
+      document.getElementById('modal-log').classList.remove('hidden');
+    };
+
+    function openAddWoModal() {
+      document.getElementById('modal-wo-title').textContent = 'Buat Laporan Gangguan (CM)';
+      document.getElementById('wo-edit-id').value = '';
+      document.getElementById('form-wo').reset();
+      document.getElementById('wo-tanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('btn-delete-wo').classList.add('hidden');
+      populateAssetSelect('wo-asset-id');
+      document.getElementById('modal-wo').classList.remove('hidden');
+    }
+
+    window.openEditWoModal = function(woId) {
+      const w = db.workOrders.find(x => x.wo_id === woId);
+      if (!w) return;
+      document.getElementById('modal-wo-title').textContent = `Edit / Hapus Laporan — ${w.wo_id}`;
+      document.getElementById('wo-edit-id').value = w.wo_id;
+      populateAssetSelect('wo-asset-id');
+      document.getElementById('wo-tanggal').value = w.tanggal || new Date().toISOString().slice(0, 10);
+      document.getElementById('wo-prioritas').value = w.prioritas || 'Medium';
+      document.getElementById('wo-asset-id').value = w.asset_id || '';
+      document.getElementById('wo-deskripsi').value = w.deskripsi || '';
+      document.getElementById('wo-status').value = w.status || 'Open';
+      document.getElementById('wo-pic').value = w.pic || '';
+      document.getElementById('btn-delete-wo').classList.remove('hidden');
+      document.getElementById('modal-wo').classList.remove('hidden');
+    };
+
+    function exportExcelXlsx() {
+      const headers = [
+        'Asset ID', 'Stasiun', 'Bidang Pekerjaan', 'Sub-Sistem',
+        'Nama Aset / Fasilitas', 'Merk / Tipe', 'Kapasitas / Spesifikasi',
+        'Lokasi / Zona', 'Tahun Operasi', 'Jumlah Unit', 'Vendor / PIC',
+        'Status Operasi', 'Kondisi Fisik', 'No. Sertifikat K3 / SLF', 'Masa Berlaku K3'
+      ];
+      const rows = db.assets.map(a => [
+        a.asset_id, a.stasiun, a.bidang_pekerjaan, a.sub_sistem,
+        a.nama_aset, a.merk_tipe, a.kapasitas, a.lokasi_zona,
+        a.tahun_operasi, a.jumlah_unit, a.vendor_pic, a.status_operasi,
+        a.kondisi_fisik, a.no_sertifikat_k3, a.tgl_expired_k3
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '01_Master_Aset_Semua_Bidang');
+      XLSX.writeFile(wb, `Asset_Register_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Asset Register berhasil.');
+    }
+
+    function exportLogsExcelXlsx() {
+      const headers = ['Log ID', 'Tanggal', 'Stasiun', 'Bidang', 'Asset ID', 'Parameter', 'Status', 'PIC', 'Catatan'];
+      const rows = db.logs.map(l => [l.log_id || '', l.tanggal, l.stasiun, l.bidang, l.asset_id, l.param, l.status, l.pic, l.catatan || '']);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Maintenance_Log');
+      XLSX.writeFile(wb, `Maintenance_Log_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Maintenance Log berhasil.');
+    }
+
+    function exportWoExcelXlsx() {
+      const headers = ['No. WO', 'Tanggal', 'Stasiun', 'Bidang', 'Asset ID', 'Deskripsi Gangguan', 'Prioritas', 'SLA (Jam)', 'Status', 'PIC / Vendor'];
+      const rows = db.workOrders.map(w => [w.wo_id, w.tanggal, w.stasiun, w.bidang, w.asset_id, w.deskripsi, w.prioritas, w.sla || 24, w.status, w.pic || '']);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Gangguan');
+      XLSX.writeFile(wb, `Laporan_Gangguan_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Laporan Gangguan berhasil.');
+    }
+
+    function exportJsonFile() {
+      const payload = {
+        schema_version: 2,
+        version: dbVersion,
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        updated_at: new Date().toISOString(),
+        total_assets: db.assets.length,
+        total_units: sumUnits(db.assets),
+        assets: db.assets,
+        logs: db.logs,
+        workOrders: db.workOrders
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'master_aset.json';
+      a.click();
+      showToast('Export master_aset.json berhasil.');
+    }
+
+    function backupDatabaseJson() {
+      const ts = new Date().toISOString().slice(0, 10);
+      const payload = {
+        schema_version: 2,
+        version: dbVersion,
+        app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+        backup_at: new Date().toISOString(),
+        total_assets: db.assets.length,
+        total_units: sumUnits(db.assets),
+        assets: db.assets,
+        logs: db.logs,
+        workOrders: db.workOrders
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_kcic_psf_${ts}.json`;
+      a.click();
+      showToast(`Backup berhasil! (${sumUnits(db.assets)} unit, ${db.logs.length} log, ${db.workOrders.length} WO)`);
+    }
+
+    async function pullFromGoogleDrive(showMsg = true) {
+      const urlInput = document.getElementById('gdrive-url-input');
+      const keyInput = document.getElementById('gdrive-key-input');
+      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
+      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
+      const msgEl = document.getElementById('gdrive-msg');
+
+      if (!url || !key) {
+        if (showMsg && msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
+        }
+        return false;
+      }
+
+      localStorage.setItem(GDRIVE_URL_KEY, url);
+      localStorage.setItem(GDRIVE_KEY_KEY, key);
+
+      if (showMsg && msgEl) {
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+        msgEl.textContent = 'Menarik data dari Google Drive...';
+      }
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}key=${encodeURIComponent(key)}&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch { throw new Error('Respons server bukan JSON valid.'); }
+        if (!res.ok || data.status === 'error') throw new Error(data.message || `HTTP ${res.status}`);
+        if (Array.isArray(data.assets)) {
+          db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
+          db.logs = Array.isArray(data.logs) ? data.logs : [];
+          db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
+          if (Number.isInteger(Number(data.version))) {
+            dbVersion = Number(data.version);
+            localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+          }
+          saveDbLocal();
+          updateSyncBadge('Google Drive');
+          renderAll();
+          if (showMsg && msgEl) {
+            msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris, v${dbVersion}) ditarik dari Google Drive.`;
+          }
+          return true;
+        }
+      } catch (err) {
+        if (showMsg && msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = 'Gagal menarik dari Google Drive: ' + err.message;
+        }
+      }
+      return false;
+    }
+
+    async function pushToGoogleDrive(fromQuickBtn = false) {
+      const urlInput = document.getElementById('gdrive-url-input');
+      const keyInput = document.getElementById('gdrive-key-input');
+      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+      const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
+      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
+      const msgEl = document.getElementById('gdrive-msg');
+      if (!url || !key) {
+        const errText = 'URL Web App dan PIN wajib diisi.';
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = errText;
+        }
+        showToast(errText);
+        return;
+      }
+
+      localStorage.setItem(GDRIVE_URL_KEY, url);
+      localStorage.setItem(GDRIVE_KEY_KEY, key);
+
+      if (msgEl && !fromQuickBtn) {
+        msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+        msgEl.textContent = `Menyimpan data (expected_version: v${dbVersion}) ke Google Drive...`;
+      } else {
+        showToast(`Menyimpan ke Google Drive (v${dbVersion})...`);
+      }
+
+      try {
+        const payload = {
+          action: 'save',
+          apiKey: key,
+          expected_version: Number.isInteger(Number(dbVersion)) ? Number(dbVersion) : 1,
+          app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
+          updated_at: new Date().toISOString(),
+          total_assets: db.assets.length,
+          total_units: sumUnits(db.assets),
+          assets: db.assets,
+          logs: db.logs,
+          workOrders: db.workOrders
+        };
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch { throw new Error('Respons server bukan JSON valid.'); }
+        if (!res.ok || data.status === 'error') {
+          if (data.code === 'VERSION_CONFLICT' && Number.isInteger(Number(data.current_version))) {
+            throw new Error(`${data.message} (Server saat ini di v${data.current_version})`);
+          }
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+        if (Number.isInteger(Number(data.version))) {
+          dbVersion = Number(data.version);
+          localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+        }
+        saveDbLocal();
+        updateSyncBadge('Google Drive');
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive (v${dbVersion}).`;
+        }
+        showToast(`Data berhasil disimpan ke Google Drive (v${dbVersion}).`);
+      } catch (err) {
+        if (msgEl) {
+          msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          msgEl.textContent = 'Gagal menyimpan ke Google Drive: ' + err.message;
+        }
+        showToast('Gagal menyimpan ke Drive: ' + err.message);
+      }
+    }
+
+    async function syncFromRepoJson(showMsg = true) {
+      try {
+        const res = await fetch(`./data/master_aset.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('File data/master_aset.json tidak ditemukan.');
+        const data = await res.json();
+        if (Array.isArray(data.assets) && data.assets.length > 0) {
+          db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
+          db.logs = Array.isArray(data.logs) ? data.logs : [];
+          db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
+          if (Number.isInteger(Number(data.version))) {
+            dbVersion = Number(data.version);
+            localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+          }
+          saveDbLocal();
+          updateSyncBadge('GitHub Repo');
+          renderAll();
+          if (showMsg) showToast(`Sinkronisasi GitHub berhasil (${sumUnits(db.assets)} unit).`);
+          return true;
+        }
+      } catch (err) {
+        if (showMsg) showToast('Gagal sinkronisasi GitHub: ' + err.message);
+      }
+      return false;
+    }
+
+    async function handleSyncServer() {
+      const hasGdrive = !!(localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY));
+      if (hasGdrive) {
+        showToast('Menyinkronkan dari Google Drive...');
+        const ok = await pullFromGoogleDrive(false);
+        if (ok) {
+          showToast(`Google Drive Sync berhasil (${sumUnits(db.assets)} unit, v${dbVersion}).`);
+          return;
+        }
+      }
+      await syncFromRepoJson(true);
+    }
+
+    function initPinLock() {
+      const overlay = document.getElementById('pin-lock-overlay');
+      const form = document.getElementById('form-pin-unlock');
+      const input = document.getElementById('pin-unlock-input');
+      const errEl = document.getElementById('pin-unlock-error');
+      const lockBtn = document.getElementById('btn-lock-app');
+
+      function showLock() {
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        if (errEl) errEl.classList.add('hidden');
+        if (input) {
+          input.value = '';
+          setTimeout(() => input.focus(), 100);
+        }
+      }
+
+      if (sessionStorage.getItem(PIN_UNLOCKED_KEY) !== '1') {
+        showLock();
+      }
+
+      if (lockBtn) {
+        lockBtn.addEventListener('click', () => {
+          sessionStorage.removeItem(PIN_UNLOCKED_KEY);
+          showLock();
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const entered = String(input.value || '').trim();
+          const validPins = [DEFAULT_APP_PIN];
+          const gdrivePin = (localStorage.getItem(GDRIVE_KEY_KEY) || '').trim();
+          if (gdrivePin) validPins.push(gdrivePin);
+
+          if (validPins.includes(entered)) {
+            sessionStorage.setItem(PIN_UNLOCKED_KEY, '1');
+            overlay.classList.add('hidden');
+            if (errEl) errEl.classList.add('hidden');
+            showToast('Akses dibuka. Menarik data terbaru dari Google Drive...');
+            pullFromGoogleDrive(false);
+          } else {
+            if (errEl) {
+              errEl.textContent = 'PIN salah. Silakan coba lagi.';
+              errEl.classList.remove('hidden');
+            }
+            if (input) input.select();
+          }
+        });
+      }
+    }
+
+    function init() {
+      initPinLock();
+      ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang', 'log-filter-bidang'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        BIDANG_LIST.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b; opt.textContent = b;
+          el.appendChild(opt);
+        });
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      document.getElementById('kpi-card-total').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'ALL'; switchTab('register'); });
+      document.getElementById('kpi-card-normal').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Normal / Operasi'; switchTab('register'); });
+      document.getElementById('kpi-card-issue').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Warning / Perlu Perhatian'; switchTab('register'); });
+      document.getElementById('kpi-card-k3').addEventListener('click', () => switchTab('certification'));
+
+      document.getElementById('dash-filter-stasiun').addEventListener('change', renderDashboard);
+      document.getElementById('dash-filter-bidang').addEventListener('change', renderDashboard);
+      const pmMonthEl = document.getElementById('dash-pm-month');
+      if (pmMonthEl) {
+        pmMonthEl.value = new Date().toISOString().slice(0, 7);
+        pmMonthEl.addEventListener('change', renderDashboard);
+      }
+      document.getElementById('reg-search').addEventListener('input', renderRegister);
+      document.getElementById('reg-filter-stasiun').addEventListener('change', renderRegister);
+      document.getElementById('reg-filter-bidang').addEventListener('change', renderRegister);
+      document.getElementById('reg-filter-status').addEventListener('change', renderRegister);
+      document.getElementById('f-bidang').addEventListener('change', toggleK3FormFields);
+
+      document.getElementById('pms-search').addEventListener('input', renderPmSchedule);
+      document.getElementById('pms-filter-stasiun').addEventListener('change', renderPmSchedule);
+      document.getElementById('pms-filter-status').addEventListener('change', renderPmSchedule);
+
+      document.getElementById('log-search').addEventListener('input', renderOthers);
+      document.getElementById('log-filter-stasiun').addEventListener('change', renderOthers);
+      document.getElementById('log-filter-bidang').addEventListener('change', renderOthers);
+      document.getElementById('log-asset-id').addEventListener('change', e => {
+        renderChecklistForAsset(e.target.value);
+        syncChecklistToParam();
+      });
+
+      document.getElementById('wo-search').addEventListener('input', renderOthers);
+      document.getElementById('wo-filter-stasiun').addEventListener('change', renderOthers);
+      document.getElementById('wo-filter-status').addEventListener('change', renderOthers);
+
+      document.getElementById('btn-quick-push').addEventListener('click', () => pushToGoogleDrive(true));
+      document.getElementById('btn-add-asset').addEventListener('click', openAddAssetModal);
+      document.getElementById('btn-add-log').addEventListener('click', openAddLogModal);
+      document.getElementById('btn-export-log-xlsx').addEventListener('click', exportLogsExcelXlsx);
+      document.getElementById('btn-import-log-xlsx').addEventListener('click', () => document.getElementById('input-import-log-xlsx').click());
+      document.getElementById('btn-add-wo').addEventListener('click', openAddWoModal);
+      document.getElementById('btn-export-wo-xlsx').addEventListener('click', exportWoExcelXlsx);
+      document.getElementById('btn-import-wo-xlsx').addEventListener('click', () => document.getElementById('input-import-wo-xlsx').click());
+      document.getElementById('btn-sync-server').addEventListener('click', handleSyncServer);
+      document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
+      document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
+      document.getElementById('side-export-json').addEventListener('click', exportJsonFile);
+      document.getElementById('side-backup-json').addEventListener('click', backupDatabaseJson);
+      document.getElementById('side-restore-json').addEventListener('click', () => document.getElementById('input-restore-json').click());
+
+      document.getElementById('btn-delete-asset').addEventListener('click', () => {
+        const editId = document.getElementById('asset-edit-mode').value.trim();
+        if (!editId) return;
+        if (!confirm(`Yakin ingin menghapus aset ${editId}?`)) return;
+        db.assets = db.assets.filter(a => a.asset_id !== editId);
+        saveDbLocal();
+        document.getElementById('modal-asset').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast(`Aset ${editId} berhasil dihapus.`);
+      });
+
+      document.getElementById('btn-delete-log').addEventListener('click', () => {
+        const editId = document.getElementById('log-edit-id').value.trim();
+        if (!editId) return;
+        if (!confirm(`Yakin ingin menghapus log ${editId}?`)) return;
+        db.logs = db.logs.filter(l => String(l.log_id || '') !== editId);
+        saveDbLocal();
+        document.getElementById('modal-log').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast(`Log ${editId} berhasil dihapus.`);
+      });
+
+      document.getElementById('btn-delete-wo').addEventListener('click', () => {
+        const editId = document.getElementById('wo-edit-id').value.trim();
+        if (!editId) return;
+        if (!confirm(`Yakin ingin menghapus tiket gangguan ${editId}?`)) return;
+        const targetWo = db.workOrders.find(w => w.wo_id === editId);
+        db.workOrders = db.workOrders.filter(w => w.wo_id !== editId);
+        if (targetWo) {
+          const asset = db.assets.find(a => a.asset_id === targetWo.asset_id);
+          if (asset) {
+            const hasOtherOpen = db.workOrders.some(w => w.asset_id === targetWo.asset_id && w.status !== 'Closed');
+            asset.status_operasi = hasOtherOpen ? 'Warning / Perlu Perhatian' : 'Normal / Operasi';
+          }
+        }
+        saveDbLocal();
+        document.getElementById('modal-wo').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast(`Tiket ${editId} berhasil dihapus.`);
+      });
+
+      const sideGdriveBtn = document.getElementById('side-gdrive-modal');
+      if (sideGdriveBtn) {
+        sideGdriveBtn.addEventListener('click', () => {
+          const urlEl = document.getElementById('gdrive-url-input');
+          const keyEl = document.getElementById('gdrive-key-input');
+          const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+          if (urlEl) urlEl.value = localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
+          if (keyEl) keyEl.value = localStorage.getItem(GDRIVE_KEY_KEY) || '';
+          const msgEl = document.getElementById('gdrive-msg');
+          if (msgEl) msgEl.classList.add('hidden');
+          updateVersionBadge();
+          document.getElementById('modal-gdrive').classList.remove('hidden');
+        });
+      }
+      document.getElementById('btn-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
+      document.getElementById('side-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
+
+      document.getElementById('input-restore-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '{}'));
+            if (!Array.isArray(parsed.assets)) {
+              throw new Error('Format file backup tidak valid (tidak ada array assets).');
+            }
+            db.assets = parsed.assets.map((item, i) => sanitizeAsset(item, i + 1));
+            db.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+            db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
+            if (Number.isInteger(Number(parsed.version))) {
+              dbVersion = Number(parsed.version);
+              localStorage.setItem(GDRIVE_VERSION_KEY, String(dbVersion));
+            }
+            saveDbLocal();
+            updateSyncBadge('Local (Belum Sync)');
+            renderAll();
+            showToast(`Restore berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) dipulihkan.`);
+          } catch (err) {
+            showToast('Gagal restore backup: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      const btnGdrivePush = document.getElementById('btn-gdrive-push');
+      if (btnGdrivePush) btnGdrivePush.addEventListener('click', () => pushToGoogleDrive(false));
+      const btnGdrivePull = document.getElementById('btn-gdrive-pull');
+      if (btnGdrivePull) btnGdrivePull.addEventListener('click', () => pullFromGoogleDrive(true));
+
+      document.getElementById('input-import-xlsx').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheetName = wb.SheetNames.includes('01_Master_Aset_Semua_Bidang') ? '01_Master_Aset_Semua_Bidang' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headerRowIdx = rawMatrix.findIndex(row =>
+              Array.isArray(row) && row.some(cell => String(cell).trim().toLowerCase() === 'asset id' || String(cell).trim().toLowerCase() === 'asset_id')
+            );
+            const rows = headerRowIdx >= 0
+              ? XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' })
+              : XLSX.utils.sheet_to_json(ws, { defval: '' });
+            const imported = rows
+              .filter(r => r['Asset ID'] || r.asset_id || r['Nama Aset / Fasilitas'] || r.nama_aset)
+              .map((r, i) => sanitizeAsset(r, i + 1));
+            if (imported.length === 0) {
+              throw new Error('Tidak ada baris data aset yang valid ditemukan.');
+            }
+            imported.forEach(item => {
+              const idx = db.assets.findIndex(x => x.asset_id === item.asset_id);
+              if (idx >= 0) db.assets[idx] = item;
+              else db.assets.push(item);
+            });
+            saveDbLocal();
+            updateSyncBadge('Local (Belum Sync)');
+            renderAll();
+            showToast(`Berhasil import ${imported.length} baris aset (${sumUnits(db.assets)} total unit).`);
+          } catch (err) {
+            showToast('Gagal import Excel: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById('form-asset').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('asset-edit-mode').value.trim();
+        const assetId = document.getElementById('f-asset-id').value.trim();
+        const parsedQty = parseInt(document.getElementById('f-jumlah-unit').value, 10);
+        const item = {
+          asset_id: assetId,
+          stasiun: document.getElementById('f-stasiun').value,
+          bidang_pekerjaan: document.getElementById('f-bidang').value,
+          sub_sistem: document.getElementById('f-subsistem').value.trim() || '-',
+          nama_aset: document.getElementById('f-nama').value.trim(),
+          merk_tipe: document.getElementById('f-merk').value.trim() || '-',
+          kapasitas: document.getElementById('f-kapasitas').value.trim() || '-',
+          lokasi_zona: document.getElementById('f-lokasi').value.trim() || '-',
+          tahun_operasi: Number(document.getElementById('f-tahun').value) || 2022,
+          jumlah_unit: Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
+          vendor_pic: document.getElementById('f-vendor').value.trim() || '-',
+          status_operasi: normalizeStatusOperasi(document.getElementById('f-status').value),
+          kondisi_fisik: document.getElementById('f-kondisi').value.trim() || 'Baik (100%)',
+          no_sertifikat_k3: document.getElementById('f-k3-no').value.trim() || 'Belum Input',
+          tgl_expired_k3: normalizeDateStr(document.getElementById('f-k3-exp').value)
+        };
+
+        if (editId) {
+          const idx = db.assets.findIndex(x => x.asset_id === editId);
+          if (idx >= 0) db.assets[idx] = item;
+          else db.assets.push(item);
+          showToast(`Aset ${assetId} berhasil diperbarui.`);
+        } else {
+          const exists = db.assets.some(x => x.asset_id.toLowerCase() === assetId.toLowerCase());
+          if (exists) {
+            showToast(`Gagal: Asset ID "${assetId}" sudah ada.`);
+            return;
+          }
+          db.assets.unshift(item);
+          showToast(`Aset baru ${assetId} berhasil ditambahkan.`);
+        }
+
+        saveDbLocal();
+        document.getElementById('modal-asset').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+      });
+
+      document.getElementById('form-log').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('log-edit-id').value.trim();
+        const assetId = document.getElementById('log-asset-id').value;
+        const asset = db.assets.find(x => x.asset_id === assetId);
+        const tgl = document.getElementById('log-tanggal').value;
+        const logObj = {
+          log_id: editId || `LOG-${tgl.replace(/-/g, '')}-${String(db.logs.length + 1).padStart(2, '0')}`,
+          tanggal: tgl,
+          stasiun: asset ? asset.stasiun : '-',
+          bidang: asset ? asset.bidang_pekerjaan : '-',
+          asset_id: assetId,
+          param: document.getElementById('log-param').value.trim(),
+          status: document.getElementById('log-status').value,
+          pic: document.getElementById('log-pic').value.trim(),
+          catatan: document.getElementById('log-catatan').value.trim()
+        };
+        if (editId) {
+          const idx = db.logs.findIndex(x => String(x.log_id || '') === editId);
+          if (idx >= 0) db.logs[idx] = logObj;
+          else db.logs.unshift(logObj);
+        } else {
+          db.logs.unshift(logObj);
+        }
+        saveDbLocal();
+        document.getElementById('modal-log').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast(editId ? `Log ${logObj.log_id} berhasil diperbarui.` : `Log pemeliharaan untuk ${assetId} berhasil disimpan.`);
+      });
+
+      document.getElementById('form-wo').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('wo-edit-id').value.trim();
+        const assetId = document.getElementById('wo-asset-id').value;
+        const asset = db.assets.find(x => x.asset_id === assetId);
+        const tgl = document.getElementById('wo-tanggal').value;
+        const status = document.getElementById('wo-status').value;
+        const woObj = {
+          wo_id: editId || `WO-${tgl.replace(/-/g, '')}-${String(db.workOrders.length + 1).padStart(2, '0')}`,
+          tanggal: tgl,
+          stasiun: asset ? asset.stasiun : '-',
+          bidang: asset ? asset.bidang_pekerjaan : '-',
+          asset_id: assetId,
+          deskripsi: document.getElementById('wo-deskripsi').value.trim(),
+          prioritas: document.getElementById('wo-prioritas').value,
+          sla: 24,
+          status,
+          pic: document.getElementById('wo-pic').value.trim() || (asset ? asset.vendor_pic : '-')
+        };
+        if (editId) {
+          const idx = db.workOrders.findIndex(x => x.wo_id === editId);
+          if (idx >= 0) db.workOrders[idx] = woObj;
+          else db.workOrders.unshift(woObj);
+        } else {
+          db.workOrders.unshift(woObj);
+        }
+        if (asset) {
+          const hasOtherOpen = db.workOrders.some(w => w.asset_id === assetId && w.status !== 'Closed');
+          asset.status_operasi = hasOtherOpen ? 'Warning / Perlu Perhatian' : 'Normal / Operasi';
+        }
+        saveDbLocal();
+        document.getElementById('modal-wo').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast(editId ? `Laporan gangguan ${woObj.wo_id} diperbarui (${status}).` : `Laporan gangguan ${woObj.wo_id} berhasil dibuat.`);
+      });
+
+      const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
+      if (defaultUrl && !localStorage.getItem(GDRIVE_URL_KEY)) {
+        localStorage.setItem(GDRIVE_URL_KEY, defaultUrl);
+      }
+      if (DEFAULT_GDRIVE_KEY && !localStorage.getItem(GDRIVE_KEY_KEY)) {
+        localStorage.setItem(GDRIVE_KEY_KEY, DEFAULT_GDRIVE_KEY);
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.assets) && parsed.assets.length > 0) {
+            db.assets = parsed.assets.map((item, i) => sanitizeAsset(item, i + 1));
+            db.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+            db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
+            updateSyncBadge(localStorage.getItem(GDRIVE_URL_KEY) ? 'Google Drive (Cache)' : 'Local Storage');
+            renderAll();
+            if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
+              pullFromGoogleDrive(false);
+            }
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
+        pullFromGoogleDrive(false).then(ok => {
+          if (!ok) syncFromRepoJson(false);
+        });
+        return;
+      }
+
+      if (window.PSF_ASSETS_DATA && Array.isArray(window.PSF_ASSETS_DATA.assets) && window.PSF_ASSETS_DATA.assets.length > 0) {
+        db.assets = window.PSF_ASSETS_DATA.assets.map((item, i) => sanitizeAsset(item, i + 1));
+        db.logs = Array.isArray(window.PSF_ASSETS_DATA.logs) ? window.PSF_ASSETS_DATA.logs : [];
+        db.workOrders = Array.isArray(window.PSF_ASSETS_DATA.workOrders) ? window.PSF_ASSETS_DATA.workOrders : [];
+        saveDbLocal();
+        updateSyncBadge('Built-in Data (102 Aset)');
+        renderAll();
+        return;
+      }
+
+      syncFromRepoJson(false);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
