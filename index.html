@@ -504,10 +504,14 @@
             <p class="text-xs text-slate-500">Kelola daftar kebutuhan material/spare part dan status pemenuhannya lintas 4 stasiun.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="input-import-mat-xlsx" accept=".xlsx,.xls" class="hidden" />
+            <button type="button" id="btn-import-mat-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Import (.xlsx)
+            </button>
             <button type="button" id="btn-export-mat-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
               <i data-lucide="file-down" class="w-4 h-4"></i> Export (.xlsx)
             </button>
-            <button type="button" id="btn-add-mat" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+            <button type="button" id="btn-add-mat" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kebutuhan
             </button>
           </div>
@@ -2020,6 +2024,51 @@
       document.getElementById('btn-import-wo-xlsx').addEventListener('click', () => document.getElementById('input-import-wo-xlsx').click());
       document.getElementById('btn-add-mat').addEventListener('click', openAddMatModal);
       document.getElementById('btn-export-mat-xlsx').addEventListener('click', exportMaterialsExcelXlsx);
+      document.getElementById('btn-import-mat-xlsx').addEventListener('click', () => document.getElementById('input-import-mat-xlsx').click());
+      document.getElementById('input-import-mat-xlsx').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            if (!Array.isArray(db.materials)) db.materials = [];
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheetName = wb.SheetNames.includes('Kebutuhan_Alat_Bahan') ? 'Kebutuhan_Alat_Bahan' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            const imported = rows
+              .filter(r => r['Nama Alat / Bahan'] || r['Nama Alat'] || r['Nama'] || r.nama)
+              .map((r, i) => ({
+                id: String(r['ID'] || r.id || `MAT-${Date.now()}-${i + 1}`).trim(),
+                nama: String(r['Nama Alat / Bahan'] || r['Nama Alat'] || r['Nama'] || r.nama || '').trim(),
+                stasiun: String(r['Stasiun'] || r.stasiun || 'Semua Stasiun').trim(),
+                bidang: String(r['Bidang'] || r['Bidang Pekerjaan'] || r.bidang || 'Pemeliharaan Bangunan').trim(),
+                qty: Math.max(1, Number(r['Qty'] || r.qty || 1) || 1),
+                satuan: String(r['Satuan'] || r.satuan || 'Unit').trim(),
+                status: ['Usulan', 'Disetujui', 'Terealisasi'].includes(String(r['Status'] || r.status || '').trim())
+                  ? String(r['Status'] || r.status).trim()
+                  : 'Usulan',
+                keterangan: String(r['Keterangan'] || r.keterangan || '').trim()
+              }));
+            if (imported.length === 0) {
+              throw new Error('Tidak ada baris data kebutuhan yang valid. Pastikan ada kolom "Nama Alat / Bahan".');
+            }
+            imported.forEach(item => {
+              const idx = db.materials.findIndex(x => x.id === item.id);
+              if (idx >= 0) db.materials[idx] = item;
+              else db.materials.unshift(item);
+            });
+            saveDbLocal();
+            updateSyncBadge('Local (Belum Sync)');
+            renderAll();
+            showToast(`Berhasil import ${imported.length} item kebutuhan alat / bahan.`);
+          } catch (err) {
+            showToast('Gagal import Excel: ' + err.message);
+          }
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      });
       document.getElementById('btn-sync-server').addEventListener('click', handleSyncServer);
       document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
