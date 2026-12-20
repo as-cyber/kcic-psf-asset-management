@@ -244,52 +244,55 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <button type="button" id="dash-mat-card-total" class="text-left rounded-xl border border-slate-200 bg-slate-50 p-3.5 hover:border-blue-400 hover:shadow-md transition cursor-pointer">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Item Kebutuhan</p>
               <p id="dash-mat-total-count" class="text-xl font-extrabold text-slate-900 mt-1">0 item</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Seluruh pengajuan alat/bahan</p>
-            </div>
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-3">
+              <p class="text-[11px] text-slate-500 mt-0.5">Seluruh pengajuan alat/bahan • Klik detail →</p>
+            </button>
+            <button type="button" id="dash-mat-card-fulfilled" class="text-left rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-3 hover:border-emerald-400 hover:shadow-md transition cursor-pointer">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Sudah Terpenuhi</p>
                 <p id="dash-mat-fulfilled-count" class="text-xl font-extrabold text-emerald-700 mt-0.5">0 item</p>
-                <p class="text-[11px] text-emerald-700/80 mt-0.5">Status: Terealisasi</p>
+                <p class="text-[11px] text-emerald-700/80 mt-0.5">Status: Terealisasi • Klik detail →</p>
               </div>
               <span class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0"><i data-lucide="package-check" class="w-5 h-5"></i></span>
-            </div>
-            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 flex items-center justify-between gap-3">
+            </button>
+            <button type="button" id="dash-mat-card-pending" class="text-left rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 flex items-center justify-between gap-3 hover:border-amber-400 hover:shadow-md transition cursor-pointer">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Belum Terpenuhi</p>
                 <p id="dash-mat-pending-count" class="text-xl font-extrabold text-amber-700 mt-0.5">0 item</p>
-                <p class="text-[11px] text-amber-700/80 mt-0.5">Usulan / Disetujui</p>
+                <p class="text-[11px] text-amber-700/80 mt-0.5">Usulan / Disetujui • Klik detail →</p>
               </div>
               <span class="p-2.5 rounded-xl bg-amber-100 text-amber-700 shrink-0"><i data-lucide="clock" class="w-5 h-5"></i></span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium">Progres Pemenuhan Kebutuhan Alat / Bahan</span>
+              <span id="dash-mat-fulfill-pct" class="font-bold text-slate-900">0.0%</span>
             </div>
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-600 px-0.5">
-            <span>Progres Pemenuhan Kebutuhan Alat / Bahan</span>
-            <span id="dash-mat-fulfill-pct" class="font-bold text-slate-900">0.0%</span>
-          </div>
-          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div id="dash-mat-fulfill-bar" class="h-full bg-blue-600 rounded-full transition-all" style="width:0%"></div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="dash-mat-fulfill-bar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- VIEW: ASSET REGISTER -->
-      <section id="view-register" class="hidden space-y-5">
+      <section id="view-register" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-xl font-extrabold text-slate-900">Asset Register (9 Bidang Pekerjaan)</h1>
-            <p class="text-xs text-slate-500">Database induk peralatan &amp; fasilitas Biro Passenger Facility lintas stasiun KCIC.</p>
+            <h1 class="text-xl font-extrabold text-slate-900">Asset Register</h1>
+            <p id="reg-count-label" class="text-xs text-slate-500">Menampilkan 0 unit dari 0 total unit</p>
           </div>
-          <button id="btn-add-asset" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+          <button type="button" id="btn-add-asset" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Aset Baru
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input type="text" id="reg-search" autocomplete="off" placeholder="Cari ID, nama aset, lokasi..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input type="text" id="reg-search" placeholder="Cari Asset ID, nama, lokasi, merk..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="reg-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="ALL">Semua Stasiun</option>
             <option value="Stasiun Halim">Stasiun Halim</option>
@@ -308,36 +311,31 @@
           </select>
         </div>
 
-        <div class="flex items-center justify-between text-xs text-slate-500 px-1">
-          <span id="reg-count-label">Menampilkan 0 unit</span>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
-                  <th class="py-3 px-4">Asset ID</th>
-                  <th class="py-3 px-4">Stasiun &amp; Lokasi</th>
-                  <th class="py-3 px-4">Bidang &amp; Sub-Sistem</th>
-                  <th class="py-3 px-4">Nama Aset, Merk &amp; Spesifikasi</th>
-                  <th class="py-3 px-4">Status Operasi</th>
-                  <th id="reg-th-k3" class="py-3 px-4">SERTIFIKASI</th>
-                  <th class="py-3 px-4 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="reg-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-4">Asset ID</th>
+                <th class="py-3 px-4">Stasiun &amp; Lokasi</th>
+                <th class="py-3 px-4">Bidang &amp; Sub-Sistem</th>
+                <th class="py-3 px-4">Nama Aset &amp; Spesifikasi</th>
+                <th class="py-3 px-4">Status</th>
+                <th id="reg-th-k3" class="py-3 px-4">SERTIFIKASI</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="reg-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </section>
 
       <!-- VIEW: PM SCHEDULE -->
       <section id="view-pmschedule" class="hidden space-y-4">
         <div>
-          <h1 class="text-xl font-extrabold text-slate-900">PM Schedule (Jadwal Pemeliharaan Berkala)</h1>
-          <p class="text-xs text-slate-500">Status jadwal otomatis dihitung dari riwayat Maintenance Log terakhir per aset (interval 30 hari untuk sistem bulanan, 365 hari untuk Penyalur Petir).</p>
+          <h1 class="text-xl font-extrabold text-slate-900">PM Schedule</h1>
+          <p class="text-xs text-slate-500">Jadwal pemeliharaan berkala otomatis berdasarkan riwayat log PM terakhir tiap aset.</p>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="text" id="pms-search" placeholder="Cari Asset ID atau nama aset..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="pms-filter-stasiun" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
@@ -349,12 +347,13 @@
           </select>
           <select id="pms-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="ALL">Semua Status Jadwal</option>
-            <option value="Overdue">Overdue (Terlambat)</option>
-            <option value="Due">Due (Hari Ini / ≤ 7 Hari)</option>
-            <option value="Upcoming">Upcoming (Terjadwal)</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Due">Due (≤ 7 Hari)</option>
+            <option value="Upcoming">Upcoming</option>
             <option value="Belum Pernah PM">Belum Pernah PM</option>
           </select>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -377,8 +376,8 @@
       <section id="view-maintenance" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-xl font-extrabold text-slate-900">Maintenance Log</h1>
-            <p class="text-xs text-slate-500">Pencatatan realisasi pemeliharaan berkala (PM) dengan checklist terstandar per bidang.</p>
+            <h1 class="text-xl font-extrabold text-slate-900">Maintenance Log (PM)</h1>
+            <p class="text-xs text-slate-500">Riwayat pemeliharaan berkala dan hasil checklist pemeriksaan lapangan.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="file" id="input-import-log-xlsx" accept=".xlsx,.xls" class="hidden" />
@@ -512,6 +511,18 @@
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kebutuhan
             </button>
           </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="mat-search" placeholder="Cari nama alat/bahan, stasiun, bidang..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <select id="mat-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="ALL">Semua Status (Total Kebutuhan)</option>
+            <option value="TERPENUHI">Sudah Terpenuhi (Terealisasi)</option>
+            <option value="BELUM">Belum Terpenuhi (Usulan / Disetujui)</option>
+            <option value="Usulan">Usulan</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Terealisasi">Terealisasi</option>
+          </select>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
@@ -1418,7 +1429,16 @@
     }
 
     function renderMaterials() {
-      const mats = Array.isArray(db.materials) ? db.materials : [];
+      const q = (document.getElementById('mat-search')?.value || '').trim().toLowerCase();
+      const fStat = document.getElementById('mat-filter-status')?.value || 'ALL';
+      const mats = (Array.isArray(db.materials) ? db.materials : []).filter(m => {
+        const matchQ = !q || [m.nama, m.stasiun, m.bidang, m.keterangan].some(v => String(v || '').toLowerCase().includes(q));
+        let matchStatus = true;
+        if (fStat === 'TERPENUHI') matchStatus = m.status === 'Terealisasi';
+        else if (fStat === 'BELUM') matchStatus = m.status !== 'Terealisasi';
+        else if (fStat !== 'ALL') matchStatus = m.status === fStat;
+        return matchQ && matchStatus;
+      });
       const tbody = document.getElementById('mat-tbody');
       if (!tbody) return;
       tbody.innerHTML = mats.length
@@ -1436,7 +1456,7 @@
               </td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data kebutuhan alat atau bahan. Klik "Tambah Kebutuhan" untuk menambahkan.</td></tr>`;
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data kebutuhan alat atau bahan yang sesuai filter.</td></tr>`;
     }
 
     function openAddMatModal() {
@@ -1945,6 +1965,19 @@
       document.getElementById('kpi-card-issue').addEventListener('click', () => { document.getElementById('reg-filter-status').value = 'Warning / Perlu Perhatian'; switchTab('register'); });
       document.getElementById('kpi-card-k3').addEventListener('click', () => switchTab('certification'));
 
+      document.getElementById('dash-mat-card-total').addEventListener('click', () => {
+        document.getElementById('mat-filter-status').value = 'ALL';
+        switchTab('materials');
+      });
+      document.getElementById('dash-mat-card-fulfilled').addEventListener('click', () => {
+        document.getElementById('mat-filter-status').value = 'TERPENUHI';
+        switchTab('materials');
+      });
+      document.getElementById('dash-mat-card-pending').addEventListener('click', () => {
+        document.getElementById('mat-filter-status').value = 'BELUM';
+        switchTab('materials');
+      });
+
       document.getElementById('dash-filter-stasiun').addEventListener('change', renderDashboard);
       document.getElementById('dash-filter-bidang').addEventListener('change', renderDashboard);
       const pmMonthEl = document.getElementById('dash-pm-month');
@@ -1973,6 +2006,9 @@
       document.getElementById('wo-search').addEventListener('input', renderOthers);
       document.getElementById('wo-filter-stasiun').addEventListener('change', renderOthers);
       document.getElementById('wo-filter-status').addEventListener('change', renderOthers);
+
+      document.getElementById('mat-search').addEventListener('input', renderMaterials);
+      document.getElementById('mat-filter-status').addEventListener('change', renderMaterials);
 
       document.getElementById('btn-quick-push').addEventListener('click', () => pushToGoogleDrive(true));
       document.getElementById('btn-add-asset').addEventListener('click', openAddAssetModal);
