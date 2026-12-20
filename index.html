@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KCIC | Biro Passenger Facility Management System</title>
-  <link rel="icon" type="image/jpeg" href="logo-mep-kcic.jpeg">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -25,12 +24,9 @@
   <aside class="w-full lg:w-64 bg-slate-900 text-slate-200 flex-shrink-0 flex flex-col justify-between">
     <div>
       <div class="p-5 border-b border-slate-800">
-        <div class="flex items-center gap-3 min-w-0">
-          <img src="logo-mep-kcic.jpeg" alt="Logo MEP Stasiun KCIC" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 shadow-sm" />
-          <div class="min-w-0">
-            <p class="text-xs font-extrabold tracking-wide text-white truncate">BIRO PASSENGER FACILITY</p>
-            <p class="text-[10px] text-slate-400 truncate">MANAGEMENT SYSTEM</p>
-          </div>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold tracking-wide text-white truncate">BIRO PASSENGER FACILITY</p>
+          <p class="text-[10px] text-slate-400 truncate">MANAGEMENT SYSTEM</p>
         </div>
       </div>
 
@@ -53,6 +49,9 @@
         </button>
         <button data-tab="certification" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800">
           <i data-lucide="award" class="w-4 h-4"></i> Inspection &amp; Cert.
+        </button>
+        <button data-tab="materials" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800">
+          <i data-lucide="package-plus" class="w-4 h-4"></i> Kebutuhan Alat / Bahan
         </button>
 
         <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Data &amp; Sinkronisasi</p>
@@ -88,8 +87,7 @@
   <div class="flex-1 flex flex-col min-w-0">
     <!-- Top Header -->
     <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
-      <div class="flex items-center gap-2.5 text-sm">
-        <img src="logo-mep-kcic.jpeg" alt="Logo MEP KCIC" class="w-7 h-7 rounded-full bg-white object-contain border border-slate-200 shrink-0" />
+      <div class="flex items-center gap-2 text-sm">
         <span class="text-slate-400 font-medium hidden sm:inline">Biro Passenger Facility /</span>
         <span id="header-page-title" class="font-bold text-slate-900">Dashboard</span>
       </div>
@@ -226,6 +224,55 @@
           </div>
 
           <div id="dash-pm-monthly-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Ringkasan Kebutuhan Alat/Bahan -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="package" class="w-4 h-4 text-emerald-600"></i>
+                Status Kebutuhan Alat / Bahan
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Ringkasan jumlah item kebutuhan alat dan bahan yang sudah dan belum terpenuhi.
+              </p>
+            </div>
+            <button type="button" onclick="switchTab('materials')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">
+              Kelola Alat &amp; Bahan →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Item Kebutuhan</p>
+              <p id="dash-mat-total-count" class="text-xl font-extrabold text-slate-900 mt-1">0 item</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Seluruh pengajuan alat/bahan</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Sudah Terpenuhi</p>
+                <p id="dash-mat-fulfilled-count" class="text-xl font-extrabold text-emerald-700 mt-0.5">0 item</p>
+                <p class="text-[11px] text-emerald-700/80 mt-0.5">Status: Terealisasi</p>
+              </div>
+              <span class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0"><i data-lucide="package-check" class="w-5 h-5"></i></span>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Belum Terpenuhi</p>
+                <p id="dash-mat-pending-count" class="text-xl font-extrabold text-amber-700 mt-0.5">0 item</p>
+                <p class="text-[11px] text-amber-700/80 mt-0.5">Usulan / Disetujui</p>
+              </div>
+              <span class="p-2.5 rounded-xl bg-amber-100 text-amber-700 shrink-0"><i data-lucide="clock" class="w-5 h-5"></i></span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-600 px-0.5">
+            <span>Progres Pemenuhan Kebutuhan Alat / Bahan</span>
+            <span id="dash-mat-fulfill-pct" class="font-bold text-slate-900">0.0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="dash-mat-fulfill-bar" class="h-full bg-blue-600 rounded-full transition-all" style="width:0%"></div>
+          </div>
         </div>
       </section>
 
@@ -446,6 +493,39 @@
               </tr>
             </thead>
             <tbody id="cert-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW: KEBUTUHAN ALAT / BAHAN -->
+      <section id="view-materials" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Kebutuhan Alat / Bahan</h1>
+            <p class="text-xs text-slate-500">Kelola daftar kebutuhan material/spare part dan status pemenuhannya lintas 4 stasiun.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-mat-xlsx" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Export (.xlsx)
+            </button>
+            <button type="button" id="btn-add-mat" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kebutuhan
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-4">Item Alat / Bahan</th>
+                <th class="py-3 px-4">Stasiun &amp; Bidang</th>
+                <th class="py-3 px-4">Qty</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="mat-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -700,14 +780,84 @@
     </div>
   </div>
 
+  <!-- Modal Tambah / Edit Kebutuhan Alat & Bahan -->
+  <div id="modal-mat" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0">
+        <h3 id="modal-mat-title" class="text-sm font-bold">Tambah Kebutuhan Alat / Bahan</h3>
+        <button type="button" aria-label="Tutup" onclick="document.getElementById('modal-mat').classList.add('hidden')" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="form-mat" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="mat-edit-id" value="" />
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Alat / Bahan *</label>
+          <input type="text" id="mat-nama" required placeholder="Contoh: Filter AHU, Freon R410A, Lampu LED Panel" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Stasiun *</label>
+            <select id="mat-stasiun" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option>Semua Stasiun</option>
+              <option>Stasiun Halim</option>
+              <option>Stasiun Karawang</option>
+              <option>Stasiun Padalarang</option>
+              <option>Stasiun Tegalluar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Bidang Pekerjaan *</label>
+            <select id="mat-bidang" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Qty *</label>
+            <input type="number" id="mat-qty" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Satuan *</label>
+            <input type="text" id="mat-satuan" value="Unit" required placeholder="Unit/Pcs/Set/Tabung" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status</label>
+            <select id="mat-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option>Usulan</option>
+              <option>Disetujui</option>
+              <option>Terealisasi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Keterangan</label>
+            <input type="text" id="mat-ket" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-mat" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Item</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="document.getElementById('modal-mat').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700">Simpan Item</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <!-- Overlay Kunci Akses PIN -->
   <div id="pin-lock-overlay" class="hidden fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="p-6 bg-slate-900 text-white text-center space-y-2">
-        <img src="logo-mep-kcic.jpeg" alt="Logo MEP Stasiun KCIC" class="mx-auto w-20 h-20 rounded-full bg-white p-1 object-contain shadow-lg border-2 border-blue-500/40" />
+      <div class="p-6 bg-slate-900 text-white text-center space-y-1.5">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
         <h2 class="text-sm font-extrabold tracking-wide">BIRO PASSENGER FACILITY</h2>
         <p class="text-[11px] text-slate-400">Masukkan PIN Akses untuk membuka sistem</p>
       </div>
@@ -758,15 +908,18 @@
     const GDRIVE_URL_KEY = 'kcic_psf_gdrive_url';
     const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
     const GDRIVE_VERSION_KEY = 'kcic_psf_gdrive_version';
-    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec';
-    const DEFAULT_GDRIVE_KEY = 'KCIC-PSF-2026';
     const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
     const DEFAULT_APP_PIN = '2026';
-
-    let db = { assets: [], logs: [], workOrders: [] };
+    const DEFAULT_GDRIVE_KEY = '';
+    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec';
+    let db = { assets: [], logs: [], workOrders: [], materials: [], rkaBudget: 0 };
     let dbVersion = Number(localStorage.getItem(GDRIVE_VERSION_KEY) || 1);
     let stationChart = null;
     let isDirty = false;
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -878,6 +1031,7 @@
       renderPmSchedule();
       renderOthers();
       renderCertification();
+      renderMaterials();
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
@@ -1023,6 +1177,24 @@
         if (sumCountEl) sumCountEl.textContent = `${grandDone.toLocaleString('id-ID')} / ${grandTarget.toLocaleString('id-ID')} unit`;
         if (sumPctEl) sumPctEl.textContent = `${grandPct}%`;
       }
+
+      // Ringkasan Kebutuhan Alat/Bahan
+      const mats = Array.isArray(db.materials) ? db.materials : [];
+      const fulfilledMats = mats.filter(m => m.status === 'Terealisasi');
+      const pendingMats = mats.filter(m => m.status !== 'Terealisasi');
+      const fulfillPct = mats.length > 0 ? ((fulfilledMats.length / mats.length) * 100) : 0;
+
+      const elTotalCount = document.getElementById('dash-mat-total-count');
+      const elFulfilledCount = document.getElementById('dash-mat-fulfilled-count');
+      const elPendingCount = document.getElementById('dash-mat-pending-count');
+      const elFulfillPct = document.getElementById('dash-mat-fulfill-pct');
+      const elFulfillBar = document.getElementById('dash-mat-fulfill-bar');
+
+      if (elTotalCount) elTotalCount.textContent = `${mats.length} item`;
+      if (elFulfilledCount) elFulfilledCount.textContent = `${fulfilledMats.length} item`;
+      if (elPendingCount) elPendingCount.textContent = `${pendingMats.length} item`;
+      if (elFulfillPct) elFulfillPct.textContent = `${fulfillPct.toFixed(1)}%`;
+      if (elFulfillBar) elFulfillBar.style.width = `${Math.min(Math.max(fulfillPct, 0), 100)}%`;
 
       // Chart
       const stations = ['Stasiun Halim', 'Stasiun Karawang', 'Stasiun Padalarang', 'Stasiun Tegalluar'];
@@ -1243,6 +1415,66 @@
             </tr>`;
           }).join('')
         : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data sertifikasi.</td></tr>`;
+    }
+
+    function renderMaterials() {
+      const mats = Array.isArray(db.materials) ? db.materials : [];
+      const tbody = document.getElementById('mat-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = mats.length
+        ? mats.map(m => {
+            const cls = m.status === 'Terealisasi'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : (m.status === 'Disetujui' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-3 px-4"><p class="font-semibold text-slate-900">${escapeHtml(m.nama)}</p><p class="text-[11px] text-slate-500">${escapeHtml(m.keterangan || '-')}</p></td>
+              <td class="py-3 px-4"><p class="text-slate-800 font-medium">${escapeHtml(m.stasiun)}</p><p class="text-[11px] text-slate-500">${escapeHtml(m.bidang)}</p></td>
+              <td class="py-3 px-4 whitespace-nowrap">${Number(m.qty) || 0} ${escapeHtml(m.satuan || 'Unit')}</td>
+              <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${cls}">${escapeHtml(m.status)}</span></td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" onclick="openEditMatModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 font-semibold text-slate-700">Edit / Hapus</button>
+              </td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data kebutuhan alat atau bahan. Klik "Tambah Kebutuhan" untuk menambahkan.</td></tr>`;
+    }
+
+    function openAddMatModal() {
+      document.getElementById('modal-mat-title').textContent = 'Tambah Kebutuhan Alat / Bahan';
+      document.getElementById('mat-edit-id').value = '';
+      document.getElementById('form-mat').reset();
+      document.getElementById('mat-qty').value = 1;
+      document.getElementById('mat-satuan').value = 'Unit';
+      document.getElementById('btn-delete-mat').classList.add('hidden');
+      document.getElementById('modal-mat').classList.remove('hidden');
+    }
+
+    window.openEditMatModal = function(matId) {
+      const m = (db.materials || []).find(x => x.id === matId);
+      if (!m) return;
+      document.getElementById('modal-mat-title').textContent = `Edit Kebutuhan — ${m.nama}`;
+      document.getElementById('mat-edit-id').value = m.id;
+      document.getElementById('mat-nama').value = m.nama || '';
+      document.getElementById('mat-stasiun').value = m.stasiun || 'Semua Stasiun';
+      document.getElementById('mat-bidang').value = m.bidang || 'Pemeliharaan Bangunan';
+      document.getElementById('mat-qty').value = Number(m.qty) || 1;
+      document.getElementById('mat-satuan').value = m.satuan || 'Unit';
+      document.getElementById('mat-status').value = m.status || 'Usulan';
+      document.getElementById('mat-ket').value = m.keterangan || '';
+      document.getElementById('btn-delete-mat').classList.remove('hidden');
+      document.getElementById('modal-mat').classList.remove('hidden');
+    };
+
+    function exportMaterialsExcelXlsx() {
+      const headers = ['ID', 'Nama Alat / Bahan', 'Stasiun', 'Bidang', 'Qty', 'Satuan', 'Status', 'Keterangan'];
+      const rows = (db.materials || []).map(m => [
+        m.id, m.nama, m.stasiun, m.bidang, Number(m.qty) || 0, m.satuan || 'Unit', m.status, m.keterangan || ''
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Kebutuhan_Alat_Bahan');
+      XLSX.writeFile(wb, `Kebutuhan_Alat_Bahan_KCIC_PSF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Export Excel Kebutuhan Alat / Bahan berhasil.');
     }
 
     function renderChecklistForAsset(assetId) {
@@ -1696,7 +1928,7 @@
 
     function init() {
       initPinLock();
-      ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang', 'log-filter-bidang'].forEach(id => {
+      ['dash-filter-bidang', 'reg-filter-bidang', 'f-bidang', 'log-filter-bidang', 'mat-bidang'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         BIDANG_LIST.forEach(b => {
@@ -1750,6 +1982,8 @@
       document.getElementById('btn-add-wo').addEventListener('click', openAddWoModal);
       document.getElementById('btn-export-wo-xlsx').addEventListener('click', exportWoExcelXlsx);
       document.getElementById('btn-import-wo-xlsx').addEventListener('click', () => document.getElementById('input-import-wo-xlsx').click());
+      document.getElementById('btn-add-mat').addEventListener('click', openAddMatModal);
+      document.getElementById('btn-export-mat-xlsx').addEventListener('click', exportMaterialsExcelXlsx);
       document.getElementById('btn-sync-server').addEventListener('click', handleSyncServer);
       document.getElementById('btn-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
@@ -1799,6 +2033,46 @@
         updateSyncBadge('Local (Belum Sync)');
         renderAll();
         showToast(`Tiket ${editId} berhasil dihapus.`);
+      });
+
+      document.getElementById('btn-delete-mat').addEventListener('click', () => {
+        const editId = document.getElementById('mat-edit-id').value.trim();
+        if (!editId) return;
+        if (!confirm('Yakin ingin menghapus item kebutuhan ini?')) return;
+        db.materials = (db.materials || []).filter(m => m.id !== editId);
+        saveDbLocal();
+        document.getElementById('modal-mat').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast('Item kebutuhan berhasil dihapus.');
+      });
+
+      document.getElementById('form-mat').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!Array.isArray(db.materials)) db.materials = [];
+        const editId = document.getElementById('mat-edit-id').value.trim();
+        const obj = {
+          id: editId || `MAT-${Date.now()}`,
+          nama: document.getElementById('mat-nama').value.trim(),
+          stasiun: document.getElementById('mat-stasiun').value,
+          bidang: document.getElementById('mat-bidang').value,
+          qty: Math.max(1, Number(document.getElementById('mat-qty').value) || 1),
+          satuan: document.getElementById('mat-satuan').value.trim() || 'Unit',
+          status: document.getElementById('mat-status').value,
+          keterangan: document.getElementById('mat-ket').value.trim()
+        };
+        if (editId) {
+          const idx = db.materials.findIndex(x => x.id === editId);
+          if (idx >= 0) db.materials[idx] = obj;
+          else db.materials.unshift(obj);
+        } else {
+          db.materials.unshift(obj);
+        }
+        saveDbLocal();
+        document.getElementById('modal-mat').classList.add('hidden');
+        updateSyncBadge('Local (Belum Sync)');
+        renderAll();
+        showToast(`Kebutuhan "${obj.nama}" berhasil disimpan.`);
       });
 
       const sideGdriveBtn = document.getElementById('side-gdrive-modal');
@@ -2019,6 +2293,8 @@
             db.assets = parsed.assets.map((item, i) => sanitizeAsset(item, i + 1));
             db.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
             db.workOrders = Array.isArray(parsed.workOrders) ? parsed.workOrders : [];
+            db.materials = Array.isArray(parsed.materials) ? parsed.materials : [];
+            db.rkaBudget = Number(parsed.rkaBudget) || 0;
             updateSyncBadge(localStorage.getItem(GDRIVE_URL_KEY) ? 'Google Drive (Cache)' : 'Local Storage');
             renderAll();
             if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
