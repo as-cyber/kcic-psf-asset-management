@@ -79,7 +79,7 @@
     <div class="p-4 border-t border-slate-800 text-[10px] text-slate-500 space-y-1">
       <p class="font-bold text-slate-400">PT KERETA CEPAT INDONESIA CHINA</p>
       <p>Biro Passenger Service Facility</p>
-      <p>Version 2.6 • Backend V2.0 Concurrency</p>
+      <p>Version 2.7 • Hardened Security &amp; RBAC</p>
     </div>
   </aside>
 
@@ -93,6 +93,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <span id="active-user-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span id="active-user-text">-</span>
+        </span>
         <button type="button" id="btn-quick-push" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 shadow-sm transition animate-pulse">
           <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Simpan ke Drive
         </button>
@@ -795,8 +799,8 @@
           <p class="text-[10px] text-slate-400 mt-1">URL disimpan secara lokal di browser ini.</p>
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">PIN / API Key Keamanan</label>
-          <input type="password" id="gdrive-key-input" placeholder="Masukkan PSF_API_KEY" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          <label for="gdrive-key-input" class="block font-semibold text-slate-700 mb-1">API Key Keamanan (<code class="font-mono">MEP_2026</code>)</label>
+          <input type="password" id="gdrive-key-input" placeholder="Masukkan kunci akses (MEP_2026)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
           <p class="text-[10px] text-slate-400 mt-1">Harus sama dengan <code class="font-mono">PSF_API_KEY</code> di Script Properties Google Apps Script.</p>
         </div>
         <div id="gdrive-msg" class="hidden p-3 rounded-xl font-semibold"></div>
@@ -881,7 +885,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
-  <!-- Overlay Kunci Akses PIN -->
+  <!-- Overlay Login & Kunci Akses -->
   <div id="pin-lock-overlay" class="hidden fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden">
       <div class="p-6 bg-slate-900 text-white text-center space-y-1.5">
@@ -891,17 +895,31 @@
           </svg>
         </div>
         <h2 class="text-sm font-extrabold tracking-wide">BIRO PASSENGER FACILITY</h2>
-        <p class="text-[11px] text-slate-400">Masukkan PIN Akses untuk membuka sistem</p>
+        <p class="text-[11px] text-slate-400">Verifikasi operator &amp; kunci akses Backend V2.0</p>
       </div>
-      <form id="form-pin-unlock" class="p-6 space-y-4 text-xs">
+      <form id="form-pin-unlock" class="p-6 space-y-3.5 text-xs">
         <div>
-          <label for="pin-unlock-input" class="block font-semibold text-slate-700 mb-1.5">PIN Akses</label>
-          <input type="password" id="pin-unlock-input" required autocomplete="off" placeholder="Masukkan PIN Akses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label for="login-actor-name" class="block font-semibold text-slate-700 mb-1">Nama Operator *</label>
+          <input type="text" id="login-actor-name" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="login-actor-role" class="block font-semibold text-slate-700 mb-1">Peran / Role *</label>
+          <select id="login-actor-role" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Manager PSF">Admin / Manager PSF (Akses Penuh)</option>
+            <option value="Admin MEP">Admin MEP (Tanpa Hapus Aset &amp; Restore)</option>
+            <option value="PIC Stasiun">PIC Stasiun (Kelola Data, Tanpa Hapus/Restore)</option>
+            <option value="Teknisi MEP">Teknisi MEP (Input PM/CM, Tanpa Hapus/Restore)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pin-unlock-input" class="block font-semibold text-slate-700 mb-1">Kunci Akses / MEP_2026 *</label>
+          <input type="password" id="pin-unlock-input" required autocomplete="off" placeholder="Masukkan MEP_2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <p id="pin-unlock-error" class="hidden text-[11px] font-semibold text-rose-600 text-center"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
-          Buka Sistem
+        <button type="submit" id="btn-pin-submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+          Verifikasi &amp; Buka Sistem
         </button>
+        <p class="text-[10px] text-center text-slate-400">Otomatis terkunci setelah 30 menit tidak aktif.</p>
       </form>
     </div>
   </div>
@@ -941,13 +959,64 @@
     const GDRIVE_KEY_KEY = 'kcic_psf_gdrive_key';
     const GDRIVE_VERSION_KEY = 'kcic_psf_gdrive_version';
     const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
-    const DEFAULT_APP_PIN = '2026';
-    const DEFAULT_GDRIVE_KEY = '';
+    const ACTOR_NAME_KEY = 'kcic_psf_actor_name';
+    const ACTOR_ROLE_KEY = 'kcic_psf_actor_role';
     const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbyZHyKpNFn0_X6Pnh7B5KUt0z81H_PocbYTSevtm8dqoVVNC26TjRL0v1YKIjMySjJg/exec';
+    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
     let db = { assets: [], logs: [], workOrders: [], materials: [], rkaBudget: 0 };
     let dbVersion = Number(localStorage.getItem(GDRIVE_VERSION_KEY) || 1);
     let stationChart = null;
     let isDirty = false;
+    let idleTimer = null;
+
+    function getActorName() {
+      return (sessionStorage.getItem(ACTOR_NAME_KEY) || localStorage.getItem(ACTOR_NAME_KEY) || '').trim();
+    }
+
+    function getActorRole() {
+      return (sessionStorage.getItem(ACTOR_ROLE_KEY) || localStorage.getItem(ACTOR_ROLE_KEY) || 'Teknisi MEP').trim();
+    }
+
+    function getActorLabel() {
+      const name = getActorName() || 'Operator';
+      const role = getActorRole();
+      return `${name} (${role})`;
+    }
+
+    function isAdminRole() {
+      const role = getActorRole();
+      return role === 'Manager PSF';
+    }
+
+    function applyRbacUi() {
+      const canAdmin = isAdminRole();
+      const restoreBtn = document.getElementById('side-restore-json');
+      if (restoreBtn) restoreBtn.classList.toggle('hidden', !canAdmin);
+
+      const userBadge = document.getElementById('active-user-badge');
+      const userText = document.getElementById('active-user-text');
+      const name = getActorName();
+      if (userBadge && userText) {
+        if (name) {
+          userText.textContent = `${name} • ${getActorRole()}`;
+          userBadge.classList.remove('hidden');
+        } else {
+          userBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function resetIdleTimer() {
+      if (sessionStorage.getItem(PIN_UNLOCKED_KEY) !== '1') return;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        sessionStorage.removeItem(PIN_UNLOCKED_KEY);
+        const overlay = document.getElementById('pin-lock-overlay');
+        if (overlay) overlay.classList.remove('hidden');
+        showToast('Sesi dikunci otomatis karena tidak ada aktivitas selama 30 menit.');
+      }, IDLE_TIMEOUT_MS);
+    }
 
     function formatRupiah(num) {
       return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
@@ -1013,7 +1082,13 @@
     }
 
     function isNoK3Bidang(bidang) {
-      return bidang === 'HVAC Stasiun' || bidang === 'HVAC Tenant' || bidang === 'Fasilitas Layanan Penumpang' || bidang === 'Pemeliharaan Bangunan';
+      return (
+        bidang === 'HVAC Stasiun' ||
+        bidang === 'HVAC Tenant' ||
+        bidang === 'Fasilitas Layanan Penumpang' ||
+        bidang === 'Pemeliharaan Bangunan' ||
+        bidang === 'Plumbing (SWP, GTP, SPS, STP)'
+      );
     }
 
     function toggleK3FormFields() {
@@ -1022,6 +1097,10 @@
       const hideK3 = isNoK3Bidang(bidang);
       document.getElementById('f-k3-no-wrap').classList.toggle('hidden', hideK3);
       document.getElementById('f-k3-exp-wrap').classList.toggle('hidden', hideK3);
+      if (hideK3) {
+        document.getElementById('f-k3-no').value = '';
+        document.getElementById('f-k3-exp').value = '';
+      }
       document.getElementById('f-kapasitas-wrap').classList.toggle('hidden', isBangunan);
       document.getElementById('f-tahun-wrap').classList.toggle('hidden', isBangunan);
       document.getElementById('f-jumlah-unit-wrap').classList.toggle('hidden', isBangunan);
@@ -1064,6 +1143,7 @@
       renderOthers();
       renderCertification();
       renderMaterials();
+      applyRbacUi();
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
@@ -1400,7 +1480,7 @@
               <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(l.status)}</td>
               <td class="py-3 px-4">${escapeHtml(l.pic)}</td>
               <td class="py-3 px-4 text-right whitespace-nowrap">
-                <button type="button" onclick="openEditLogModal('${escapeHtml(l.log_id || idx)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Edit / Hapus</button>
+                <button type="button" onclick="openEditLogModal('${escapeHtml(l.log_id || idx)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Edit${isAdminRole() ? ' / Hapus' : ''}</button>
               </td>
             </tr>`).join('')
         : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada log pemeliharaan yang sesuai.</td></tr>`;
@@ -1426,7 +1506,7 @@
               <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(w.prioritas)}</td>
               <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${stCls}">${escapeHtml(w.status)}</span></td>
               <td class="py-3 px-4 text-right whitespace-nowrap">
-                <button type="button" onclick="openEditWoModal('${escapeHtml(w.wo_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 font-semibold text-slate-700">Edit / Hapus</button>
+                <button type="button" onclick="openEditWoModal('${escapeHtml(w.wo_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 font-semibold text-slate-700">Edit${isAdminRole() ? ' / Hapus' : ''}</button>
               </td>
             </tr>`;
           }).join('')
@@ -1477,7 +1557,7 @@
               <td class="py-3 px-4 whitespace-nowrap">${Number(m.qty) || 0} ${escapeHtml(m.satuan || 'Unit')}</td>
               <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${cls}">${escapeHtml(m.status)}</span></td>
               <td class="py-3 px-4 text-right whitespace-nowrap">
-                <button type="button" onclick="openEditMatModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 font-semibold text-slate-700">Edit / Hapus</button>
+                <button type="button" onclick="openEditMatModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 font-semibold text-slate-700">Edit${isAdminRole() ? ' / Hapus' : ''}</button>
               </td>
             </tr>`;
           }).join('')
@@ -1506,7 +1586,7 @@
       document.getElementById('mat-satuan').value = m.satuan || 'Unit';
       document.getElementById('mat-status').value = m.status || 'Usulan';
       document.getElementById('mat-ket').value = m.keterangan || '';
-      document.getElementById('btn-delete-mat').classList.remove('hidden');
+      document.getElementById('btn-delete-mat').classList.toggle('hidden', !isAdminRole());
       document.getElementById('modal-mat').classList.remove('hidden');
     };
 
@@ -1554,7 +1634,7 @@
     }
 
     function openAddAssetModal() {
-      document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (16 Field Standar)';
+      document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (Standar PSF)';
       document.getElementById('asset-edit-mode').value = '';
       document.getElementById('form-asset').reset();
       document.getElementById('f-jumlah-unit').value = 1;
@@ -1585,7 +1665,7 @@
       document.getElementById('f-kondisi').value = a.kondisi_fisik;
       document.getElementById('f-k3-no').value = a.no_sertifikat_k3;
       document.getElementById('f-k3-exp').value = a.tgl_expired_k3;
-      document.getElementById('btn-delete-asset').classList.remove('hidden');
+      document.getElementById('btn-delete-asset').classList.toggle('hidden', !isAdminRole());
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
     };
@@ -1603,6 +1683,7 @@
       document.getElementById('log-edit-id').value = '';
       document.getElementById('form-log').reset();
       document.getElementById('log-tanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('log-pic').value = getActorName();
       document.getElementById('btn-delete-log').classList.add('hidden');
       populateAssetSelect('log-asset-id');
       const firstId = document.getElementById('log-asset-id').value;
@@ -1634,7 +1715,7 @@
       document.getElementById('log-param').value = l.param || '';
       document.getElementById('log-catatan').value = l.catatan || '';
       document.getElementById('log-pic').value = l.pic || '';
-      document.getElementById('btn-delete-log').classList.remove('hidden');
+      document.getElementById('btn-delete-log').classList.toggle('hidden', !isAdminRole());
       document.getElementById('modal-log').classList.remove('hidden');
     };
 
@@ -1643,6 +1724,7 @@
       document.getElementById('wo-edit-id').value = '';
       document.getElementById('form-wo').reset();
       document.getElementById('wo-tanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('wo-pic').value = getActorName();
       document.getElementById('btn-delete-wo').classList.add('hidden');
       populateAssetSelect('wo-asset-id');
       document.getElementById('modal-wo').classList.remove('hidden');
@@ -1651,7 +1733,7 @@
     window.openEditWoModal = function(woId) {
       const w = db.workOrders.find(x => x.wo_id === woId);
       if (!w) return;
-      document.getElementById('modal-wo-title').textContent = `Edit / Hapus Laporan — ${w.wo_id}`;
+      document.getElementById('modal-wo-title').textContent = `Edit Laporan — ${w.wo_id}`;
       document.getElementById('wo-edit-id').value = w.wo_id;
       populateAssetSelect('wo-asset-id');
       document.getElementById('wo-tanggal').value = w.tanggal || new Date().toISOString().slice(0, 10);
@@ -1660,7 +1742,7 @@
       document.getElementById('wo-deskripsi').value = w.deskripsi || '';
       document.getElementById('wo-status').value = w.status || 'Open';
       document.getElementById('wo-pic').value = w.pic || '';
-      document.getElementById('btn-delete-wo').classList.remove('hidden');
+      document.getElementById('btn-delete-wo').classList.toggle('hidden', !isAdminRole());
       document.getElementById('modal-wo').classList.remove('hidden');
     };
 
@@ -1745,24 +1827,21 @@
       showToast(`Backup berhasil! (${sumUnits(db.assets)} unit, ${db.logs.length} log, ${db.workOrders.length} WO)`);
     }
 
-    async function pullFromGoogleDrive(showMsg = true) {
+    async function pullFromGoogleDrive(showMsg = true, overrideKey = null) {
       const urlInput = document.getElementById('gdrive-url-input');
       const keyInput = document.getElementById('gdrive-key-input');
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
       const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
-      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
+      const key = overrideKey || (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || '';
       const msgEl = document.getElementById('gdrive-msg');
 
       if (!url || !key) {
         if (showMsg && msgEl) {
           msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-          msgEl.textContent = 'URL Web App dan PIN wajib diisi.';
+          msgEl.textContent = 'URL Web App dan PSF_API_KEY wajib diisi.';
         }
         return false;
       }
-
-      localStorage.setItem(GDRIVE_URL_KEY, url);
-      localStorage.setItem(GDRIVE_KEY_KEY, key);
 
       if (showMsg && msgEl) {
         msgEl.className = 'p-3 rounded-xl font-semibold bg-sky-50 text-sky-700 border border-sky-200';
@@ -1780,6 +1859,8 @@
         try { data = JSON.parse(text); } catch { throw new Error('Respons server bukan JSON valid.'); }
         if (!res.ok || data.status === 'error') throw new Error(data.message || `HTTP ${res.status}`);
         if (Array.isArray(data.assets)) {
+          localStorage.setItem(GDRIVE_URL_KEY, url);
+          localStorage.setItem(GDRIVE_KEY_KEY, key);
           db.assets = data.assets.map((item, i) => sanitizeAsset(item, i + 1));
           db.logs = Array.isArray(data.logs) ? data.logs : [];
           db.workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
@@ -1810,10 +1891,10 @@
       const keyInput = document.getElementById('gdrive-key-input');
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
       const url = (urlInput && urlInput.value.trim()) || localStorage.getItem(GDRIVE_URL_KEY) || defaultUrl;
-      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || DEFAULT_GDRIVE_KEY;
+      const key = (keyInput && keyInput.value.trim()) || localStorage.getItem(GDRIVE_KEY_KEY) || '';
       const msgEl = document.getElementById('gdrive-msg');
       if (!url || !key) {
-        const errText = 'URL Web App dan PIN wajib diisi.';
+        const errText = 'URL Web App dan PSF_API_KEY wajib diisi.';
         if (msgEl) {
           msgEl.className = 'p-3 rounded-xl font-semibold bg-rose-50 text-rose-700 border border-rose-200';
           msgEl.textContent = errText;
@@ -1836,6 +1917,7 @@
         const payload = {
           action: 'save',
           apiKey: key,
+          actor_label: getActorLabel(),
           expected_version: Number.isInteger(Number(dbVersion)) ? Number(dbVersion) : 1,
           app: 'BIRO PASSENGER FACILITY MANAGEMENT SYSTEM',
           updated_at: new Date().toISOString(),
@@ -1868,7 +1950,7 @@
         updateSyncBadge('Google Drive');
         if (msgEl) {
           msgEl.className = 'p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive (v${dbVersion}).`;
+          msgEl.textContent = `Berhasil! ${sumUnits(db.assets)} unit (${db.assets.length} baris) tersimpan di Google Drive (v${dbVersion}) oleh ${getActorLabel()}.`;
         }
         showToast(`Data berhasil disimpan ke Google Drive (v${dbVersion}).`);
       } catch (err) {
@@ -1921,9 +2003,15 @@
     function initPinLock() {
       const overlay = document.getElementById('pin-lock-overlay');
       const form = document.getElementById('form-pin-unlock');
+      const nameInput = document.getElementById('login-actor-name');
+      const roleSelect = document.getElementById('login-actor-role');
       const input = document.getElementById('pin-unlock-input');
+      const submitBtn = document.getElementById('btn-pin-submit');
       const errEl = document.getElementById('pin-unlock-error');
       const lockBtn = document.getElementById('btn-lock-app');
+
+      if (nameInput) nameInput.value = getActorName();
+      if (roleSelect) roleSelect.value = getActorRole();
 
       function showLock() {
         if (!overlay) return;
@@ -1931,41 +2019,68 @@
         if (errEl) errEl.classList.add('hidden');
         if (input) {
           input.value = '';
-          setTimeout(() => input.focus(), 100);
+          setTimeout(() => (nameInput && !nameInput.value ? nameInput : input).focus(), 100);
         }
       }
 
       if (sessionStorage.getItem(PIN_UNLOCKED_KEY) !== '1') {
         showLock();
+      } else {
+        resetIdleTimer();
       }
+
+      ['click', 'keydown', 'mousemove', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, resetIdleTimer, { passive: true });
+      });
 
       if (lockBtn) {
         lockBtn.addEventListener('click', () => {
           sessionStorage.removeItem(PIN_UNLOCKED_KEY);
+          if (idleTimer) clearTimeout(idleTimer);
           showLock();
         });
       }
 
       if (form) {
-        form.addEventListener('submit', e => {
+        form.addEventListener('submit', async e => {
           e.preventDefault();
-          const entered = String(input.value || '').trim();
-          const validPins = [DEFAULT_APP_PIN];
-          const gdrivePin = (localStorage.getItem(GDRIVE_KEY_KEY) || '').trim();
-          if (gdrivePin) validPins.push(gdrivePin);
+          const enteredName = String(nameInput.value || '').trim();
+          const enteredRole = String(roleSelect.value || 'Teknisi MEP').trim();
+          const enteredKey = String(input.value || '').trim();
+          if (!enteredName || !enteredKey) return;
 
-          if (validPins.includes(entered)) {
-            sessionStorage.setItem(PIN_UNLOCKED_KEY, '1');
-            overlay.classList.add('hidden');
-            if (errEl) errEl.classList.add('hidden');
-            showToast('Akses dibuka. Menarik data terbaru dari Google Drive...');
-            pullFromGoogleDrive(false);
-          } else {
-            if (errEl) {
-              errEl.textContent = 'PIN salah. Silakan coba lagi.';
-              errEl.classList.remove('hidden');
+          if (errEl) errEl.classList.add('hidden');
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Memverifikasi ke Server...';
+          }
+
+          try {
+            const ok = await pullFromGoogleDrive(false, enteredKey);
+            const savedKey = (localStorage.getItem(GDRIVE_KEY_KEY) || '').trim();
+            if (ok || (savedKey && enteredKey === savedKey)) {
+              sessionStorage.setItem(PIN_UNLOCKED_KEY, '1');
+              sessionStorage.setItem(ACTOR_NAME_KEY, enteredName);
+              sessionStorage.setItem(ACTOR_ROLE_KEY, enteredRole);
+              localStorage.setItem(ACTOR_NAME_KEY, enteredName);
+              localStorage.setItem(ACTOR_ROLE_KEY, enteredRole);
+              overlay.classList.add('hidden');
+              applyRbacUi();
+              resetIdleTimer();
+              renderAll();
+              showToast(`Selamat datang, ${enteredName} (${enteredRole}).`);
+            } else {
+              if (errEl) {
+                errEl.textContent = 'Kunci akses (PSF_API_KEY) ditolak oleh server Google Apps Script.';
+                errEl.classList.remove('hidden');
+              }
+              if (input) input.select();
             }
-            if (input) input.select();
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Verifikasi & Buka Sistem';
+            }
           }
         });
       }
@@ -2097,9 +2212,16 @@
       document.getElementById('side-export-xlsx').addEventListener('click', exportExcelXlsx);
       document.getElementById('side-export-json').addEventListener('click', exportJsonFile);
       document.getElementById('side-backup-json').addEventListener('click', backupDatabaseJson);
-      document.getElementById('side-restore-json').addEventListener('click', () => document.getElementById('input-restore-json').click());
+      document.getElementById('side-restore-json').addEventListener('click', () => {
+        if (!isAdminRole()) {
+          showToast('Hanya Admin / Manager PSF yang dapat melakukan Restore Backup.');
+          return;
+        }
+        document.getElementById('input-restore-json').click();
+      });
 
       document.getElementById('btn-delete-asset').addEventListener('click', () => {
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
         const editId = document.getElementById('asset-edit-mode').value.trim();
         if (!editId) return;
         if (!confirm(`Yakin ingin menghapus aset ${editId}?`)) return;
@@ -2112,6 +2234,7 @@
       });
 
       document.getElementById('btn-delete-log').addEventListener('click', () => {
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
         const editId = document.getElementById('log-edit-id').value.trim();
         if (!editId) return;
         if (!confirm(`Yakin ingin menghapus log ${editId}?`)) return;
@@ -2124,6 +2247,7 @@
       });
 
       document.getElementById('btn-delete-wo').addEventListener('click', () => {
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
         const editId = document.getElementById('wo-edit-id').value.trim();
         if (!editId) return;
         if (!confirm(`Yakin ingin menghapus tiket gangguan ${editId}?`)) return;
@@ -2144,6 +2268,7 @@
       });
 
       document.getElementById('btn-delete-mat').addEventListener('click', () => {
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
         const editId = document.getElementById('mat-edit-id').value.trim();
         if (!editId) return;
         if (!confirm('Yakin ingin menghapus item kebutuhan ini?')) return;
@@ -2277,11 +2402,13 @@
         e.preventDefault();
         const editId = document.getElementById('asset-edit-mode').value.trim();
         const assetId = document.getElementById('f-asset-id').value.trim();
+        const bidang = document.getElementById('f-bidang').value;
+        const hideK3 = isNoK3Bidang(bidang);
         const parsedQty = parseInt(document.getElementById('f-jumlah-unit').value, 10);
         const item = {
           asset_id: assetId,
           stasiun: document.getElementById('f-stasiun').value,
-          bidang_pekerjaan: document.getElementById('f-bidang').value,
+          bidang_pekerjaan: bidang,
           sub_sistem: document.getElementById('f-subsistem').value.trim() || '-',
           nama_aset: document.getElementById('f-nama').value.trim(),
           merk_tipe: document.getElementById('f-merk').value.trim() || '-',
@@ -2292,8 +2419,8 @@
           vendor_pic: document.getElementById('f-vendor').value.trim() || '-',
           status_operasi: normalizeStatusOperasi(document.getElementById('f-status').value),
           kondisi_fisik: document.getElementById('f-kondisi').value.trim() || 'Baik (100%)',
-          no_sertifikat_k3: document.getElementById('f-k3-no').value.trim() || 'Belum Input',
-          tgl_expired_k3: normalizeDateStr(document.getElementById('f-k3-exp').value)
+          no_sertifikat_k3: hideK3 ? '-' : (document.getElementById('f-k3-no').value.trim() || 'Belum Input'),
+          tgl_expired_k3: hideK3 ? '' : normalizeDateStr(document.getElementById('f-k3-exp').value)
         };
 
         if (editId) {
@@ -2389,9 +2516,6 @@
       if (defaultUrl && !localStorage.getItem(GDRIVE_URL_KEY)) {
         localStorage.setItem(GDRIVE_URL_KEY, defaultUrl);
       }
-      if (DEFAULT_GDRIVE_KEY && !localStorage.getItem(GDRIVE_KEY_KEY)) {
-        localStorage.setItem(GDRIVE_KEY_KEY, DEFAULT_GDRIVE_KEY);
-      }
 
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -2405,7 +2529,7 @@
             db.rkaBudget = Number(parsed.rkaBudget) || 0;
             updateSyncBadge(localStorage.getItem(GDRIVE_URL_KEY) ? 'Google Drive (Cache)' : 'Local Storage');
             renderAll();
-            if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
+            if (sessionStorage.getItem(PIN_UNLOCKED_KEY) === '1' && localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
               pullFromGoogleDrive(false);
             }
             return;
@@ -2413,7 +2537,7 @@
         } catch (e) {}
       }
 
-      if (localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
+      if (sessionStorage.getItem(PIN_UNLOCKED_KEY) === '1' && localStorage.getItem(GDRIVE_URL_KEY) && localStorage.getItem(GDRIVE_KEY_KEY)) {
         pullFromGoogleDrive(false).then(ok => {
           if (!ok) syncFromRepoJson(false);
         });
