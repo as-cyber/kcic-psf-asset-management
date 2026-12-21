@@ -961,7 +961,7 @@
     const PIN_UNLOCKED_KEY = 'kcic_psf_pin_unlocked';
     const ACTOR_NAME_KEY = 'kcic_psf_actor_name';
     const ACTOR_ROLE_KEY = 'kcic_psf_actor_role';
-    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbxFVESDGUOaiJLAq0rW5h6YcCRls2k_aYhNk23rTgLyV7Ydq4F-pY3scsxy9bVc_VdLzw/exec';
+    const DEFAULT_GDRIVE_URL = 'https://script.google.com/macros/s/AKfycbzCv5jrWczhPE4T1kCaQxtCRvMbHlA5EDY-H7Dcold-px4Wx3DnE7DT_rEA_e61YfGNEg/exec';
     const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
     let db = { assets: [], logs: [], workOrders: [], materials: [], rkaBudget: 0 };
@@ -2513,7 +2513,7 @@
       });
 
       const defaultUrl = DEFAULT_GDRIVE_URL.startsWith('http') ? DEFAULT_GDRIVE_URL : '';
-      if (defaultUrl && !localStorage.getItem(GDRIVE_URL_KEY)) {
+      if (defaultUrl) {
         localStorage.setItem(GDRIVE_URL_KEY, defaultUrl);
       }
 
