@@ -79,7 +79,7 @@
     <div class="p-4 border-t border-slate-800 text-[10px] text-slate-500 space-y-1">
       <p class="font-bold text-slate-400">PT KERETA CEPAT INDONESIA CHINA</p>
       <p>Biro Passenger Service Facility</p>
-      <p>Version 2.7 • Hardened Security &amp; RBAC</p>
+      <p>Version 2.8 • Hardened Security &amp; RBAC</p>
     </div>
   </aside>
 
@@ -651,8 +651,8 @@
         <div class="sm:col-span-2 flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
           <button type="button" id="btn-delete-asset" class="hidden px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100">Hapus Aset</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
+            <button type="button" onclick="document.getElementById('modal-asset').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Tutup</button>
+            <button type="submit" id="btn-save-asset" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Simpan Aset</button>
           </div>
         </div>
       </form>
@@ -905,7 +905,8 @@
         <div>
           <label for="login-actor-role" class="block font-semibold text-slate-700 mb-1">Peran / Role *</label>
           <select id="login-actor-role" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="Manager PSF">Admin / Manager PSF (Akses Penuh)</option>
+            <option value="Super Admin">Super Admin (Akses Penuh)</option>
+            <option value="Managerial">Managerial (Tanpa Ubah Asset Register)</option>
             <option value="Admin MEP">Admin MEP (Tanpa Hapus Aset &amp; Restore)</option>
             <option value="PIC Stasiun">PIC Stasiun (Kelola Data, Tanpa Hapus/Restore)</option>
             <option value="Teknisi MEP">Teknisi MEP (Input PM/CM, Tanpa Hapus/Restore)</option>
@@ -985,14 +986,25 @@
     }
 
     function isAdminRole() {
-      const role = getActorRole();
-      return role === 'Manager PSF';
+      return getActorRole() === 'Super Admin';
+    }
+
+    function canEditAssets() {
+      return getActorRole() !== 'Managerial';
     }
 
     function applyRbacUi() {
       const canAdmin = isAdminRole();
+      const allowEditAssets = canEditAssets();
       const restoreBtn = document.getElementById('side-restore-json');
       if (restoreBtn) restoreBtn.classList.toggle('hidden', !canAdmin);
+
+      const addAssetBtn = document.getElementById('btn-add-asset');
+      if (addAssetBtn) addAssetBtn.classList.toggle('hidden', !allowEditAssets);
+      const importBtn = document.getElementById('btn-import-xlsx');
+      if (importBtn) importBtn.classList.toggle('hidden', !allowEditAssets);
+      const sideImportBtn = document.getElementById('side-import-xlsx');
+      if (sideImportBtn) sideImportBtn.classList.toggle('hidden', !allowEditAssets);
 
       const userBadge = document.getElementById('active-user-badge');
       const userText = document.getElementById('active-user-text');
@@ -1353,6 +1365,7 @@
         return;
       }
 
+      const actionLabel = canEditAssets() ? 'Detail / Edit' : 'Lihat Detail';
       tbody.innerHTML = filtered.map(a => {
         const hideK3Row = isNoK3Bidang(a.bidang_pekerjaan);
         const k3 = computeK3Info(a.tgl_expired_k3);
@@ -1388,7 +1401,7 @@
             </td>
             ${k3Cell}
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <button onclick="openEditAssetModal('${escapeHtml(a.asset_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">Detail / Edit</button>
+              <button onclick="openEditAssetModal('${escapeHtml(a.asset_id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold text-slate-700">${actionLabel}</button>
             </td>
           </tr>`;
       }).join('');
@@ -1633,12 +1646,28 @@
       }
     }
 
+    function setAssetFormReadOnly(readOnly) {
+      const form = document.getElementById('form-asset');
+      if (!form) return;
+      form.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.id === 'asset-edit-mode') return;
+        el.disabled = readOnly;
+      });
+      const saveBtn = document.getElementById('btn-save-asset');
+      if (saveBtn) saveBtn.classList.toggle('hidden', readOnly);
+    }
+
     function openAddAssetModal() {
+      if (!canEditAssets()) {
+        showToast('Akses terbatas: role Managerial tidak dapat menambah atau mengubah Asset Register.');
+        return;
+      }
       document.getElementById('modal-asset-title').textContent = 'Tambah Aset Baru (Standar PSF)';
       document.getElementById('asset-edit-mode').value = '';
       document.getElementById('form-asset').reset();
       document.getElementById('f-jumlah-unit').value = 1;
       document.getElementById('f-asset-id').readOnly = false;
+      setAssetFormReadOnly(false);
       document.getElementById('btn-delete-asset').classList.add('hidden');
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
@@ -1647,7 +1676,10 @@
     window.openEditAssetModal = function(assetId) {
       const a = db.assets.find(x => x.asset_id === assetId);
       if (!a) return;
-      document.getElementById('modal-asset-title').textContent = `Detail / Edit Aset — ${a.asset_id}`;
+      const allowEdit = canEditAssets();
+      document.getElementById('modal-asset-title').textContent = allowEdit
+        ? `Detail / Edit Aset — ${a.asset_id}`
+        : `Detail Aset (Read-Only) — ${a.asset_id}`;
       document.getElementById('asset-edit-mode').value = a.asset_id;
       document.getElementById('f-asset-id').value = a.asset_id;
       document.getElementById('f-asset-id').readOnly = true;
@@ -1665,6 +1697,7 @@
       document.getElementById('f-kondisi').value = a.kondisi_fisik;
       document.getElementById('f-k3-no').value = a.no_sertifikat_k3;
       document.getElementById('f-k3-exp').value = a.tgl_expired_k3;
+      setAssetFormReadOnly(!allowEdit);
       document.getElementById('btn-delete-asset').classList.toggle('hidden', !isAdminRole());
       toggleK3FormFields();
       document.getElementById('modal-asset').classList.remove('hidden');
@@ -2011,7 +2044,10 @@
       const lockBtn = document.getElementById('btn-lock-app');
 
       if (nameInput) nameInput.value = getActorName();
-      if (roleSelect) roleSelect.value = getActorRole();
+      if (roleSelect) {
+        const storedRole = getActorRole();
+        roleSelect.value = storedRole === 'Manager PSF' ? 'Super Admin' : storedRole;
+      }
 
       function showLock() {
         if (!overlay) return;
@@ -2214,14 +2250,14 @@
       document.getElementById('side-backup-json').addEventListener('click', backupDatabaseJson);
       document.getElementById('side-restore-json').addEventListener('click', () => {
         if (!isAdminRole()) {
-          showToast('Hanya Admin / Manager PSF yang dapat melakukan Restore Backup.');
+          showToast('Hanya Super Admin yang dapat melakukan Restore Backup.');
           return;
         }
         document.getElementById('input-restore-json').click();
       });
 
       document.getElementById('btn-delete-asset').addEventListener('click', () => {
-        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Super Admin.'); return; }
         const editId = document.getElementById('asset-edit-mode').value.trim();
         if (!editId) return;
         if (!confirm(`Yakin ingin menghapus aset ${editId}?`)) return;
@@ -2234,7 +2270,7 @@
       });
 
       document.getElementById('btn-delete-log').addEventListener('click', () => {
-        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Super Admin.'); return; }
         const editId = document.getElementById('log-edit-id').value.trim();
         if (!editId) return;
         if (!confirm(`Yakin ingin menghapus log ${editId}?`)) return;
@@ -2247,7 +2283,7 @@
       });
 
       document.getElementById('btn-delete-wo').addEventListener('click', () => {
-        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Super Admin.'); return; }
         const editId = document.getElementById('wo-edit-id').value.trim();
         if (!editId) return;
         if (!confirm(`Yakin ingin menghapus tiket gangguan ${editId}?`)) return;
@@ -2268,7 +2304,7 @@
       });
 
       document.getElementById('btn-delete-mat').addEventListener('click', () => {
-        if (!isAdminRole()) { showToast('Akses ditolak: hanya Manager PSF.'); return; }
+        if (!isAdminRole()) { showToast('Akses ditolak: hanya Super Admin.'); return; }
         const editId = document.getElementById('mat-edit-id').value.trim();
         if (!editId) return;
         if (!confirm('Yakin ingin menghapus item kebutuhan ini?')) return;
@@ -2322,8 +2358,14 @@
           document.getElementById('modal-gdrive').classList.remove('hidden');
         });
       }
-      document.getElementById('btn-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
-      document.getElementById('side-import-xlsx').addEventListener('click', () => document.getElementById('input-import-xlsx').click());
+      document.getElementById('btn-import-xlsx').addEventListener('click', () => {
+        if (!canEditAssets()) { showToast('Akses terbatas: Managerial tidak dapat import Asset Register.'); return; }
+        document.getElementById('input-import-xlsx').click();
+      });
+      document.getElementById('side-import-xlsx').addEventListener('click', () => {
+        if (!canEditAssets()) { showToast('Akses terbatas: Managerial tidak dapat import Asset Register.'); return; }
+        document.getElementById('input-import-xlsx').click();
+      });
 
       document.getElementById('input-restore-json').addEventListener('change', e => {
         const file = e.target.files[0];
@@ -2360,6 +2402,11 @@
       if (btnGdrivePull) btnGdrivePull.addEventListener('click', () => pullFromGoogleDrive(true));
 
       document.getElementById('input-import-xlsx').addEventListener('change', e => {
+        if (!canEditAssets()) {
+          showToast('Akses terbatas: Managerial tidak dapat mengubah Asset Register.');
+          e.target.value = '';
+          return;
+        }
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -2400,6 +2447,10 @@
 
       document.getElementById('form-asset').addEventListener('submit', e => {
         e.preventDefault();
+        if (!canEditAssets()) {
+          showToast('Akses terbatas: role Managerial tidak dapat mengubah Asset Register.');
+          return;
+        }
         const editId = document.getElementById('asset-edit-mode').value.trim();
         const assetId = document.getElementById('f-asset-id').value.trim();
         const bidang = document.getElementById('f-bidang').value;
